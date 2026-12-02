@@ -763,7 +763,7 @@
     });
   }
   async function buyModal() {
-    let r; try { r = await Api.get('/api/shop'); } catch (e) { return toast(e.message, true); }
+    let r; try { r = await Api.get('/api/shop'); App.shop = r; } catch (e) { return toast(e.message, true); }
     modal(`<h3 class="gold">$ Jeton Satın Al</h3><div class="list">${r.packages.map(p => `<div class="li"><div class="grow"><b>${esc(p.name)}</b><small>${fmt(p.coins)} jeton${p.bonusLabel ? ' · ' + esc(p.bonusLabel) : ''}</small></div><button class="btn green sm" data-buy="${p.productId}" ${p.available ? '' : 'disabled'}>${esc(p.priceLabel)}</button></div>`).join('')}</div><p class="small muted center">${esc(r.notice || '')}</p>`, {
       onOpen(m) { $$('[data-buy]', m).forEach(b => b.onclick = () => { closeModal(); window.Billing && Billing.buy(b.dataset.buy, r.billingAccountId); }); },
     });

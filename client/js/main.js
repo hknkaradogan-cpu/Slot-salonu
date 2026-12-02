@@ -17,6 +17,7 @@
     prices: () => prices,
     async buy(productId, acct) {
       if (busy) return;
+      if (App.shop && App.shop.billingEnabled === false) { toast('Ödeme sistemi henüz etkin değil. Uygulama Google Play\'e yayınlandığında jeton satın alma açılacak.', true); return; }
       if (native()) { busy = true; try { native().launch(productId, acct); } catch (e) { busy = false; toast('Ödeme ekranı açılamadı.', true); } return; }
       const shop = App.shop || {};
       if (!shop.testMode) { toast('Satın alma Google Play üzerinden yalnızca Android uygulamasında yapılır.', true); return; }
@@ -46,10 +47,10 @@
 
   /* ---------- Çevrimdışı ---------- */
   const bar = $('#netbar'); let retryTimer = null;
-  Api.on('offline', () => { bar.classList.remove('hidden'); clearInterval(retryTimer); retryTimer = setInterval(() => Api.get('/api/health').catch(() => {}), 5000); });
+  Api.on('offline', () => { bar.classList.remove('hidden'); clearInterval(retryTimer); retryTimer = setInterval(() => Api.get('/api/health', { force: true, timeout: 6000 }).catch(() => {}), 5000); });
   Api.on('online', () => { bar.classList.add('hidden'); clearInterval(retryTimer); if (App.me) Screens.refresh().catch(() => {}); });
   Api.on('unauthorized', () => { if (App.me) { toast('Oturum sona erdi. Lütfen tekrar giriş yap.', true); App.me = null; Api.setToken(null); Screens.login(); } });
-  $('#netRetry').onclick = () => Api.get('/api/health').catch(() => {});
+  $('#netRetry').onclick = () => Api.get('/api/health', { force: true, timeout: 6000 }).catch(() => {});
   addEventListener('online', () => Api.get('/api/health').catch(() => {}));
 
   // Android geri tuşu

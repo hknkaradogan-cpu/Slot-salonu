@@ -359,6 +359,9 @@ export async function createApi(cfg) {
     const evs = await activeEvents();
     return db.tx(async (q) => {
       const u = await one(q, 'SELECT * FROM slot.users WHERE id=$1 FOR UPDATE', [ctx.user.id]);
+      // Aynı anahtarla eşzamanlı gelen ikinci istek kilit sırasında bekler; ilki işlendiyse aynı yanıtı döner (çift düşüm/çift kazanç olmaz)
+      const dup = await one(q, 'SELECT response FROM slot.spins WHERE user_id=$1 AND client_key=$2', [ctx.user.id, key]);
+      if (dup) { if (!dup.response) throw err(409, 'spin_expired'); return { ...JSON.parse(dup.response), replay: true }; }
       if (!u.unlimited && u.balance < cost) throw err(402, 'insufficient_funds', 'Yetersiz jeton. Mağazadan jeton alabilir veya günlük ödülünü toplayabilirsin.');
       const s = await seedRow(q, u.id);
       await q('UPDATE slot.seeds SET nonce=nonce+1 WHERE user_id=$1', [u.id]);
@@ -467,12 +470,14 @@ export async function createApi(cfg) {
   /* ================= MAĞAZA / ÖDEME (Google Play, sunucu doğrulamalı) ================= */
   r('GET', '/api/shop', auth, async (ctx) => ({
     packages: (await Q('SELECT * FROM slot.packages WHERE active ORDER BY sort')).map(p => ({ productId: p.product_id, name: p.name, coins: p.coins, priceLabel: p.price_label, bonusLabel: p.bonus_label, oneTime: p.one_time, available: !(p.one_time && ctx.user.starter_bought) })),
-    billingAccountId: obfId(ctx.user.id), testMode: cfg.billingMode !== 'google',
+    billingAccountId: obfId(ctx.user.id), testMode: cfg.billingMode === 'mock', billingEnabled: cfg.billingMode !== 'disabled',
     notice: 'Jetonlar yalnızca uygulama içinde eğlence amaçlı kullanılır; nakde çevrilemez, para veya ödül olarak çekilemez.',
   }));
   async function processPurchase(userId, productId, token) {
     const pkg = await one(Q, 'SELECT * FROM slot.packages WHERE product_id=$1', [productId]);
     if (!pkg) throw err(404, 'unknown_product', 'Ürün bulunamadı.');
+    // Gerçek ödeme ile sahte (mock) ödeme ayrı: canlıda Google doğrulayıcısı yoksa hiçbir belirteç jeton yüklemez
+    if (cfg.billingMode === 'disabled') throw err(503, 'billing_disabled', 'Ödeme sistemi henüz etkin değil. Uygulama Google Play\'e yayınlandığında açılacak.');
     const v = await verifier.verify(productId, token);
     if (v.state === 'invalid') throw err(400, 'invalid_purchase', 'Satın alma doğrulanamadı.');
     if (userId != null && v.obfuscatedAccountId && v.obfuscatedAccountId !== obfId(userId)) throw err(403, 'account_mismatch', 'Bu satın alma başka bir hesaba ait.');
@@ -480,7 +485,11 @@ export async function createApi(cfg) {
       let row = await one(q, 'SELECT * FROM slot.purchases WHERE purchase_token=$1 FOR UPDATE', [token]);
       if (row && userId != null && row.user_id !== userId) throw err(409, 'token_used', 'Bu satın alma başka bir hesapta kullanılmış.');
       const uid = row ? row.user_id : userId; if (uid == null) return { status: 'unknown' };
-      if (!row) row = await one(q, 'INSERT INTO slot.purchases(user_id,product_id,purchase_token,order_id,state,coins,created_at,updated_at) VALUES($1,$2,$3,$4,$5,0,$6,$6) RETURNING *', [uid, productId, token, v.orderId, v.state, now()]);
+      if (!row) { // eşzamanlı ilk doğrulamada benzersizlik hatası yerine diğer işlemin satırı kilitlenip kullanılır
+        await q('INSERT INTO slot.purchases(user_id,product_id,purchase_token,order_id,state,coins,created_at,updated_at) VALUES($1,$2,$3,$4,$5,0,$6,$6) ON CONFLICT (purchase_token) DO NOTHING', [uid, productId, token, v.orderId, v.state, now()]);
+        row = await one(q, 'SELECT * FROM slot.purchases WHERE purchase_token=$1 FOR UPDATE', [token]);
+        if (userId != null && row.user_id !== userId) throw err(409, 'token_used', 'Bu satın alma başka bir hesapta kullanılmış.');
+      }
       if (row.state === 'refunded') return { status: 'refunded' };
       if (v.state === 'purchased' && !row.credited) {
         const coins = pkg.coins * (v.quantity || 1);

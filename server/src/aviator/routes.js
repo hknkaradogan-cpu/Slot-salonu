@@ -35,7 +35,7 @@ export function registerAviator(A) {
     return one(Q, 'SELECT * FROM slot.aviator_games ORDER BY id DESC LIMIT 1');
   }
   async function createGame(c, id, openAt) {
-    const crash = crashPoint(c.rtp, c.maxMult), salt = C.sha256(String(Math.random()) + openAt + id).slice(0, 16), hash = C.sha256(crash.toFixed(2) + ':' + salt);
+    const crash = crashPoint(c.rtp, c.maxMult), salt = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''), hash = C.sha256(crash.toFixed(2) + ':' + salt);
     const start = openAt + c.betMs, crashAt = Math.round(start + timeOf(c.k, crash));
     await Q('INSERT INTO slot.aviator_games(id,crash,salt,hash,open_at,start_at,crash_at,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING', [id, crash, salt, hash, openAt, start, crashAt, now()]);
   }
@@ -169,7 +169,7 @@ export function registerAviator(A) {
       row = await db.tx(async (q) => settleIfDone(q, await one(q, 'SELECT * FROM slot.aviator_rounds WHERE id=$1 FOR UPDATE', [id]), now(), c.k));
     }
     const bal = await one(Q, 'SELECT balance FROM slot.users WHERE id=$1', [ctx.user.id]);
-    return { round: pub(row), now: now(), balance: Number(bal.balance) };
+    return { round: pub(row, crashedRow(row, now(), c.k)), now: now(), balance: Number(bal.balance) }; // çarpan tur bitmeden açıklanmaz
   });
 
   r('GET', '/api/admin/aviator', A.admin, async () => {

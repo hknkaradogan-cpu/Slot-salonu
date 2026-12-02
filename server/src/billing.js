@@ -67,6 +67,7 @@ export class MockVerifier {
 
 export function createVerifier(cfg) {
   if (cfg.billingMode === 'google') return new GooglePlayVerifier({ packageName: cfg.packageName, serviceAccount: cfg.serviceAccount });
-  return new MockVerifier();
+  if (cfg.billingMode === 'mock') return new MockVerifier();
+  return { verify: async () => ({ state: 'invalid' }), consume: async () => false, voided: async () => [] }; // 'disabled'
 }
 

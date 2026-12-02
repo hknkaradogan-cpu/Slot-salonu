@@ -2,6 +2,9 @@ package com.slotsalonu.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -17,6 +20,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Uygulama içi güncelleme (Play Store dışı dağıtım için).
@@ -74,6 +80,10 @@ public class UpdateBridge {
                         if (pct != last && pct % 5 == 0) { last = pct; emit("progress", String.valueOf(pct)); }
                     }
                 }
+                // Kurulumdan ÖNCE doğrula: aynı paket, aynı imza, daha yeni sürüm. Uymazsa Android'in
+                // "paket çakışıyor" hatası yerine anlaşılır bir mesaj gösterilir ve hiçbir şey kurulmaz.
+                String bad = check(out);
+                if (bad != null) { out.delete(); emit("error", bad); return; }
                 emit("ready", "");
                 activity.runOnUiThread(() -> install(out));
             } catch (Exception e) {
@@ -83,6 +93,45 @@ public class UpdateBridge {
                 busy = false;
             }
         }).start();
+    }
+
+    @SuppressWarnings("deprecation")
+    private Set<String> certs(PackageInfo pi) throws Exception {
+        Set<String> out = new HashSet<>();
+        Signature[] sigs = null;
+        if (Build.VERSION.SDK_INT >= 28 && pi.signingInfo != null) {
+            sigs = pi.signingInfo.hasMultipleSigners() ? pi.signingInfo.getApkContentsSigners() : pi.signingInfo.getSigningCertificateHistory();
+        }
+        if (sigs == null) sigs = pi.signatures;
+        if (sigs == null) return out;
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        for (Signature g : sigs) {
+            byte[] d = md.digest(g.toByteArray()); StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format("%02x", x));
+            out.add(b.toString());
+        }
+        return out;
+    }
+
+    @SuppressWarnings("deprecation")
+    private String check(File apk) {
+        try {
+            PackageManager pm = activity.getPackageManager();
+            int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+            PackageInfo nu = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
+            if (nu == null) return "İndirilen güncelleme dosyası bozuk. Lütfen tekrar deneyin.";
+            if (!activity.getPackageName().equals(nu.packageName)) return "Güncelleme bu uygulamaya ait değil; kurulmadı.";
+            PackageInfo cur = pm.getPackageInfo(activity.getPackageName(), flags);
+            long nv = Build.VERSION.SDK_INT >= 28 ? nu.getLongVersionCode() : nu.versionCode;
+            long cv = Build.VERSION.SDK_INT >= 28 ? cur.getLongVersionCode() : cur.versionCode;
+            if (nv <= cv) return "Bu sürüm zaten yüklü.";
+            Set<String> a = certs(cur), b = certs(nu);
+            if (a.isEmpty() || b.isEmpty()) return null; // imza okunamadıysa kararı Android kurucusu verir
+            for (String x : b) if (a.contains(x)) return null;
+            return "Telefondaki sürüm farklı bir anahtarla imzalanmış (test sürümü). Bu güncelleme üzerine kurulamaz: uygulamayı bir kez kaldırıp resmi sürümü kurun, sonraki güncellemeler otomatik olur. Hesabınız ve jetonlarınız sunucuda korunur.";
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void install(File apk) {

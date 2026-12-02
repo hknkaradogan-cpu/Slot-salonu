@@ -294,7 +294,7 @@
   async function shop(body) {
     body.innerHTML = '<h2 class="title gold">🛒 Jeton Mağazası</h2><div id="pkList"><p class="center muted">Yükleniyor…</p></div>';
     try {
-      const r = await Api.get('/api/shop'); S.shop = r;
+      const r = await Api.get('/api/shop'); S.shop = r; App.shop = r;
       const prices = Billing.prices();
       $('#pkList').innerHTML =
         r.packages.map(p => `<div class="pk ${p.productId === 'coins_vip' ? 'vip' : ''}"><div class="ic">${PK_IC[p.productId] || '🪙'}</div><div class="grow"><b>${esc(p.name)}</b><div class="amt gold">${fmt(p.coins)}</div>${p.bonusLabel ? `<span class="bl">${esc(p.bonusLabel)}</span>` : ''}</div>

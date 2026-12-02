@@ -64,7 +64,9 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
-                // Dış bağlantılar (e-posta doğrulama, gizlilik sayfası vb.) tarayıcıda açılır
+                // Dış bağlantılar (e-posta doğrulama, gizlilik sayfası vb.) tarayıcıda açılır; yalnızca güvenli şemalar
+                String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+                if (!sc.equals("https") && !sc.equals("mailto")) return true;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
                 return true;
             }

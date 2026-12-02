@@ -61,10 +61,15 @@
     UI.modal(`<h3 class="gold">💬 İletişim</h3><p class="center">Sorun ya da öneri için giriş yaptıktan sonra <b>Destek</b> bölümünden talep oluşturabilirsin.</p><p class="center small muted">Giriş yapamıyorsan "Şifremi Unuttum" ile e-postana kod gönderebilirsin.</p>`);
   }
   function repair() {
-    UI.confirm('Önbellek temizlenip uygulama yeniden yüklenecek. Hesabın ve jetonların sunucuda güvende; oturumun korunur.', 'Onar').then(ok => {
-      if (!ok) return; try { const t = localStorage.getItem('slot_token'); localStorage.clear(); if (t) localStorage.setItem('slot_token', t); } catch (e) { /* */ }
-      try { caches && caches.keys().then(k => k.forEach(x => caches.delete(x))); } catch (e) { /* */ }
-      location.reload();
+    UI.confirm('Önbellek temizlenip uygulama yeniden yüklenecek. Hesabın, jetonların, oturumun ve ayarların korunur.', 'Onar').then(ok => {
+      if (!ok) return;
+      // Güvenli onarım: oturum, ayarlar (ses, dil, okey/tavla/aviator tercihleri, bahis miktarları) ve yerel kullanıcı verisi KORUNUR;
+      // yalnızca tanınmayan/geçici anahtarlar ve tarayıcı önbellekleri silinir.
+      const KEEP = /^(slot_token|slot_audio|slot_turbo|slot_last|slot_bet_|slot_local_db|app_lang|okey_opts|tavla_points|av_bet|av_auto|story_|fx_)/;
+      try { const del = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!KEEP.test(k)) del.push(k); } del.forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ }
+      try { sessionStorage.clear(); } catch (e) { /* */ }
+      const done = () => location.reload();
+      try { if (window.caches) caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))).then(done, done); else done(); } catch (e) { done(); }
     });
   }
   window.Intro = { run, finish, progress, help, repair, toggleSound };

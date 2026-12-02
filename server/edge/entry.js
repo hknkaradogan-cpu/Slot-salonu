@@ -11,7 +11,7 @@ export async function start(d) {
   const get = (k) => d.env(k) || conf[k] || '';
   return createApi({
     db, skipSchema: true, calibration: CAL, secret: get('APP_SECRET'),
-    tzOffsetMin: Number(get('TZ_OFFSET_MIN') || 180), billingMode: get('BILLING_MODE') || 'mock', packageName: get('ANDROID_PACKAGE') || 'com.slotsalonu.app',
+    tzOffsetMin: Number(get('TZ_OFFSET_MIN') || 180), billingMode: get('BILLING_MODE') || 'disabled', packageName: get('ANDROID_PACKAGE') || 'com.slotsalonu.app',
     serviceAccount: get('GOOGLE_SERVICE_ACCOUNT_JSON') || undefined, rtdnSecret: get('RTDN_SECRET') || undefined,
     resendKey: get('RESEND_API_KEY') || undefined, mailFrom: get('MAIL_FROM') || 'SLOT SALONU <onboarding@resend.dev>', brandName: get('BRAND_NAME') || 'SLOT SALONU',
     setupTokenHash: conf.SETUP_TOKEN_SHA256 || undefined,
