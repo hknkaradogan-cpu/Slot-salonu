@@ -813,10 +813,10 @@
     const F = v.final; if (!F) return; const me = v.me;
     const won = F.winners.includes(me) && F.winners.length < 4;
     if (won) { Sound.play('bigwin'); UI.confetti && UI.confetti(80); }
-    modal(`<h3 class="gold">${won ? '🏆 KAZANDIN!' : 'Oyun bitti'}</h3>
+    modal(`<div class="okendh ${won ? 'w' : 'l'}"><i>${won ? '👑' : '🎯'}</i><b>${won ? 'KAZANDIN!' : 'KAYBETTİN'}</b><small>${won ? 'Tebrikler, masanın en iyisi sensin' : 'Rövanş için hazırsın'}</small></div>
       <div class="list">${F.ranking.map((s, i) => `<div class="li ${s === me ? 'okme' : ''}"><b style="width:26px">${i + 1}.</b><span class="avatar" style="width:34px;height:34px;font-size:18px">${AVATARS[v.seats[s].avatar] || UI.AVATARS[0]}</span><div class="grow"><b>${esc(v.seats[s].name)}</b><small>${v.totals[s]} puan${v.xpGain && v.xpGain[s] ? ` · +${v.xpGain[s]} XP` : ''}</small></div>${v.payouts && v.payouts[s] ? `<b class="gold">+${fmt(v.payouts[s])} 🪙</b>` : ''}</div>`).join('')}</div>
       ${F.teams ? `<p class="center">Takım puanları: A ${F.teams[0]} · B ${F.teams[1]}</p>` : ''}
-      <div class="row"><button class="btn ghost grow" data-close="lobby">Lobiye Dön</button>${v.cfg.private ? '' : '<button class="btn green grow" data-close="again">Tekrar Oyna</button>'}</div>`, { noClose: true }).then(async (x) => {
+      <div class="row"><button class="btn ghost grow" data-close="lobby">Lobiye Dön</button>${v.cfg.private ? '' : '<button class="btn green grow" data-close="again">Tekrar Oyna</button>'}</div>`, { noClose: true, cls: 'okend ' + (won ? 'win' : 'lose') }).then(async (x) => {
       Screens.refresh && Screens.refresh().catch(() => {});
       if (x === 'again') { try { await Api.post(`/api/okey/${O.id}/leave`, {}); const r = await Api.post('/api/okey/quick', { variant: v.cfg.variant || '101', mode: v.cfg.mode, stake: v.cfg.stake, rounds: v.cfg.rounds, katlamali: v.cfg.katlamali }); openTable(r.tableId); } catch (e) { toast(e.message, true); lobby(); } }
       else { try { await Api.post(`/api/okey/${O.id}/leave`, {}); } catch (e) { /* */ } lobby(); }
@@ -839,5 +839,5 @@
   async function createPrivate(variant) { try { await lobbyData(true); optionsModal('private', null, variant || O.variant || '101'); } catch (e) { toast(e.message, true); } }
   async function quickOpts(variant, stake, preset) { try { await lobbyData(true); optionsModal('quick', stake, variant, preset || { risk: false }); } catch (e) { toast(e.message, true); } }
   function setVariant(v) { O.variant = v === 'duz' ? 'duz' : '101'; }
-  window.Okey = { lobby, openTable, offerResume, createPrivate, quickOpts, lobbyData, openTables, codeModal, rulesModal, topModal, setVariant, variant: () => O.variant, isOpen: () => !!O.screen && (($('#okeyRoot') && $('#okeyRoot').classList.contains('show')) || ($('#okeyLobby') && $('#okeyLobby').classList.contains('active'))), back, close: () => { stopTable(); O.screen = null; } };
+  window.Okey = { __final: finalModal, lobby, openTable, offerResume, createPrivate, quickOpts, lobbyData, openTables, codeModal, rulesModal, topModal, setVariant, variant: () => O.variant, isOpen: () => !!O.screen && (($('#okeyRoot') && $('#okeyRoot').classList.contains('show')) || ($('#okeyLobby') && $('#okeyLobby').classList.contains('active'))), back, close: () => { stopTable(); O.screen = null; } };
 })();
