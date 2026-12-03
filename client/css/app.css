@@ -2286,3 +2286,23 @@ html,body{background:radial-gradient(120% 90% at 50% 30%,#12236f 0%,#07103a 60%,
 .whprz{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.whprz span{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(8,16,60,.75);border:1px solid rgba(226,176,74,.6);color:#fff}.whprz .hcoin{width:11px;height:11px}
 .whwin{margin-top:4px;padding:6px 12px;border-radius:14px;background:radial-gradient(100% 140% at 50% 0%,rgba(255,214,90,.4),rgba(255,214,90,.05));border:2px solid #ffd34d;display:flex;flex-direction:column;align-items:center;animation:zoomin .5s}
 .whwin small{font-size:10px;letter-spacing:2px;color:#ffe7a6}.whwin b{font:900 22px "SpCond",Arial Black,sans-serif;color:#ffd34d;text-shadow:0 2px 0 #6a3500}
+
+/* ==================== 5.0.37 · MASADAKİ PERLER: 4 kişinin açtığı perler birlikte sığar ==================== */
+.okmelds{display:block!important;overflow:hidden!important}
+.okmelds .omgrid{display:grid;gap:6px;height:100%;grid-template-columns:1fr;grid-auto-rows:1fr}
+.okmelds .omgrid.n2{grid-template-columns:1fr 1fr;grid-auto-rows:100%}
+.okmelds .omgrid.n3,.okmelds .omgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.okmelds .omgrp{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 3px 3px 6px;scrollbar-width:none}
+.okmelds .omgrp::-webkit-scrollbar{display:none}
+.okmelds .omrow{gap:3px 4px}
+.okmelds .omeld{padding:1px!important;gap:1px}
+.okmelds .omgrid:not(.n1) .omh{font-size:11px;margin-bottom:1px}
+
+/* işlek taş: taşın altında kırmızı işaret (yalnızca yardımlı masa) */
+.oklek{left:18%!important;right:18%!important;bottom:3px!important;transform:none!important;height:6px!important;padding:0!important;font-size:0!important;color:transparent!important;background:linear-gradient(#ff6a5c,#d1121f)!important;border-radius:3px!important;box-shadow:0 0 6px rgba(255,40,40,.75),0 1px 2px rgba(0,0,0,.5)!important;text-indent:-999px;overflow:hidden}
+.oklek.j{height:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;font-size:8px!important;color:#3a2400!important;background:linear-gradient(#ffe27a,#f2a615)!important;padding:1px 4px!important;text-indent:0}
+
+.rdrow.set{flex-wrap:wrap;gap:6px}.rdchips{display:flex;gap:6px;flex-wrap:wrap}
+.rdchip{padding:6px 12px;border-radius:10px;border:2px solid #6b86c9;background:#16255a;color:#cfe0ff;font:800 13px Arial,sans-serif}
+.rdchip.on{background:linear-gradient(#ffd34d,#d98a00);color:#3a1600;border-color:#fff2b0;box-shadow:0 0 8px rgba(255,211,77,.6)}
+.rvbar{flex-wrap:wrap}

@@ -48,7 +48,7 @@
           <div class="rcb"><button class="orbtn rzb" data-rz="4">KATIL</button></div></div>
         <div class="orc vip"><div class="rch"><b>ÖZEL</b><small>ARKADAŞ ODALARI</small></div><div class="rca"><span class="rkstar">★</span></div><div class="rcn">Kodlu · şifreli</div>
           <div class="rcb two"><button class="orbtn s" id="olCode">KODLA</button><button class="orbtn s" id="olPriv">MASA AÇ</button></div></div></div>
-      <div class="olbot"><button class="olic" data-ev="friends"><span>👥</span>Arkadaş</button><button class="olic" data-ev="messages"><span>✉️</span>Mesaj</button><button class="olic" data-y="top"><span>🏆</span>Sıralama</button>
+      <div class="olbot"><button class="olic" data-ev="friends"><span>👥</span>Arkadaş</button><button class="olic" data-ev="messages"><span>✉️</span>Mesaj</button><button class="olic" id="olSet"><span>⚙️</span>Ayarlar</button><button class="olic" data-y="top"><span>🏆</span>Sıralama</button>
         <button class="olplay" id="enQuick"><b>HEMEN OYNA</b><small id="olOnline">çevrim içi oyuncular yükleniyor…</small></button>
         <button class="olic" id="olOpen"><span>🟢</span>Açık Masa</button><button class="olic" data-y="rules"><span>📖</span>Kurallar</button><button class="olic" data-x="shop"><span>🎁</span>Mağaza</button></div>
       <div id="enAct" class="olact"></div>`, duz ? 'en-ol duz' : 'en-ol');
@@ -57,6 +57,7 @@
     const bindRooms = () => $$('#olRooms [data-room]').forEach(b => b.onclick = (e) => { e.stopPropagation(); Sound.play('click'); const room = OkeyRooms.roomByStake(b.dataset.room); if (room) OkeyRooms.roomDialog(V, room); });
     bindRooms();
     $$('[data-rz]', root).forEach(b => b.onclick = (e) => { e.stopPropagation(); const rmin = (OkeyRooms.roomByStake(10000) || { min: 30000 }).min; if (!me().unlimited && me().balance < rmin) return OkeyRooms.lockedDialog({ name: 'RİZİKOLU', sub: 'MASA', min: rmin }); Okey.quickOpts(V, 10000, { players: +b.dataset.rz, risk: true }); });
+    $('#olSet').onclick = (e) => { e.stopPropagation(); Sound.play('click'); OkeyRooms.settingsDialog(V); };
     $('#olPriv').onclick = (e) => { e.stopPropagation(); Okey.createPrivate(V); };
     $('#olCode').onclick = (e) => { e.stopPropagation(); Okey.codeModal(); };
     $('#olOpen').onclick = (e) => { e.stopPropagation(); UI.modal(`<h3 class="gold">🟢 Açık Masalar</h3><div class="list" id="olOpenL"><p class="small muted center">Yükleniyor…</p></div>`); Okey.openTables($('#olOpenL'), V); };

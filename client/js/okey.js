@@ -455,15 +455,15 @@
   // Masadaki perler: seriler/aynı sayılar SOLDA, çiftler SAĞDA yukarıdan aşağı; her grubun başında kim, neyle ve kaç ile açtı
   function renderMelds() {
     const v = O.v, H = v.hand, el = $('#okMelds'); if (!H || !H.melds.length) { setHtml(el, ''); return; }
-    const owners = []; H.melds.forEach(m => { if (!owners.includes(m.owner)) owners.push(m.owner); });
+    const owners = []; H.melds.forEach(m => { if (!owners.includes(m.owner)) owners.push(m.owner); }); owners.sort((x, y) => x - y);
+    const n = owners.length, sz = n >= 2 ? 'xs' : 'sm'; // 2+ kişi açtıysa taşlar küçülür: 4 kişinin perleri birlikte görünür
     const name = (s) => (v.seats[s] ? v.seats[s].name : '') + (s === v.me ? ' (sen)' : '');
-    const head = (s, kind) => { const op = H.opened[s]; const val = op ? (op.route === 'pairs' ? `${op.value} çift` : String(op.value)) : '';
+    const head = (s) => { const op = H.opened[s]; const val = op ? (op.route === 'pairs' ? `${op.value} çift` : String(op.value)) : '';
       return `<div class="omh" style="--sc:${SEATCOL[s]}"><b>${esc(name(s))}</b>${val ? `<span class="${op.route === 'pairs' ? 'pr' : ''}">${val}</span>` : ''}</div>`; };
-    const meld = (m) => `<div class="omeld ${m.kind}" data-meld="${m.id}" style="--sc:${SEATCOL[m.owner]}">${m.tiles.map((t, i) => tileHtml(t.id, 'sm', `data-mi="${i}"`)).join('')}</div>`;
-    const runs = owners.map(s => { const ms = H.melds.filter(m => m.owner === s && m.kind !== 'pair'); return ms.length ? `<div class="omgrp" style="--sc:${SEATCOL[s]}">${head(s)}<div class="omrow">${ms.map(meld).join('')}</div></div>` : ''; }).join('');
-    const pairs = owners.map(s => { const ms = H.melds.filter(m => m.owner === s && m.kind === 'pair'); return ms.length ? `<div class="omgrp pg" style="--sc:${SEATCOL[s]}">${head(s)}<div class="omcol">${ms.map(meld).join('')}</div></div>` : ''; }).join('');
-    setHtml(el, `<div class="omruns">${runs}</div>${pairs ? `<div class="ompairs">${pairs}</div>` : ''}`);
-    el.classList.toggle('haspairs', !!pairs);
+    const meld = (m) => `<div class="omeld ${m.kind}" data-meld="${m.id}" style="--sc:${SEATCOL[m.owner]}">${m.tiles.map((t, i) => tileHtml(t.id, sz, `data-mi="${i}"`)).join('')}</div>`;
+    const blocks = owners.map(s => { const ms = H.melds.filter(m => m.owner === s).sort((x, y) => (x.kind === 'pair') - (y.kind === 'pair')); return `<div class="omgrp" style="--sc:${SEATCOL[s]}">${head(s)}<div class="omrow">${ms.map(meld).join('')}</div></div>`; }).join('');
+    setHtml(el, `<div class="omgrid n${Math.min(n, 4)}">${blocks}</div>`);
+    el.classList.remove('haspairs');
   }
   function renderCol() {
     const a = abilities(), v = O.v, op = v.hand && v.me != null && v.hand.opened[v.me];
@@ -507,7 +507,7 @@
     const el = $('#okRack'); const H = O.v.hand;
     const marks = '<div class="okrackmark">SPINOVA</div><div class="okracksig">By-Hkn</div>';
     if (!H) { setHtml(el, marks); return; }
-    const wk = workable(H);
+    const wk = helped() ? workable(H) : new Map(); // işlek işareti yalnızca yardımlı masada
     let html = marks; for (let i = 0; i < SLOTS; i++) { const id = O.slots[i]; html += `<div class="okslot" data-slot="${i}">${id != null ? tileHtml(id, `${O.sel === id ? 'sel' : ''} ${O.fresh === id ? 'fresh' : ''} ${H.took && H.took.id === id ? 'took' : ''}`, `data-rack="${i}"`) + (wk.has(id) ? `<i class="oklek${wk.get(id) === 'j' ? ' j' : ''}">${wk.get(id) === 'j' ? 'OKEY' : 'işlek'}</i>` : '') : ''}</div>`; }
     setHtml(el, html); O.fresh = null;
   }
@@ -839,5 +839,5 @@
   async function createPrivate(variant) { try { await lobbyData(true); optionsModal('private', null, variant || O.variant || '101'); } catch (e) { toast(e.message, true); } }
   async function quickOpts(variant, stake, preset) { try { await lobbyData(true); optionsModal('quick', stake, variant, preset || { risk: false }); } catch (e) { toast(e.message, true); } }
   function setVariant(v) { O.variant = v === 'duz' ? 'duz' : '101'; }
-  window.Okey = { __final: finalModal, lobby, openTable, offerResume, createPrivate, quickOpts, lobbyData, openTables, codeModal, rulesModal, topModal, setVariant, variant: () => O.variant, isOpen: () => !!O.screen && (($('#okeyRoot') && $('#okeyRoot').classList.contains('show')) || ($('#okeyLobby') && $('#okeyLobby').classList.contains('active'))), back, close: () => { stopTable(); O.screen = null; } };
+  window.Okey = { __final: finalModal, __melds: (v) => { O.v = v; renderMelds(); }, lobby, openTable, offerResume, createPrivate, quickOpts, lobbyData, openTables, codeModal, rulesModal, topModal, setVariant, variant: () => O.variant, isOpen: () => !!O.screen && (($('#okeyRoot') && $('#okeyRoot').classList.contains('show')) || ($('#okeyLobby') && $('#okeyLobby').classList.contains('active'))), back, close: () => { stopTable(); O.screen = null; } };
 })();

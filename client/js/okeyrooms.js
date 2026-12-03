@@ -56,6 +56,25 @@
     ['rounds', 'El sayısı', [[1, '1 El'], [2, '2 El'], [3, '3 El'], [4, '4 El']]],
   ];
   function loadOpts() { let o = { mode: 'tekli', rounds: 1, katlamali: true, helper: true }; try { o = Object.assign(o, JSON.parse(localStorage.getItem('okey_opts')) || {}); } catch (e) { /* */ } return o; }
+  /* ---------- Masa ayarları: oyuna başlamadan önce (HEMEN OYNA ve MASA AÇ bu seçimi kullanır) ---------- */
+  function settingsDialog(V) {
+    const o = loadOpts(); const rows = SEL.filter(s => !(V === 'duz' && s[0] === 'katlamali'));
+    const chips = (k) => SEL.find(x => x[0] === k)[2].map(v => `<button class="rdchip" data-k="${k}" data-v="${String(v[0])}">${v[1]}</button>`).join('');
+    UI.modal(`<div class="rdlg"><div class="rdh">MASA AYARLARI<small>Hemen Oyna ve Masa Aç bu seçimleri kullanır</small></div><div class="rdbody">
+      ${rows.map(([k, lbl]) => `<div class="rdrow set"><span>${lbl}</span><span class="rdchips">${chips(k)}</span></div>`).join('')}
+      <p class="small muted center" id="rdSetDesc"></p>
+      <div class="rdbtns"><button class="rdok" id="rdYes" style="width:100%">✓ KAYDET</button></div></div></div>`, {
+      cls: 'rdm',
+      onOpen(m) {
+        const eq = (a, b) => String(a) === String(b);
+        const paint = () => { $$('.rdchip', m).forEach(b => b.classList.toggle('on', eq(o[b.dataset.k], b.dataset.v)));
+          $('#rdSetDesc').textContent = `${o.mode === 'esli' ? 'Eşli: karşılıklı oturanlar takım' : 'Tekli: herkes kendi için'}${V === 'duz' ? '' : (o.katlamali ? ' · Katlamalı: her açan öncekini geçmeli' : ' · Katlamasız: açma sınırı sabit')} · ${o.helper !== false ? 'Yardımlı: işlek taşlar kırmızı işaretli' : 'Yardımsız: işaret ve otomatik dizme yok'}`; };
+        $$('.rdchip', m).forEach(b => b.onclick = () => { const k = b.dataset.k; const sel = SEL.find(x => x[0] === k)[2].find(v => eq(v[0], b.dataset.v)); o[k] = sel[0]; Sound.play('click'); paint(); });
+        paint();
+        $('#rdYes').onclick = () => { localStorage.setItem('okey_opts', JSON.stringify(o)); UI.closeModal(); toast('Masa ayarları kaydedildi'); };
+      },
+    });
+  }
   function createDialog(V, room, onDone) {
     const o = loadOpts(); const rows = SEL.filter(s => !(V === 'duz' && s[0] === 'katlamali'));
     const val = (k) => { const s = SEL.find(x => x[0] === k); const i = s[2].findIndex(v => v[0] === o[k]); return s[2][i < 0 ? 0 : i]; };
@@ -108,11 +127,11 @@
         <div class="grow"></div><div class="encoin" id="rvShop"><i class="hcoin"></i><b>${me().unlimited ? '∞' : fmt(me().balance || 0)}</b><span class="hplus">+</span></div></div>
       <div class="rvfil" id="rvFil">${FILTERS.map(([k, n]) => `<button data-f="${k}" class="${k === 'all' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="rvlist" id="rvList"><div class="rvempty">Masalar yükleniyor…</div></div>
-      <div class="rvbar"><button class="rvb o" id="rvNew">＋ MASA AÇ</button><button class="rvb g" id="rvQuick">HEMEN OYNA</button><button class="rvb" id="rvFilBtn">🔍 MASA FİLTRELE</button></div></div>`);
+      <div class="rvbar"><button class="rvb o" id="rvNew">＋ MASA AÇ</button><button class="rvb g" id="rvQuick">HEMEN OYNA</button><button class="rvb" id="rvFilBtn">🔍 MASA FİLTRELE</button><button class="rvb" id="rvSet">⚙ AYARLAR</button></div></div>`);
     UI.show('entry'); Platform.setCurrent('entry:okroom');
     $('#rvBack').onclick = () => { stop(); Entry.open(V === 'duz' ? 'duz' : 'okey101'); };
     $('#rvShop').onclick = () => Platform.panel('shop');
-    $('#rvNew').onclick = () => createDialog(V, room);
+    $('#rvNew').onclick = () => createDialog(V, room); $('#rvSet').onclick = () => settingsDialog(V);
     $('#rvFilBtn').onclick = () => { const f = $('#rvFil'); f.classList.toggle('show'); };
     $$('[data-f]').forEach(b => b.onclick = () => { R.filter = b.dataset.f; $$('[data-f]').forEach(x => x.classList.toggle('on', x === b)); refresh(); });
     $('#rvQuick').onclick = () => guard($('#rvQuick'), async () => {
@@ -135,5 +154,5 @@
     else if (r.stake) { const room = roomByStake(r.stake); if (room) toast(`Jetonuna göre: ${room.name} ${room.sub} (bahis ${fmt(room.stake)})`); }
     Okey.openTable(r.tableId);
   }
-  window.OkeyRooms = { ROOMS, cardsHtml, mergeServer, roomDialog, lockedDialog, roomView, createDialog, quickAuto, canEnter, roomByStake, stop, isOpen: () => !!R.timer };
+  window.OkeyRooms = { ROOMS, cardsHtml, mergeServer, roomDialog, lockedDialog, roomView, createDialog, settingsDialog, quickAuto, canEnter, roomByStake, stop, isOpen: () => !!R.timer };
 })();

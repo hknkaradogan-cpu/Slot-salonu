@@ -66,7 +66,8 @@ public class UpdateBridge {
             try {
                 File dir = new File(activity.getCacheDir(), "updates");
                 if (!dir.exists() && !dir.mkdirs()) throw new Exception("klasör");
-                File out = new File(dir, "SlotSalonu-update.apk");
+                File[] old = dir.listFiles(); if (old != null) for (File f : old) f.delete(); // eski/yarım kalmış dosyalar kurulumu bozmasın
+                File out = new File(dir, "SlotSalonu-update-" + System.currentTimeMillis() + ".apk");
                 c = (HttpURLConnection) new URL(apkUrl).openConnection();
                 c.setConnectTimeout(15000); c.setReadTimeout(30000);
                 c.connect();
@@ -80,6 +81,7 @@ public class UpdateBridge {
                         if (pct != last && pct % 5 == 0) { last = pct; emit("progress", String.valueOf(pct)); }
                     }
                 }
+                if (total > 0 && done != total) { out.delete(); throw new Exception("indirme yarım kaldı (" + done + "/" + total + ")"); }
                 // Kurulumdan ÖNCE doğrula: aynı paket, aynı imza, daha yeni sürüm. Uymazsa Android'in
                 // "paket çakışıyor" hatası yerine anlaşılır bir mesaj gösterilir ve hiçbir şey kurulmaz.
                 String bad = check(out);
