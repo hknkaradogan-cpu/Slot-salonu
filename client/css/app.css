@@ -2172,8 +2172,8 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 .oklek.j{background:linear-gradient(#ffe27a,#f2a615);color:#3a2400}
 
 .buybtn b u{display:block;text-decoration:none;font-size:.62em;line-height:1;margin-top:.15em}
-.gscreen.skinned .buybtn b{top:47%!important;font-size:5.6cqh!important}
-.gscreen.skinned .buybtn b u{font-size:3.4cqh;margin-top:.3cqh;-webkit-text-stroke:.15cqh #5a2a00}
+.gscreen.skinned .buybtn b{top:42%!important;font-size:6cqh!important}
+.gscreen.skinned .buybtn b u{font-size:3.9cqh;margin-top:.2cqh;color:#fff!important;-webkit-text-stroke:.2cqh #5a2a00;letter-spacing:.1cqh}
 .gscreen.skinned #gExit{background:rgba(10,8,30,.62)!important;border:2px solid rgba(255,255,255,.8)!important;color:#fff!important;font-size:16px!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;z-index:60!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important}
 
 /* 5.0.35 – SPINOVA 101 OKEY ana menü (kullanıcının açılış sahnesi zemin, gerçek düğmeler) */
