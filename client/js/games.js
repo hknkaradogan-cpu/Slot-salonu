@@ -223,6 +223,7 @@
       stopVisualRandom(vis); toast(e.message, true); G.auto = 0; renderAuto();
       await Screens.refresh().catch(() => {}); G.spinning = false; spinLabel(); return;
     }
+    if (vis && vis.settle) await vis.settle();
     const myGen = G.gen;
     try { await ANIM[G.meta.family](r, vis, r.buy && r.unit ? r.unit : bet); } catch (e) { if (e !== ABORT) console.error(e); }
     if (vis && vis.cleanup) vis.cleanup(); else if (vis && vis.iv) clearInterval(vis.iv);
@@ -256,14 +257,28 @@
 
   /* ---------- makara görselleri ---------- */
   function startVisual() {
-    if (G.meta.family === 'tumble' && G.th.skin) { // kaplamalı oyunlar: eski semboller sütun sütun, alttan başlayarak makaradan dışarı düşer
-      const fall = G.step * (G.rows + 1);
-      G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (!s) return; const c = (i / G.rows) | 0, r = i % G.rows;
-        s.style.transition = `transform ${Math.max(0.2, 0.32 * G.speed)}s cubic-bezier(.5,0,.9,.5) ${(c * 0.05 + (G.rows - 1 - r) * 0.025) * G.speed}s`; s.style.transform = `translateY(${fall}px)`; });
-      return { tumble: true };
+    if (G.meta.family === 'tumble' && G.th.skin) { // kaplamalı oyunlar: eski semboller sütun sütun, alttan başlayarak düşer; sunucu yanıtı gecikirse makara dönmeye (düşen rastgele semboller) devam eder
+      const fall = G.step * (G.rows + 1), vis = { tumble: true, alive: true, exitEnd: 0, phase: 'exit' };
+      const exit = () => { let mx = 0; vis.phase = 'exit';
+        // .sym.fall animasyonu 'both' dolgulu: transform'u kilitler → inline geçiş çalışmaz, bazı semboller düşmez. Önce animasyonu kaldır.
+        G.boxes.forEach(b => { const s = b.firstElementChild; if (s) s.style.animation = 'none'; }); if (G.boxes[0]) void G.boxes[0].offsetWidth;
+        G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (!s) return; const c = (i / G.rows) | 0, r = i % G.rows;
+          const dur = Math.max(0.2, 0.32 * G.speed), dly = (c * 0.05 + (G.rows - 1 - r) * 0.025) * G.speed; mx = Math.max(mx, dur + dly);
+          s.style.transition = `transform ${dur}s cubic-bezier(.5,0,.9,.5) ${dly}s`; s.style.transform = `translateY(${fall}px)`; });
+        vis.exitEnd = performance.now() + mx * 1000 + 30; return mx * 1000 + 30; };
+      const fill = () => { vis.phase = 'fill'; G.boxes.forEach((b, i) => setCell(i, randCode(), '', -G.step * (G.rows + 1), ((i / G.rows) | 0) * 0.035 + (G.rows - 1 - i % G.rows) * 0.015)); };
+      vis.run = (async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms)); // süreler zaten hız çarpanıyla hesaplı
+        await wait(exit());
+        while (vis.alive) { await wait(40); if (!vis.alive) break; fill(); Sound.play('tick'); await wait(520 * G.speed); if (!vis.alive) break; await wait(exit()); }
+      })();
+      // yanıt geldiğinde: yarım kalmış çıkış animasyonu bitsin (bir kısmı düşüp bir kısmı kalmasın), sonra gerçek semboller düşer
+      vis.settle = async () => { vis.alive = false; const w = vis.exitEnd - performance.now(); if (vis.phase === 'exit' && w > 0) await sleep(w); };
+      vis.cleanup = () => { vis.alive = false; };
+      return vis;
     }
     if (G.meta.family === 'tumble') { // eski semboller hafifçe aşağı kayar; yenileri sunucu yanıtıyla düşer
-      G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (s) { s.style.transition = `transform ${0.18 * G.speed}s ease-in ${((i / G.rows) | 0) * 0.02}s`; s.style.transform = `translateY(${G.step * 0.25}px)`; } });
+      G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (s) { s.style.animation = 'none'; void s.offsetWidth; s.style.transition = `transform ${0.18 * G.speed}s ease-in ${((i / G.rows) | 0) * 0.02}s`; s.style.transform = `translateY(${G.step * 0.25}px)`; } });
       return { tumble: true };
     }
     // Gerçek makara şeridi: her sütun için semboller BİR KEZ çizilir, şerit yalnızca kaydırılır (ekran kartında; düşük donanımda akıcı).
