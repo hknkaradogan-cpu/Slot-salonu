@@ -50,8 +50,11 @@ function scenario(mode = 'tekli') {
   return T;
 }
 test('puanlama: normal bitiş, açmayan 202, açanın eli, çift açana ×2, okeyle bitiş katlar, eşlide eş 0', () => {
-  const T = scenario(); const H = T.hand; const K = R.kit(H.okey);
-  const plain = (c, n, cp = 0) => { const id = T_(c, n, cp); return K.isJoker(id) ? T_(c, n, 1 - cp) : id; };
+  // Okey rastgele seçilir; kullanılan taşlardan biri okey olursa her iki kopyası da joker sayılır (test kararsızlığı) → uygun deste seç
+  const USED = [[SARI, 2], [MAVI, 3], [MAVI, 4], [SIYAH, 9], [SARI, 11], [SIYAH, 1]];
+  let T, K; do { T = scenario(); K = R.kit(T.hand.okey); } while (USED.some(([c, n]) => K.isJoker(T_(c, n, 0)) || K.isJoker(T_(c, n, 1))));
+  const H = T.hand;
+  const plain = (c, n, cp = 0) => T_(c, n, cp);
   H.opened = [{ route: 'points', value: 120 }, { route: 'pairs', value: 5 }, null, { route: 'points', value: 110 }];
   H.racks = [[plain(SARI, 2)], [plain(MAVI, 3), plain(MAVI, 4)], [plain(SIYAH, 9)], [plain(SARI, 11), plain(SIYAH, 1)]];
   H.turn = 0; H.phase = 'play'; H.took = null; H.melds = [];
