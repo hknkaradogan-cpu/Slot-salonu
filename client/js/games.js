@@ -247,6 +247,12 @@
 
   /* ---------- makara görselleri ---------- */
   function startVisual() {
+    if (G.meta.family === 'tumble' && G.th.skin) { // kaplamalı oyunlar: eski semboller sütun sütun, alttan başlayarak makaradan dışarı düşer
+      const fall = G.step * (G.rows + 1);
+      G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (!s) return; const c = (i / G.rows) | 0, r = i % G.rows;
+        s.style.transition = `transform ${0.32 * G.speed}s cubic-bezier(.5,0,.9,.5) ${(c * 0.05 + (G.rows - 1 - r) * 0.025) * G.speed}s`; s.style.transform = `translateY(${fall}px)`; });
+      return { tumble: true };
+    }
     if (G.meta.family === 'tumble') { // eski semboller hafifçe aşağı kayar; yenileri sunucu yanıtıyla düşer
       G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (s) { s.style.transition = `transform ${0.18 * G.speed}s ease-in ${((i / G.rows) | 0) * 0.02}s`; s.style.transform = `translateY(${G.step * 0.25}px)`; } });
       return { tumble: true };

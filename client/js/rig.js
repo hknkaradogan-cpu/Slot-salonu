@@ -22,8 +22,12 @@
     destroy(); const cfg = CFG[id]; if (!cfg) return null;
     const cv = document.createElement('canvas'); cv.className = 'rigcv'; box.appendChild(cv);
     R = { id, cfg, box, cv, c: cv.getContext('2d'), img: {}, t0: performance.now(), raf: 0, dpr: Math.min(1.5, devicePixelRatio || 1), slow: 0, frames: 0, ft: 0,
-      st: { raise: 0, raiseT: 0, charge: 0.15, chargeT: 0.15, flap: 1, tilt: 0, tiltT: 0, joy: 0 }, fx: [], blinkAt: performance.now() + 1500, blink: 0, alive: true };
-    for (const n of cfg.order) { const im = new Image(); im.src = `assets/rig/${n}.webp`; R.img[n] = im; }
+      st: { raise: 0, raiseT: 0, charge: 0.15, chargeT: 0.15, flap: 1, tilt: 0, tiltT: 0, joy: 0, flash: 0, ring: 0 }, fx: [], blinkAt: performance.now() + 1500, blink: 0, alive: true };
+    R.sil = {};
+    for (const n of cfg.order) { const im = new Image(); im.onload = () => { // güç anında gövdeyi saran parlama için renkli siluet
+        const cv2 = document.createElement('canvas'); cv2.width = im.naturalWidth; cv2.height = im.naturalHeight; const c2 = cv2.getContext('2d');
+        c2.drawImage(im, 0, 0); c2.globalCompositeOperation = 'source-in'; c2.fillStyle = id === 'zeus' ? 'rgb(150,225,255)' : 'rgb(255,170,230)'; c2.fillRect(0, 0, cv2.width, cv2.height);
+        if (R) R.sil[n] = cv2; }; im.src = `assets/rig/${n}.webp`; R.img[n] = im; }
     resize(); R.ro = new ResizeObserver(resize); R.ro.observe(box);
     R.vis = () => { if (!R) return; if (document.hidden) cancelAnimationFrame(R.raf); else loop(); }; document.addEventListener('visibilitychange', R.vis);
     loop(); return R;
@@ -72,13 +76,13 @@
   }
 
   // ---------- çizim ----------
-  function drawLayer(c, n, m, k, t) {
-    const im = R.img[n]; if (!im.complete || !im.naturalWidth) return;
+  function drawLayer(c, n, m, k, t, src) {
+    const im = src || R.img[n]; if (!src && (!im.complete || !im.naturalWidth)) return;
     const [x, y, w, h] = META[n], piv = R.cfg.piv[n];
     c.save(); c.translate(piv[0] * k + (m.dx || 0) * k, piv[1] * k + (m.dy || 0) * k); c.rotate(m.rot || 0); c.scale(1, m.sy || 1); c.translate(-piv[0] * k, -piv[1] * k);
     const wave = n === 'z_head' ? 1 : n === 'p_hair' ? m.wave : 0;
     if (wave && !R.slow) { // saç / sakal: yatay dilimler sinüsle hafifçe kayar (dalga aşağı doğru büyür)
-      const sl = 6, nw = im.naturalWidth, nh = im.naturalHeight, sy = nh / h;
+      const sl = 6, nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height, sy = nh / h;
       for (let yy = 0; yy < h; yy += sl) {
         const gy = y + yy; let a;
         if (n === 'z_head') a = gy < R.cfg.beardY ? 0.25 : 0.25 + 1.6 * Math.min(1, (gy - R.cfg.beardY) / 80);
@@ -121,6 +125,21 @@
     }
     c.globalCompositeOperation = 'source-over';
   }
+  function bodyCrackle(c, k, a) { // Zeus'un gövdesi üzerinde kısa elektrik dalları (yalnız gövde sınırları içinde)
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { const x0 = 1330 + Math.random() * 280, y0 = 120 + Math.random() * 380; let x = x0, y = y0; c.beginPath(); c.moveTo(x * k, y * k);
+      for (let j = 0; j < 5; j++) { x += (Math.random() - .5) * 46; y += (Math.random() - .3) * 40; c.lineTo(x * k, y * k); }
+      c.strokeStyle = `rgba(120,200,255,${0.5 * a})`; c.lineWidth = 6 * k; c.stroke(); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 2 * k; c.stroke(); }
+    c.restore();
+  }
+  function drawRing(c, k, t, back) { // prensesin etrafında dönen sihir halkası (arka yarı gövdenin arkasında, ön yarı önünde)
+    const a = R.st.ring, cx = 1470 * k, cy = 520 * k, rx = 200 * k, ry = 62 * k, rot = t / 380;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.translate(cx, cy); c.rotate(-0.22);
+    for (let i = 0; i < 40; i++) { const ang = rot + i * 0.06, sn = Math.sin(ang); if (back ? sn > 0 : sn <= 0) continue;
+      const x = Math.cos(ang) * rx, y = sn * ry, al = a * (1 - i / 40);
+      c.fillStyle = `rgba(255,${190 + (i % 3) * 20},240,${al})`; c.beginPath(); c.arc(x, y, (9 - i * 0.18) * k, 0, 7); c.fill(); }
+    c.restore();
+  }
   function heart(c, x, y, s) { c.beginPath(); c.moveTo(x, y + s * 0.9); c.bezierCurveTo(x - s * 1.6, y - s * 0.2, x - s * 0.6, y - s * 1.4, x, y - s * 0.45); c.bezierCurveTo(x + s * 0.6, y - s * 1.4, x + s * 1.6, y - s * 0.2, x, y + s * 0.9); c.fill(); }
   function jag(x1, y1, x2, y2, n, amp) { const pts = [[x1, y1]]; for (let i = 1; i < n; i++) { const t = i / n, nx = -(y2 - y1), ny = x2 - x1, L = Math.hypot(nx, ny) || 1, o = (Math.random() - .5) * amp * Math.sin(t * Math.PI); pts.push([x1 + (x2 - x1) * t + nx / L * o, y1 + (y2 - y1) * t + ny / L * o]); } pts.push([x2, y2]); return pts; }
   function drawFx(c, k, now) {
@@ -147,6 +166,11 @@
         else { if (!f.hit) { f.hit = true; f.onHit && f.onHit(); } const b2 = (e - 0.45) / 0.55, a = 1 - b2;
           for (let i = 0; i < 10; i++) { const ang = i * 0.628 + f.seed, d = (10 + 60 * b2) * k; c.fillStyle = i % 2 ? `rgba(255,120,210,${a})` : `rgba(255,230,140,${a})`; heart(c, tx * k + Math.cos(ang) * d, ty * k + Math.sin(ang) * d, (8 + 6 * a) * k); }
           const g = c.createRadialGradient(tx * k, ty * k, 0, tx * k, ty * k, f.r * 1.4 * k); g.addColorStop(0, `rgba(255,210,240,${0.7 * a})`); g.addColorStop(1, 'rgba(255,90,200,0)'); c.fillStyle = g; c.beginPath(); c.arc(tx * k, ty * k, f.r * 1.4 * k, 0, 7); c.fill(); }
+      } else if (f.kind === 'skybolt') { // Zeus zaferi: kaldırdığı elinden göğe çatallanan yıldırımlar
+        const src = sourcePoint(); if (!f.pts || now - f.jt > 60) { const [sx, sy] = src ? src.g : f.to; f.pts = jag(sx, sy, f.to[0], f.to[1], 12, 90); f.jt = now; }
+        const a = e < 0.15 ? e / 0.15 : 1 - (e - 0.15) / 0.85;
+        for (const [lw, col] of [[22, `rgba(80,170,255,${0.3 * a})`], [9, `rgba(160,225,255,${0.8 * a})`], [3, `rgba(255,255,255,${a})`]]) {
+          c.strokeStyle = col; c.lineWidth = lw * k; c.lineJoin = 'round'; c.beginPath(); f.pts.forEach(([x, y], i) => i ? c.lineTo(x * k, y * k) : c.moveTo(x * k, y * k)); c.stroke(); }
       } else if (f.kind === 'aura') { // zafer / bonus: karakterin çevresinde güç halkası
         const [x, y] = f.at, a = Math.sin(e * Math.PI), [r, g, b] = R.cfg.col;
         const gr = c.createRadialGradient(x * k, y * k, 10 * k, x * k, y * k, f.r * k * (0.8 + 0.4 * e)); gr.addColorStop(0, `rgba(${r},${g},${b},0)`); gr.addColorStop(0.75, `rgba(${r},${g},${b},${0.16 * a})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
@@ -162,11 +186,19 @@
       if (!R) return; const dt = now - (R.last || now); R.last = now; if (!R.k) { resize(); if (!R.k) return loop(); }
       // düşük performans: ilk 90 karede ortalama kare süresi 40 ms'i aşarsa dilim efekti ve yüksek çözünürlük kapanır
       if (R.frames < 90) { R.frames++; R.ft += dt; if (R.frames === 90 && R.ft / 90 > 40) { R.slow = 1; resize(); } }
-      const s = R.st; s.raise = lerp(s.raise, s.raiseT, 0.14); s.charge = lerp(s.charge, s.chargeT + 0.05 * Math.sin(now / 300), 0.12); s.tilt = lerp(s.tilt, s.tiltT, 0.1); s.joy *= 0.95; s.flap = lerp(s.flap, s.flapT || 1, 0.08);
+      const s = R.st; s.raise = lerp(s.raise, s.raiseT, 0.14); s.charge = lerp(s.charge, s.chargeT + 0.05 * Math.sin(now / 300), 0.12); s.tilt = lerp(s.tilt, s.tiltT, 0.1); s.joy *= 0.95; s.flash *= 0.93; s.ring = lerp(s.ring, s.ringT || 0, 0.06); s.flap = lerp(s.flap, s.flapT || 1, 0.08);
       try {
         const c = R.c, k = R.k, t = now - R.t0, P = pose(t);
         c.clearRect(0, 0, R.cv.width, R.cv.height);
+        if (R.id === 'peri' && R.st.ring > 0.01) drawRing(c, k, t, true);
         for (const n of R.cfg.order) drawLayer(c, n, P[n], k, t);
+        if (R.st.flash > 0.02) { // güç anı: karakterin tamamı (yalnız kendisi) parlar, titrer
+          const fl = R.st.flash * (R.id === 'zeus' ? 0.55 + 0.45 * Math.random() : 0.8);
+          c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, fl * (R.id === 'zeus' ? 0.95 : 0.55));
+          for (const n of R.cfg.order) if (R.sil[n] && !(R.id === 'peri' && /wing/.test(n))) drawLayer(c, n, P[n], k, t, R.sil[n]);
+          c.restore(); if (R.id === 'zeus') bodyCrackle(c, k, fl);
+        }
+        if (R.id === 'peri' && R.st.ring > 0.01) drawRing(c, k, t, false);
         drawBlink(c, P, k); drawEnergy(c, P, k, t); drawFx(c, k, now);
       } catch (e) { if (!R.errLogged) { R.errLogged = 1; console.warn('rig', e && e.message); } }
       loop();
@@ -177,8 +209,8 @@
   // ---------- oyun olayları ----------
   async function strike(targets, sp = 1) { // targets: [{x,y,r}] ekran pikseli; sonuç: ilk vuruşta çözülür
     if (!R || !targets.length) return; const s = R.st;
-    if (R.id === 'zeus') { s.raiseT = 1; s.chargeT = 1; await wait(320 * sp); }
-    else { s.chargeT = 1; s.flapT = 2.2; s.tiltT = -0.03; await wait(260 * sp); }
+    if (R.id === 'zeus') { s.raiseT = 1; s.chargeT = 1; await wait(320 * sp); s.flash = 1; }
+    else { s.chargeT = 1; s.flapT = 2.2; s.tiltT = -0.03; s.ringT = 0.7; await wait(260 * sp); s.flash = 0.5; }
     let first; const hitP = new Promise(r => { first = r; setTimeout(r, 1500 * sp); }); // güvenlik: oyun akışı efekt yüzünden asla takılmaz
     targets.slice(0, 4).forEach((p, i) => {
       const to = fromScreen(p.x, p.y), r = (p.r || 40) * W / R.box.getBoundingClientRect().width;
@@ -186,13 +218,15 @@
         R.fx.push(R.id === 'zeus' ? { kind: 'bolt', t0: performance.now(), dur: 620 * sp, from: src.g, to, r, onHit: i === 0 ? first : null }
           : { kind: 'magic', t0: performance.now(), dur: 900 * sp, to, r, trail: [], arc: 40 * i, seed: Math.random() * 6, onHit: i === 0 ? first : null }); }, i * 110 * sp);
     });
-    await hitP; setTimeout(() => { if (!R) return; s.raiseT = 0; s.chargeT = 0.15; s.flapT = 1; s.tiltT = 0; }, 420 * sp);
+    await hitP; setTimeout(() => { if (!R) return; s.raiseT = 0; s.chargeT = 0.15; s.flapT = 1; s.tiltT = 0; s.ringT = 0; }, 420 * sp);
   }
   function react(kind) {
     if (!R) return; const s = R.st, big = kind === 'big';
     s.joy = big ? 2 : 1; s.tiltT = R.id === 'zeus' ? -0.02 : 0.05; setTimeout(() => R && (R.st.tiltT = 0), 700);
-    if (R.id === 'zeus') { s.raiseT = 1; s.chargeT = 1; setTimeout(() => { if (R) { R.st.raiseT = 0; R.st.chargeT = 0.15; } }, big ? 1500 : 800); }
-    else { s.flapT = big ? 3 : 2; s.chargeT = 1; setTimeout(() => { if (R) { R.st.flapT = 1; R.st.chargeT = 0.15; } }, big ? 1500 : 900); }
+    if (R.id === 'zeus') { s.raiseT = 1; s.chargeT = 1; s.flash = big ? 1.3 : 1;
+      const n = big ? 4 : 2; for (let i = 0; i < n; i++) setTimeout(() => { if (!R) return; R.st.flash = Math.max(R.st.flash, 0.9); R.fx.push({ kind: 'skybolt', t0: performance.now(), dur: 520, to: [1250 + Math.random() * 260, Math.random() * 40] }); }, 180 + i * 260);
+      setTimeout(() => { if (R) { R.st.raiseT = 0; R.st.chargeT = 0.15; } }, big ? 1700 : 1000); }
+    else { s.flapT = big ? 3 : 2; s.chargeT = 1; s.ringT = 1; s.flash = 0.8; setTimeout(() => { if (R) { R.st.flapT = 1; R.st.chargeT = 0.15; R.st.ringT = 0; } }, big ? 1800 : 1100); }
     R.fx.push({ kind: 'aura', t0: performance.now(), dur: big ? 1600 : 1000, at: R.id === 'zeus' ? [1450, 330] : [1480, 480], r: big ? 260 : 190 });
   }
   async function bonus(targets) { // Free Spin başlangıcı: karakterin özel gücü, scatter sembollerine gider
