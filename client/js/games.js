@@ -57,6 +57,20 @@
         <button class="spinpill" id="gSpin"><span class="t1">SPIN</span><span class="t2">OTOMATİK İÇİN BASILI TUT</span></button>
       </div>`, 'gscreen land ok');
     s.style.cssText = `--b1:${th.b1};--b2:${th.b2};--glow:${th.glow}`; s.dataset.g = id;
+    // BİREBİR TASARIM KAPLAMASI: kullanıcının hazırladığı ekran görseli zemin olur; canlı makaralar, gerçek düğmeler ve canlı değerler
+    // görseldeki yerlerine (görsel koordinatlarıyla) oturur. Karakter ve çerçeve görselin kendisidir; efektler üstüne eklenir.
+    if (th.skin) {
+      s.classList.add('skinned');
+      const box = document.createElement('div'); box.className = 'skinbox';
+      box.innerHTML = `<img class="skinbg" src="assets/skin_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" style="--x:178;--y:8;--w:86;--h:84" aria-label="VIP"></button><button class="skhot" id="skMaks" style="--x:1052;--y:4;--w:96;--h:92" aria-label="Maks bahis"></button><div class="skfx">${
+        id === 'zeus' ? '<i class="zbolt b1"></i><i class="zbolt b2"></i><i class="zglow"></i><img class="skhero" src="assets/hero_zeus1000.webp" alt="">' : '<img class="pwing l" src="assets/pw_l.webp" alt=""><img class="pwing r" src="assets/pw_r.webp" alt=""><i class="psparkle"></i><i class="psparkle s2"></i>'}</div><img class="skframe" src="assets/frame_${id}.webp" alt="" draggable="false">`;
+      ['.gtopbar', '.gleftcol', '.gcenter', '.gchar', '.gbottom'].forEach(q => { const e = s.querySelector(q); if (e) box.appendChild(e); });
+      s.appendChild(box);
+      const ini = (App.me && App.me.username || '?')[0].toUpperCase(); $('#gBack').innerHTML = `<b>${esc(ini)}</b>`;
+      $('#skVip').onclick = () => { close(); Screens.shop(); };
+      $('#skMaks').onclick = () => { const b = $('#bMax'); b && b.click(); };
+      const wl = $('#winLine'); if (wl) wl.innerHTML = '<span>GOOD LUCK</span>';
+    }
     if (G.rows <= 3) s.classList.add('tall');
     const bc = () => { const b = App.bets[G.betIdx]; if ($('#buyFsC')) $('#buyFsC').textContent = short(Math.round(b * buyC.fs)); if ($('#buySuperC')) $('#buySuperC').textContent = short(Math.round(b * buyC.super)); }; G.updBuy = bc;
     UI.show('game'); Screens.renderTop();
@@ -121,10 +135,10 @@
   }
   // Izgarayı ekranda kalan dikey boşluğu dolduracak kadar büyüt (genişlik sınırı içinde)
   function fitGrid() {
-    const c = $('.gcenter'); if (!c) return;
-    const W = c.clientWidth - 24, H = c.clientHeight - 24;
+    const sk = $('.gscreen.skinned .machine'); const c = sk || $('.gcenter'); if (!c) return;
+    const pad = sk ? 10 : 24, W = c.clientWidth - pad, H = c.clientHeight - pad;
     const byW = Math.floor((W - 4 * (G.cols - 1)) / G.cols), byH = Math.floor((H - 4 * (G.rows - 1)) / G.rows);
-    const cell = Math.max(40, Math.min(byW, byH, G.cols <= 3 ? 118 : 96));
+    const cell = Math.max(30, Math.min(byW, byH, sk ? 400 : G.cols <= 3 ? 118 : 96));
     if (cell !== G.cell) { $('#game').style.setProperty('--cell', cell + 'px'); G.cell = cell; G.step = cell + 4; }
   }
   function buildGrid() {
@@ -400,6 +414,7 @@
   // Büyük kazanç: "TEBRİKLER! KAZANDINIZ" — sayaç yükselirken seviye BIG → MEGA → SUPER → EPIC yükselir, DEVAM ET ile kapanır
   // Kazançta tema karakteri tepki verir (zıplar, parlar; büyük kazançta sallanır)
   function heroReact(kind) {
+    const sb = $('.skinbox'); if (sb) { sb.classList.remove('react'); void sb.offsetWidth; sb.classList.add('react'); setTimeout(() => sb.classList.remove('react'), 1400); }
     const h = $('.gchar .hero'); if (!h) return; h.classList.remove('react', 'reactbig'); void h.offsetWidth; h.classList.add(kind === 'big' ? 'reactbig' : 'react');
     setTimeout(() => h.classList.remove('react', 'reactbig'), 1400);
   }

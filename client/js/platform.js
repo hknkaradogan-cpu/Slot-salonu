@@ -65,6 +65,7 @@
     if (m && m.dataset.hall === '1' && m.querySelector('.g12')) {
       UI.show('main'); Screens.renderTop(); renderBadges(); return;
     }
+    if (HALL_SKIN) { hallSkin(); return; }
     UI.screen('main', `<div class="spbg"><img src="assets/hall_bg.webp" alt=""><i class="spfloor"></i></div>
       ${topHtml(true)}
       <img class="spking" src="assets/king_logo.webp" alt="SPINOVA 101 OKEY — Şansın En Eğlenceli Hali!">
@@ -83,6 +84,35 @@
     $('#hCode').onkeydown = (e) => { if (e.key === 'Enter') joinCode(e.target.value); };
     Api.get('/api/wheel').then(w => { const e = $('#bWheel'); if (e) e.innerHTML = w.freeAvailable ? '<span class="dot">!</span>' : ''; }).catch(() => {});
   }
+  /* ===== BİREBİR SALON KAPLAMASI: kullanıcının salon tasarımı zemin; her bölge gerçek işleve bağlı, değerler canlı ===== */
+  const HALL_SKIN = true;
+  function hallSkin() {
+    const hs = (p, x, y, w, h, extra = '', label = '') => `<button class="hhot" data-p="${p}" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="${label || p}">${extra}</button>`;
+    const cards = [['okey101', 245, 333], ['duz', 582, 333], ['tavla', 911, 333], ['aviator', 1245, 333], ['slots', 245, 485], ['zeus', 582, 485], ['misir', 911, 485], ['peri', 1245, 485], ['korsan', 245, 653], ['vegas', 582, 653], ['ejderha', 911, 653], ['altin', 1245, 653]];
+    UI.screen('main', `<div class="hsk-bg"></div><div class="skinbox hallsk g12"><img class="skinbg" src="assets/skin_hall.webp" alt="" draggable="false">
+      ${hs('profile', 58, 18, 290, 92, '<span class="hsk-av avatar" id="tAv"></span><b class="hsk-name" id="tName"></b><span class="hsk-lvl" id="tLvl"></span>', 'Profil')}
+      ${hs('shop', 385, 22, 248, 62, '<b class="hsk-val" id="tBal"></b>', 'Jeton')}
+      ${hs('tickets', 1028, 22, 248, 62, '<b class="hsk-val" id="tTk"></b>', 'Bilet')}
+      ${hs('more', 700, 0, 270, 118, '', 'Menü')}
+      ${hs('shop', 1310, 12, 100, 82, '', 'VIP')}${hs('messages', 1428, 12, 88, 82, '<span id="bMsg2" class="hsk-badge"></span>', 'Mesajlar')}${hs('settings', 1532, 12, 84, 82, '', 'Ayarlar')}
+      ${hs('home', 14, 154, 180, 106, '', 'Ana Sayfa')}${hs('slots', 14, 266, 180, 100, '', 'Slot Oyunları')}${hs('okey101', 14, 370, 180, 102, '', 'Masa Oyunları')}
+      ${hs('tournaments', 14, 476, 180, 94, '', 'Turnuvalar')}${hs('gifts', 14, 574, 180, 78, '<span id="bGift" class="hsk-badge"></span>', 'Hediyeler')}
+      ${hs('leaders', 14, 654, 180, 70, '', 'Altın Lig')}${hs('friends', 14, 727, 180, 32, '<span id="bMsg" class="hsk-badge"></span>', 'Arkadaşlar')}${hs('leaders', 14, 761, 180, 40, '', 'Sıralama')}
+      ${hs('daily', 248, 122, 696, 182, '<span id="bDaily2" class="hsk-badge"></span>', 'Günlük giriş bonusu')}${hs('korsan', 993, 122, 524, 182, '<b class="hsk-jp" id="hJp"></b>', 'Büyük jackpot')}
+      ${cards.map(([id, x, y]) => hs(id, x, y, 318, y === 333 ? 136 : y === 485 ? 152 : 156, '', id).replace('class="hhot"', 'class="hhot gc"')).join('')}
+      ${hs('quests', 22, 848, 192, 82, '', 'Görevler')}${hs('daily', 230, 848, 278, 82, '<b class="hsk-timer" id="bDailyT"></b>', 'Günlük ödül')}
+      ${hs('tournaments', 522, 848, 436, 82, '', 'Özel etkinlik')}${hs('chat', 972, 848, 176, 82, '', 'Topluluk')}${hs('tournaments', 1152, 848, 166, 82, '', 'Etkinlik')}${hs('quick', 1352, 834, 304, 100, '', 'Hemen oyna')}
+    </div>`);
+    UI.show('main'); bind($('#main')); Screens.renderTop(); renderBadges();
+    try { const k = (App.games || []).find(g => g.id === 'korsan'), mb = Math.max(...(App.bets || [0])); const e = document.getElementById('hJp'); if (e && k && k.info && k.info.grand && mb > 0) e.textContent = fmt(Math.round(k.info.grand * mb)); } catch (e) { /* */ }
+    $('#main').dataset.hall = '1';
+  }
+  // Tasarımda yeri olmayan özellikler (Şans Çarkı, Bulmaca, Başarılar, İstatistik, Destek, masa kodu, Çıkış): logoya dokununca menü
+  function moreMenu() {
+    const it = (p, ic, t) => `<button class="btn purple" data-close="${p}" style="justify-content:flex-start">${ic} ${t}</button>`;
+    modal(`<h3 class="gold center">SPINOVA</h3><div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${it('wheel', '🎡', 'Şans Çarkı')}${it('puzzle', '🧩', 'Bulmaca')}${it('achievements', '🏆', 'Başarılar')}${it('stats', '📈', 'İstatistik')}${it('shop', '💎', 'Mağaza')}${it('support', '🎧', 'Destek')}${it('code', '🔑', 'Masa kodu ile katıl')}${it('logout', '🚪', 'Çıkış')}</div>`)
+      .then(x => { if (!x) return; if (x === 'code') return askText('🔑 Masa kodu', '6 karakterlik kod', 6, 'text').then(c => c && joinCode(c)); open(x); });
+  }
   async function joinCode(code) {
     code = String(code || '').trim().toUpperCase(); if (code.length !== 6) return toast('6 karakterlik masa kodunu gir.', true);
     // aynı kod hem okey hem tavla masaları için çalışır: önce okey, bulunamazsa tavla
@@ -94,8 +124,8 @@
     try { await tryJoin(); }
     catch (e) { if (e.code === 'bad_password') { const pw = await askText('🔒 Şifreli masa', 'Masa şifresi'); if (pw) { try { await tryJoin(pw); } catch (e2) { toast(e2.message, true); } } } else toast(e.code === 'no_table' ? 'Bu kodla masa bulunamadı.' : e.message, true); }
   }
-  function askText(title, label, max = 20) {
-    return modal(`<h3 class="gold">${title}</h3><label class="field"><span>${label}</span><input id="askI" type="password" maxlength="${max}"></label><button class="btn green block" id="askGo">Tamam</button>`, {
+  function askText(title, label, max = 20, type = 'password') {
+    return modal(`<h3 class="gold">${title}</h3><label class="field"><span>${label}</span><input id="askI" type="${type}" maxlength="${max}"></label><button class="btn green block" id="askGo">Tamam</button>`, {
       onOpen() { $('#askI').focus(); $('#askGo').onclick = () => closeModal($('#askI').value); },
     });
   }
@@ -154,6 +184,7 @@
       case 'support': return Screens.help();
       case 'logout': return UI.confirm('Hesabından çıkış yapılsın mı?', 'Çıkış').then(ok => ok && Screens.logout());
       case 'tickets': return ticketsInfo();
+      case 'more': return moreMenu();
       default: return panel(id);
     }
   }
