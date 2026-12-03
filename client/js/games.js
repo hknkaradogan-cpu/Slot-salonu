@@ -62,7 +62,7 @@
     if (th.skin) {
       s.classList.add('skinned');
       const box = document.createElement('div'); box.className = 'skinbox';
-      box.innerHTML = `<img class="skinbg" src="assets/skin2_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" aria-label="VIP"></button><button class="skhot" id="skMaks" aria-label="Maks bahis"></button><img class="skframe" src="assets/frame2_${id}.webp" alt="" draggable="false">`;
+      box.innerHTML = `<img class="skinbg" src="assets/rig2/skin_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" aria-label="VIP"></button><button class="skhot" id="skMaks" aria-label="Maks bahis"></button><img class="skframe" src="assets/frame2_${id}.webp" alt="" draggable="false">`;
       ['.gtopbar', '.gleftcol', '.gcenter', '.gchar', '.gbottom'].forEach(q => { const e = s.querySelector(q); if (e) box.appendChild(e); });
       s.appendChild(box);
       if (window.Rig) Rig.mount(box, id); // katmanlı, hareketli karakter + karaktere bağlı efektler
@@ -203,7 +203,6 @@
       const go = await UI.confirm('Bu bahis için yeterli jetonun yok. Mağazaya gitmek ister misin?', 'Mağaza'); if (go) { close(); Screens.shop(); }
       return;
     }
-    if (window.Rig && Rig.active()) Rig.spin();
     G.spinning = true; G.skip = false; G.speed = G.turbo ? 0.5 : 1; spinLabel(); clearLines(); unmark(); setWin(0); meter('L'); meter('R'); fsBar('');
     if (!me.unlimited) Screens.setBalance(me.balance - cost);
     Sound.play('spin'); Sound.vibrate(15); G.amb && G.amb.event('spin');
@@ -425,7 +424,6 @@
   // Büyük kazanç: "TEBRİKLER! KAZANDINIZ" — sayaç yükselirken seviye BIG → MEGA → SUPER → EPIC yükselir, DEVAM ET ile kapanır
   // Kazançta tema karakteri tepki verir (zıplar, parlar; büyük kazançta sallanır)
   function heroReact(kind) {
-    if (window.Rig && Rig.active()) Rig.react(kind);
     const sb = $('.skinbox'); if (sb) { sb.classList.remove('react'); void sb.offsetWidth; sb.classList.add('react'); setTimeout(() => sb.classList.remove('react'), 1400); }
     const h = $('.gchar .hero'); if (!h) return; h.classList.remove('react', 'reactbig'); void h.offsetWidth; h.classList.add(kind === 'big' ? 'reactbig' : 'react');
     setTimeout(() => h.classList.remove('react', 'reactbig'), 1400);
@@ -489,7 +487,6 @@
       running += st.wins.reduce((a, w) => a + w.pay, 0) * bet; setWin(Math.round(running), 'ZİNCİR');
       for (const w of st.wins) { const cells = [...rem].filter(i => prev[i] === w.s); floatWin(cells, Math.round(w.pay * bet)); logWin(w.s, w.n, Math.round(w.pay * bet)); }
       // karakterin gücü yalnızca bu adımda gerçekten kazanan hücrelere gider
-      if (window.Rig && Rig.active() && !G.skip) { const arr = [...rem]; const pick = arr.filter((_, k) => k % Math.max(1, Math.ceil(arr.length / 3)) === 0).slice(0, 3); await Rig.strike(pick.map(i => ({ ...center(i), r: G.cell / 2 })), G.speed); }
       Sound.play('win'); await sleep(G.skip ? 120 : 480);
       rem.forEach((i, k) => { const s = G.boxes[i].firstElementChild; s.classList.remove('win', 'psparkle'); s.classList.add(G.id === 'zeus' ? 'zpop' : G.id === 'peri' ? 'ppop' : 'pop'); if (k % 2 === 0) { const c = center(i); UI.burst(c.x, c.y, 4, G.id === 'zeus' ? ['#fff', '#9fe8ff'] : undefined); } });
 
@@ -544,7 +541,7 @@
       shown = b.seqWin * bet + b.scPay * bet;
       if (b.seqWin) setWin(Math.round(b.seqWin * bet));
       const scPos = []; (b.steps.length ? b.steps[b.steps.length - 1].grid : b.grid).forEach((v, i) => { if (v === nSyms()) scPos.push(i); });
-      if (res.fs) { markWin(scPos); if (window.Rig && Rig.active()) await Rig.bonus(scPos.map(i => ({ ...center(i), r: G.cell / 2 }))); scPos.forEach(i => { const c = center(i); UI.burst(c.x, c.y, 16, ['#fff', '#ffd34d']); }); await sleep(900); unmark(); }
+      if (res.fs) { markWin(scPos); scPos.forEach(i => { const c = center(i); UI.burst(c.x, c.y, 16, ['#fff', '#ffd34d']); }); await sleep(900); unmark(); }
     }
     if (res.fs) {
       await overlayBanner(`${res.fs.count} ÜCRETSİZ DÖNÜŞ!`, res.fs.boost ? 'SÜPER: çarpanlar daha sık!' : b && b.scPay ? `Scatter ödülü: ${fmt(b.scPay * bet)}` : '', 2200, G.id === 'zeus' ? '⚡' : '🧚');
