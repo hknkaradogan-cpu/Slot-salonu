@@ -62,7 +62,7 @@
     if (th.skin) {
       s.classList.add('skinned');
       const box = document.createElement('div'); box.className = 'skinbox';
-      box.innerHTML = `<img class="skinbg" src="assets/rig/skin_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" style="--x:178;--y:8;--w:86;--h:84" aria-label="VIP"></button><button class="skhot" id="skMaks" style="--x:1052;--y:4;--w:96;--h:92" aria-label="Maks bahis"></button><img class="skframe" src="assets/frame_${id}.webp" alt="" draggable="false">`;
+      box.innerHTML = `<img class="skinbg" src="assets/skin2_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" aria-label="VIP"></button><button class="skhot" id="skMaks" aria-label="Maks bahis"></button><img class="skframe" src="assets/frame2_${id}.webp" alt="" draggable="false">`;
       ['.gtopbar', '.gleftcol', '.gcenter', '.gchar', '.gbottom'].forEach(q => { const e = s.querySelector(q); if (e) box.appendChild(e); });
       s.appendChild(box);
       if (window.Rig) Rig.mount(box, id); // katmanlı, hareketli karakter + karaktere bağlı efektler
@@ -137,6 +137,7 @@
   // Izgarayı ekranda kalan dikey boşluğu dolduracak kadar büyüt (genişlik sınırı içinde)
   function fitGrid() {
     const sk = $('.gscreen.skinned .machine'); const c = sk || $('.gcenter'); if (!c) return;
+    if (sk) { const cell = Math.max(30, Math.floor(Math.min(c.clientHeight / G.rows, c.clientWidth / G.cols)) - 4); if (cell !== G.cell) { $('#game').style.setProperty('--cell', cell + 'px'); G.cell = cell; G.step = c.clientHeight / G.rows; } return; }
     const pad = sk ? 10 : 24, W = c.clientWidth - pad, H = c.clientHeight - pad;
     const byW = Math.floor((W - 4 * (G.cols - 1)) / G.cols), byH = Math.floor((H - 4 * (G.rows - 1)) / G.rows);
     const cell = Math.max(30, Math.min(byW, byH, sk ? 400 : G.cols <= 3 ? 118 : 96));

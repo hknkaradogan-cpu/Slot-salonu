@@ -5,21 +5,21 @@
    yalnızca oyunun bildirdiği hedef hücrelere gider. Tüm koordinatlar tasarım görseli uzayındadır (1672×941),
    ekran boyutu değişse de aynı noktaya oturur. */
 (function () {
-  const W = 1672, H = 941;
+  let W = 1672, H = 941;
   const META = { z_arm: [1564, 311, 108, 202], z_head: [1305, 55, 265, 335], z_torso: [1265, 255, 340, 276],
     p_wingL: [1249, 289, 153, 243], p_wingR: [1535, 422, 137, 175], p_head: [1393, 288, 195, 229], p_hair: [1211, 427, 235, 322], p_body: [1364, 439, 258, 253] };
+  // Tasarım görselleri değiştirilmeden kullanılır: karakter katmanlara bölünmez, yalnızca efekt katmanı çizilir.
+  // hand = Zeus'un yıldırım tutan eli / prensesin asasının ucu (tasarım görseli koordinatı).
   const CFG = {
-    zeus: { order: ['z_torso', 'z_head', 'z_arm'], piv: { z_torso: [1440, 505], z_head: [1437, 318], z_arm: [1612, 494] },
-      eyes: [[1417, 198], [1458, 198]], eyeR: [10, 4.5], lid: '#c58a6c', lash: '#3a2418', hand: [1626, 376], col: [127, 224, 255], beardY: 235 },
-    peri: { order: ['p_wingL', 'p_wingR', 'p_hair', 'p_body', 'p_head'], piv: { p_wingL: [1388, 468], p_wingR: [1550, 478], p_hair: [1400, 470], p_body: [1490, 690], p_head: [1490, 482] },
-      eyes: [[1477, 410], [1513, 421]], eyeR: [8, 4.5], lid: '#f3cdbf', lash: '#5a1c2c', hand: [1331, 438], col: [255, 122, 216] },
+    zeus: { W: 1870, H: 841, order: [], piv: {}, eyes: [], hand: [1784, 378], col: [127, 224, 255], aura: [1640, 470], auraR: 230 },
+    peri: { W: 1672, H: 941, order: [], piv: {}, eyes: [], hand: [1372, 338], col: [255, 122, 216], aura: [1480, 520], auraR: 220 },
   };
   let R = null;
   const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
   const lerp = (a, b, t) => a + (b - a) * t;
 
   function mount(box, id) {
-    destroy(); const cfg = CFG[id]; if (!cfg) return null;
+    destroy(); const cfg = CFG[id]; if (!cfg) return null; W = cfg.W; H = cfg.H;
     const cv = document.createElement('canvas'); cv.className = 'rigcv'; box.appendChild(cv);
     R = { id, cfg, box, cv, c: cv.getContext('2d'), img: {}, t0: performance.now(), raf: 0, dpr: Math.min(1.5, devicePixelRatio || 1), slow: 0, frames: 0, ft: 0,
       st: { raise: 0, raiseT: 0, charge: 0.15, chargeT: 0.15, flap: 1, tilt: 0, tiltT: 0, joy: 0, flash: 0, ring: 0 }, fx: [], blinkAt: performance.now() + 1500, blink: 0, alive: true };
@@ -71,7 +71,7 @@
   // Efekt başlangıç noktası: Zeus'un avucu / prensesin asasının ucu (kolun anlık dönüşümüyle)
   function sourcePoint() {
     if (!R) return null; const P = pose(performance.now() - R.t0);
-    const g = R.id === 'zeus' ? apply(P.z_arm, R.cfg.piv.z_arm, R.cfg.hand) : R.cfg.hand;
+    const g = R.cfg.hand;
     return { g, ...toScreen(g) };
   }
 
@@ -97,6 +97,7 @@
     const now = performance.now();
     if (now > R.blinkAt) { R.blink = now; R.blinkAt = now + 2400 + Math.random() * 2600; }
     const e = (now - R.blink) / 150; if (e < 0 || e > 1) return;
+    if (!R.cfg.eyes.length) return;
     const close = Math.sin(e * Math.PI); const hn = R.id === 'zeus' ? 'z_head' : 'p_head', m = P[hn], piv = R.cfg.piv[hn];
     for (const eye of R.cfg.eyes) {
       const [ex, ey] = apply(m, piv, eye), [rx, ry] = R.cfg.eyeR;
@@ -109,7 +110,7 @@
     }
   }
   function drawEnergy(c, P, k, t) {
-    const s = R.st, sp = R.id === 'zeus' ? apply(P.z_arm, R.cfg.piv.z_arm, R.cfg.hand) : R.cfg.hand;
+    const s = R.st, sp = R.cfg.hand;
     const [r, g, b] = R.cfg.col, ch = s.charge, x = sp[0] * k, y = sp[1] * k, rad = (14 + 46 * ch + 3 * Math.sin(t / 90)) * k;
     const gr = c.createRadialGradient(x, y, 0, x, y, rad);
     gr.addColorStop(0, `rgba(255,255,255,${0.55 + 0.45 * ch})`); gr.addColorStop(0.35, `rgba(${r},${g},${b},${0.35 + 0.5 * ch})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
@@ -133,7 +134,7 @@
     c.restore();
   }
   function drawRing(c, k, t, back) { // prensesin etrafında dönen sihir halkası (arka yarı gövdenin arkasında, ön yarı önünde)
-    const a = R.st.ring, cx = 1470 * k, cy = 520 * k, rx = 200 * k, ry = 62 * k, rot = t / 380;
+    const a = R.st.ring, cx = R.cfg.aura[0] * k, cy = R.cfg.aura[1] * k, rx = 190 * k, ry = 58 * k, rot = t / 380;
     c.save(); c.globalCompositeOperation = 'lighter'; c.translate(cx, cy); c.rotate(-0.22);
     for (let i = 0; i < 40; i++) { const ang = rot + i * 0.06, sn = Math.sin(ang); if (back ? sn > 0 : sn <= 0) continue;
       const x = Math.cos(ang) * rx, y = sn * ry, al = a * (1 - i / 40);
@@ -196,7 +197,7 @@
           const fl = R.st.flash * (R.id === 'zeus' ? 0.55 + 0.45 * Math.random() : 0.8);
           c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, fl * (R.id === 'zeus' ? 0.95 : 0.55));
           for (const n of R.cfg.order) if (R.sil[n] && !(R.id === 'peri' && /wing/.test(n))) drawLayer(c, n, P[n], k, t, R.sil[n]);
-          c.restore(); if (R.id === 'zeus') bodyCrackle(c, k, fl);
+          c.restore();
         }
         if (R.id === 'peri' && R.st.ring > 0.01) drawRing(c, k, t, false);
         drawBlink(c, P, k); drawEnergy(c, P, k, t); drawFx(c, k, now);
@@ -224,10 +225,10 @@
     if (!R) return; const s = R.st, big = kind === 'big';
     s.joy = big ? 2 : 1; s.tiltT = R.id === 'zeus' ? -0.02 : 0.05; setTimeout(() => R && (R.st.tiltT = 0), 700);
     if (R.id === 'zeus') { s.raiseT = 1; s.chargeT = 1; s.flash = big ? 1.3 : 1;
-      const n = big ? 4 : 2; for (let i = 0; i < n; i++) setTimeout(() => { if (!R) return; R.st.flash = Math.max(R.st.flash, 0.9); R.fx.push({ kind: 'skybolt', t0: performance.now(), dur: 520, to: [1250 + Math.random() * 260, Math.random() * 40] }); }, 180 + i * 260);
+      const n = big ? 4 : 2; for (let i = 0; i < n; i++) setTimeout(() => { if (!R) return; R.st.flash = Math.max(R.st.flash, 0.9); R.fx.push({ kind: 'skybolt', t0: performance.now(), dur: 520, to: [R.cfg.hand[0] - 120 - Math.random() * 200, Math.random() * 60] }); }, 180 + i * 260);
       setTimeout(() => { if (R) { R.st.raiseT = 0; R.st.chargeT = 0.15; } }, big ? 1700 : 1000); }
     else { s.flapT = big ? 3 : 2; s.chargeT = 1; s.ringT = 1; s.flash = 0.8; setTimeout(() => { if (R) { R.st.flapT = 1; R.st.chargeT = 0.15; R.st.ringT = 0; } }, big ? 1800 : 1100); }
-    R.fx.push({ kind: 'aura', t0: performance.now(), dur: big ? 1600 : 1000, at: R.id === 'zeus' ? [1450, 330] : [1480, 480], r: big ? 260 : 190 });
+    R.fx.push({ kind: 'aura', t0: performance.now(), dur: big ? 1600 : 1000, at: R.cfg.aura, r: big ? R.cfg.auraR * 1.3 : R.cfg.auraR });
   }
   async function bonus(targets) { // Free Spin başlangıcı: karakterin özel gücü, scatter sembollerine gider
     if (!R) return; react('big'); await wait(400); await strike(targets || []); await wait(500);
