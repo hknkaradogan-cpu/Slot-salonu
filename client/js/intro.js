@@ -65,7 +65,7 @@
       if (!ok) return;
       // Güvenli onarım: oturum, ayarlar (ses, dil, okey/tavla/aviator tercihleri, bahis miktarları) ve yerel kullanıcı verisi KORUNUR;
       // yalnızca tanınmayan/geçici anahtarlar ve tarayıcı önbellekleri silinir.
-      const KEEP = /^(slot_token|slot_audio|slot_turbo|slot_last|slot_bet_|slot_local_db|app_lang|okey_opts|tavla_points|av_bet|av_auto|story_|fx_)/;
+      const KEEP = /^(slot_token|slot_audio|slot_turbo|slot_speed|slot_last|slot_bet_|slot_local_db|app_lang|okey_opts|tavla_points|av_bet|av_auto|story_|fx_)/;
       try { const del = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!KEEP.test(k)) del.push(k); } del.forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ }
       try { sessionStorage.clear(); } catch (e) { /* */ }
       const done = () => location.reload();

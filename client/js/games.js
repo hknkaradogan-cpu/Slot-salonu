@@ -7,6 +7,7 @@
   const ABORT = new Error('aborted');
   const sleep = (ms) => { const gen = G.gen; return new Promise((r, j) => setTimeout(() => (gen === G.gen ? r() : j(ABORT)), ms * G.speed)); };
   const G = { gen: 0, demo: [], open: false, id: null, meta: null, th: null, betIdx: 0, spinning: false, auto: 0, turbo: false, speed: 1, boxes: [], cols: 0, rows: 0, step: 0, skip: false };
+  const SPEEDS = { 1: 1.6, 2: 1.15, 3: 0.75, 4: 0.45 }; // 1 = çok yavaş … 4 = en hızlı
   const FAM = { tumble: [6, 5], egypt: [5, 3], gold: [5, 3], pirate: [5, 3], ways: [5, 3], vegas: [3, 3] };
   const RULES = {
     zeus: 'Aynı sembolden 8 veya daha fazlası ekranın herhangi bir yerinde kazandırır. Kazanan semboller patlar, yenileri düşer (zincirleme kazanç). Yıldırım çarpanları (x2–x500) dizinin sonunda toplanır ve toplam kazancı çarpar. 4+ ⚡ scatter = 15 ücretsiz dönüş; ücretsiz dönüşlerde çarpanlar birikir, 3+ scatter +5 dönüş verir.',
@@ -26,7 +27,9 @@
     Sound.theme(id); Sound.startMusic();
     const meta = App.games.find(g => g.id === id); if (!meta) return;
     G.gen++; Object.assign(G, { open: true, id, meta, th: Sym.THEMES[id], auto: 0, spinning: false });
-    G.turbo = localStorage.getItem('slot_turbo') === '1'; G.speed = G.turbo ? 0.5 : 1;
+    // Hız seviyesi 1 (en yavaş) – 4 (en hızlı); eski x2 ayarı 3'e karşılık gelir
+    G.lvl = +localStorage.getItem('slot_speed') || (localStorage.getItem('slot_turbo') === '1' ? 3 : 1); G.turbo = G.lvl >= 3; G.speed = SPEEDS[G.lvl];
+    document.documentElement.style.setProperty('--speed', G.speed);
     const saved = +localStorage.getItem('slot_bet_' + id); G.betIdx = Math.max(0, App.bets.indexOf(saved));
     [G.cols, G.rows] = FAM[meta.family];
     const th = G.th;
@@ -43,7 +46,7 @@
         <div class="gcoins" id="tCoins"><i class="hcoin"></i><b id="tBal"></b><span class="plus" id="gShop">+</span></div>
         <button class="gshop" id="gShop2">MAĞAZA</button><button class="gshop gpak" id="gPak">PAKET 🎁</button>
         <div class="glvl"><span class="lvl" id="tLvl"></span><div class="xpbar"><i id="tXp"></i><em id="tXpT"></em></div><span class="nm" id="tName"></span></div>
-        <div class="grow"></div><button class="gtb ${G.turbo ? 'on' : ''}" id="gTurbo" title="Hızlı mod">⏩<small>x${G.turbo ? 2 : 1}</small></button><button class="gtb" id="gAuto" title="Otomatik">A<span class="autoN"></span></button><button class="gtb" id="gInfo" title="Bilgi">☰</button></div>
+        <div class="grow"></div><button class="gtb ${G.lvl > 1 ? 'on' : ''}" id="gTurbo" title="Hız">⏩<small>x${G.lvl}</small></button><button class="gtb" id="gAuto" title="Otomatik">A<span class="autoN"></span></button><button class="gtb" id="gInfo" title="Bilgi">☰</button></div>
       <div class="gleftcol">${buyBtns ? `<div class="buycol">${buyBtns}</div>` : ''}
         <div class="gboxes"><div class="sidebox" id="mL"><small>TOPLAM ÇARPAN</small><b>x0</b></div><div class="sidebox" id="mR"><small>KALAN FREE SPIN</small><b>—</b></div></div>
         ${jpBars}<div class="winlog" id="winLog"><span class="wlempty">💬</span></div></div>
@@ -89,7 +92,8 @@
     if ($('#buySuper')) $('#buySuper').onclick = () => buyBonus('super');
     $('#bMinus').onclick = () => { if (!G.spinning) { G.betIdx = Math.max(0, G.betIdx - 1); renderBet(); Sound.play('click'); } };
     $('#bPlus').onclick = () => { if (!G.spinning) { G.betIdx = Math.min(App.bets.length - 1, G.betIdx + 1); renderBet(); Sound.play('click'); } };
-    $('#gTurbo').onclick = (e) => { G.turbo = !G.turbo; G.speed = G.turbo ? 0.5 : 1; e.currentTarget.classList.toggle('on', G.turbo); const sm = e.currentTarget.querySelector('small'); if (sm) sm.textContent = G.turbo ? 'x2' : 'x1'; document.documentElement.style.setProperty('--speed', G.speed); };
+    $('#gTurbo').onclick = (e) => { G.lvl = G.lvl % 4 + 1; G.turbo = G.lvl >= 3; G.speed = SPEEDS[G.lvl]; localStorage.setItem('slot_speed', G.lvl); localStorage.setItem('slot_turbo', G.turbo ? '1' : '0');
+      e.currentTarget.classList.toggle('on', G.lvl > 1); const sm = e.currentTarget.querySelector('small'); if (sm) sm.textContent = 'x' + G.lvl; document.documentElement.style.setProperty('--speed', G.speed); toast('Hız ' + G.lvl + ' / 4'); };
     $('#gAuto').onclick = autoMenu;
     document.documentElement.style.setProperty('--speed', G.speed);
   }
@@ -203,7 +207,7 @@
       const go = await UI.confirm('Bu bahis için yeterli jetonun yok. Mağazaya gitmek ister misin?', 'Mağaza'); if (go) { close(); Screens.shop(); }
       return;
     }
-    G.spinning = true; G.skip = false; G.speed = G.turbo ? 0.5 : 1; spinLabel(); clearLines(); unmark(); setWin(0); meter('L'); meter('R'); fsBar('');
+    G.spinning = true; G.skip = false; G.speed = SPEEDS[G.lvl || 1]; spinLabel(); clearLines(); unmark(); setWin(0); meter('L'); meter('R'); fsBar('');
     if (!me.unlimited) Screens.setBalance(me.balance - cost);
     Sound.play('spin'); Sound.vibrate(15); G.amb && G.amb.event('spin');
     const key = Api.uuid();
@@ -236,7 +240,7 @@
   function finish(r) {
     const me = App.me; Screens.setBalance(r.balance, r.win > 0);
     Object.assign(me, { xp: r.xp.xp, level: r.xp.level, xpInto: r.xp.into, xpNeed: r.xp.need, maxLevel: r.xp.max });
-    Screens.renderTop(); G.spinning = false; G.speed = G.turbo ? 0.5 : 1; spinLabel();
+    Screens.renderTop(); G.spinning = false; G.speed = SPEEDS[G.lvl || 1]; spinLabel();
     if (r.xp.levelUp) levelUp(r.xp.levelUp);
   }
   async function levelUp(L) {

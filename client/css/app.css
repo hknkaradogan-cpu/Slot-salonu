@@ -2160,3 +2160,5 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 /* 5.0.35 · Zeus/Prenses: makaranın üstünde TOPLAM KAZANÇ ve BONUS KAZANÇ yazıları çıkmaz (kazanç alttaki çubukta) */
 .gscreen.skinned #tWin,.gscreen.skinned #fsBar{display:none!important}
 .gscreen.skinned .skinbox.react .skhero{display:none}
+/* SPIN: tasarımdaki yeşil düğme kalır, üstündeki koyu "SPIN" yazısı görünmez (yalnız STOP durumunda yazı çıkar) */
+.gscreen.skinned #gSpin:not(.stop) .t1,.gscreen.skinned #gSpin:not(.stop) .t2{display:none!important}
