@@ -103,6 +103,7 @@
       <div class="okchip coin" data-p="shop" style="--x:1190;--y:226;--w:262;--h:64"><i class="hcoin"></i><b id="tBal"></b><u>+</u></div>
       <div class="okchip tick" data-p="tickets" style="--x:1468;--y:226;--w:170;--h:64"><i>🎫</i><b id="tTk"></b></div>
       <button class="okpill" data-p="hall" style="--x:34;--y:300;--w:230;--h:62">🎰 TÜM OYUNLAR</button>
+      <button class="okpill" data-p="gifts" style="--x:280;--y:300;--w:230;--h:62">🔔 BİLDİRİM<span id="bGift" class="hsk-badge"></span></button>
       ${b('tournaments', 72, 748, 142, 130, 'trophy', 'Turnuva')}${b('shop', 245, 748, 142, 130, 'cart', 'Market')}${b('friends', 418, 748, 142, 130, 'people', 'Arkadaşlar', '', '<s id="bMsg"></s>')}
       ${b('okey101', 592, 730, 492, 158, 'play', 'Başla', 'go')}
       ${b('daily', 1111, 748, 142, 130, 'gift', 'Günlük Ödüller', '', '<s id="bDaily2"></s>')}${b('settings', 1285, 748, 142, 130, 'gear', 'Ayarlar')}${b('profile', 1460, 748, 142, 130, 'user', 'Profil')}

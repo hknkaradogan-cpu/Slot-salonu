@@ -7,7 +7,7 @@
   const ABORT = new Error('aborted');
   const sleep = (ms) => { const gen = G.gen; return new Promise((r, j) => setTimeout(() => (gen === G.gen ? r() : j(ABORT)), ms * G.speed)); };
   const G = { gen: 0, demo: [], open: false, id: null, meta: null, th: null, betIdx: 0, spinning: false, auto: 0, turbo: false, speed: 1, boxes: [], cols: 0, rows: 0, step: 0, skip: false };
-  const SPEEDS = { 1: 1.6, 2: 1.15, 3: 0.75, 4: 0.45 }; // 1 = çok yavaş … 4 = en hızlı
+  const SPEEDS = { 1: 1.6, 2: 1.15, 3: 0.85, 4: 0.6 }; // 1 = çok yavaş … 4 = en hızlı
   const FAM = { tumble: [6, 5], egypt: [5, 3], gold: [5, 3], pirate: [5, 3], ways: [5, 3], vegas: [3, 3] };
   const RULES = {
     zeus: 'Aynı sembolden 8 veya daha fazlası ekranın herhangi bir yerinde kazandırır. Kazanan semboller patlar, yenileri düşer (zincirleme kazanç). Yıldırım çarpanları (x2–x500) dizinin sonunda toplanır ve toplam kazancı çarpar. 4+ ⚡ scatter = 15 ücretsiz dönüş; ücretsiz dönüşlerde çarpanlar birikir, 3+ scatter +5 dönüş verir.',
@@ -259,7 +259,7 @@
     if (G.meta.family === 'tumble' && G.th.skin) { // kaplamalı oyunlar: eski semboller sütun sütun, alttan başlayarak makaradan dışarı düşer
       const fall = G.step * (G.rows + 1);
       G.boxes.forEach((b, i) => { const s = b.firstElementChild; if (!s) return; const c = (i / G.rows) | 0, r = i % G.rows;
-        s.style.transition = `transform ${0.32 * G.speed}s cubic-bezier(.5,0,.9,.5) ${(c * 0.05 + (G.rows - 1 - r) * 0.025) * G.speed}s`; s.style.transform = `translateY(${fall}px)`; });
+        s.style.transition = `transform ${Math.max(0.2, 0.32 * G.speed)}s cubic-bezier(.5,0,.9,.5) ${(c * 0.05 + (G.rows - 1 - r) * 0.025) * G.speed}s`; s.style.transform = `translateY(${fall}px)`; });
       return { tumble: true };
     }
     if (G.meta.family === 'tumble') { // eski semboller hafifçe aşağı kayar; yenileri sunucu yanıtıyla düşer

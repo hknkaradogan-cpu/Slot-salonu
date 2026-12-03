@@ -2306,3 +2306,6 @@ html,body{background:radial-gradient(120% 90% at 50% 30%,#12236f 0%,#07103a 60%,
 .rdchip{padding:6px 12px;border-radius:10px;border:2px solid #6b86c9;background:#16255a;color:#cfe0ff;font:800 13px Arial,sans-serif}
 .rdchip.on{background:linear-gradient(#ffd34d,#d98a00);color:#3a1600;border-color:#fff2b0;box-shadow:0 0 8px rgba(255,211,77,.6)}
 .rvbar{flex-wrap:wrap}
+
+/* işlek = masadaki pere işlenebilir taş → altında kırmızı nokta (yazı yok); yalnızca yardımlı masa */
+.oklek:not(.j){left:50%!important;right:auto!important;bottom:5px!important;width:11px!important;height:11px!important;margin-left:-5.5px;border-radius:50%!important;transform:none!important;background:radial-gradient(circle at 35% 30%,#ff8a80,#e0151f 60%,#8e0a12)!important;box-shadow:0 0 7px 2px rgba(255,40,40,.85),0 1px 2px rgba(0,0,0,.6)!important;border:1px solid #fff3!important}

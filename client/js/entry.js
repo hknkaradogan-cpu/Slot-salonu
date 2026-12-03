@@ -48,7 +48,7 @@
           <div class="rcb"><button class="orbtn rzb" data-rz="4">KATIL</button></div></div>
         <div class="orc vip"><div class="rch"><b>ÖZEL</b><small>ARKADAŞ ODALARI</small></div><div class="rca"><span class="rkstar">★</span></div><div class="rcn">Kodlu · şifreli</div>
           <div class="rcb two"><button class="orbtn s" id="olCode">KODLA</button><button class="orbtn s" id="olPriv">MASA AÇ</button></div></div></div>
-      <div class="olbot"><button class="olic" data-ev="friends"><span>👥</span>Arkadaş</button><button class="olic" data-ev="messages"><span>✉️</span>Mesaj</button><button class="olic" id="olSet"><span>⚙️</span>Ayarlar</button><button class="olic" data-y="top"><span>🏆</span>Sıralama</button>
+      <div class="olbot"><button class="olic" data-ev="friends"><span>👥</span>Arkadaş</button><button class="olic" data-ev="messages"><span>✉️</span>Mesaj</button><button class="olic" id="olSet"><span>⚙️</span>Ayarlar</button><button class="olic" data-ev="gifts"><span>🔔</span>Bildirim</button><button class="olic" data-y="top"><span>🏆</span>Sıralama</button>
         <button class="olplay" id="enQuick"><b>HEMEN OYNA</b><small id="olOnline">çevrim içi oyuncular yükleniyor…</small></button>
         <button class="olic" id="olOpen"><span>🟢</span>Açık Masa</button><button class="olic" data-y="rules"><span>📖</span>Kurallar</button><button class="olic" data-x="shop"><span>🎁</span>Mağaza</button></div>
       <div id="enAct" class="olact"></div>`, duz ? 'en-ol duz' : 'en-ol');

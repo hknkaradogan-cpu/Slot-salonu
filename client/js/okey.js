@@ -491,24 +491,21 @@
     else msg = '<b class="gold">Taş at:</b> sağ alttaki alana sürükle';
     el.innerHTML = `<span>${msg}</span>${op ? `<span class="okok">${op.route === 'pairs' ? 'Çiftle açtın' : 'Açtın: ' + op.value}</span>` : `<span class="${ge.points >= th.points ? 'okok' : ''}">Seri ${ge.points}/${th.points}</span><span class="${ge.pairs >= th.pairs ? 'okok' : ''}">Çift ${ge.pairs}/${th.pairs}</span>`}`;
   }
-  // İŞLEK taş: elde en iyi dizilimde bir per'in (en az 3 taş: seri ya da aynı sayı) parçası olan taşlar; okey her zaman işleklir
-  let wkCache = { k: '', v: new Map() };
+  // İŞLEK taş: masada açılmış perlere işleyebileceğin taşlar (rakip ya da kendi açtığın per fark etmez) → altına kırmızı nokta; okey her zaman 'OKEY' etiketli
   function workable(H) {
     const out = new Map(); if (!H || !H.rack) return out;
-    const key = H.okey.c + ':' + H.okey.n + ':' + H.rack.slice().sort((a, b) => a - b).join(',');
-    if (wkCache.k === key) return wkCache.v;
     try {
-      const K = OR.kit(H.okey), rack = H.rack.filter(id => id < 104), b = OR.bestMelds(rack, K);
-      for (const id of rack) { if (K.isJoker(id)) out.set(id, 'j'); else if (b.used.has(id)) out.set(id, 'w'); }
+      const K = OR.kit(H.okey);
+      for (const id of H.rack) { if (id >= 104) continue; if (K.isJoker(id)) out.set(id, 'j'); else if ((H.melds || []).length && OR.isCommittable(id, H.melds, K)) out.set(id, 'w'); }
     } catch (e) { /* gösterge yardımcıdır; hata oyunu bozmaz */ }
-    wkCache = { k: key, v: out }; return out;
+    return out;
   }
   function renderRack() {
     const el = $('#okRack'); const H = O.v.hand;
     const marks = '<div class="okrackmark">SPINOVA</div><div class="okracksig">By-Hkn</div>';
     if (!H) { setHtml(el, marks); return; }
     const wk = helped() ? workable(H) : new Map(); // işlek işareti yalnızca yardımlı masada
-    let html = marks; for (let i = 0; i < SLOTS; i++) { const id = O.slots[i]; html += `<div class="okslot" data-slot="${i}">${id != null ? tileHtml(id, `${O.sel === id ? 'sel' : ''} ${O.fresh === id ? 'fresh' : ''} ${H.took && H.took.id === id ? 'took' : ''}`, `data-rack="${i}"`) + (wk.has(id) ? `<i class="oklek${wk.get(id) === 'j' ? ' j' : ''}">${wk.get(id) === 'j' ? 'OKEY' : 'işlek'}</i>` : '') : ''}</div>`; }
+    let html = marks; for (let i = 0; i < SLOTS; i++) { const id = O.slots[i]; html += `<div class="okslot" data-slot="${i}">${id != null ? tileHtml(id, `${O.sel === id ? 'sel' : ''} ${O.fresh === id ? 'fresh' : ''} ${H.took && H.took.id === id ? 'took' : ''}`, `data-rack="${i}"`) + (wk.has(id) ? `<i class="oklek${wk.get(id) === 'j' ? ' j' : ''}">${wk.get(id) === 'j' ? 'OKEY' : ''}</i>` : '') : ''}</div>`; }
     setHtml(el, html); O.fresh = null;
   }
   function renderWait() {
@@ -839,5 +836,5 @@
   async function createPrivate(variant) { try { await lobbyData(true); optionsModal('private', null, variant || O.variant || '101'); } catch (e) { toast(e.message, true); } }
   async function quickOpts(variant, stake, preset) { try { await lobbyData(true); optionsModal('quick', stake, variant, preset || { risk: false }); } catch (e) { toast(e.message, true); } }
   function setVariant(v) { O.variant = v === 'duz' ? 'duz' : '101'; }
-  window.Okey = { __final: finalModal, __melds: (v) => { O.v = v; renderMelds(); }, lobby, openTable, offerResume, createPrivate, quickOpts, lobbyData, openTables, codeModal, rulesModal, topModal, setVariant, variant: () => O.variant, isOpen: () => !!O.screen && (($('#okeyRoot') && $('#okeyRoot').classList.contains('show')) || ($('#okeyLobby') && $('#okeyLobby').classList.contains('active'))), back, close: () => { stopTable(); O.screen = null; } };
+  window.Okey = { __final: finalModal, __melds: (v) => { O.v = v; renderMelds(); renderRack(); }, lobby, openTable, offerResume, createPrivate, quickOpts, lobbyData, openTables, codeModal, rulesModal, topModal, setVariant, variant: () => O.variant, isOpen: () => !!O.screen && (($('#okeyRoot') && $('#okeyRoot').classList.contains('show')) || ($('#okeyLobby') && $('#okeyLobby').classList.contains('active'))), back, close: () => { stopTable(); O.screen = null; } };
 })();
