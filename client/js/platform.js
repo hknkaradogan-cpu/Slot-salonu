@@ -68,6 +68,7 @@
     UI.screen('main', `<div class="spbg"><img src="assets/hall_bg.webp" alt=""><i class="spfloor"></i></div>
       ${topHtml(true)}
       <img class="spking" src="assets/king_logo.webp" alt="SPINOVA 101 OKEY — Şansın En Eğlenceli Hali!">
+      <div class="hbanners"><button class="hban daily" data-p="daily" aria-label="Günlük bonus"><img src="assets/ban_daily.webp" alt="" draggable="false"></button><button class="hban jp" data-p="korsan" aria-label="Korsan Hazinesi jackpot"><img src="assets/ban_jackpot.webp" alt="" draggable="false"><b id="hJp"></b></button></div>
       <div class="sprail l">${rail('tournaments', '🏆', 'Turnuvalar')}${rail('wheel', '🎡', 'Şans Çarkı', 'bWheel')}${rail('puzzle', '🧩', 'Bulmaca')}${rail('shop', '💎', 'Mağaza')}</div>
       <div class="sprail r">${rail('messages', '✉️', 'Mesajlar', 'bMsg2')}${rail('stats', '📈', 'İstatistik')}${rail('support', '🎧', 'Destek')}<div class="spcode"><input id="hCode" maxlength="6" placeholder="KOD" autocomplete="off"><button id="hJoin" title="Kodla masaya katıl">➜</button></div></div>
       <div class="spcards g12">${GAMES.map(([id, t]) => `<button class="spcard gc ${id}" data-p="${id}" data-card="${id}" aria-label="${t}"><span class="gcart"></span><span class="spplay">OYNA</span></button>`).join('')}</div>
@@ -75,6 +76,7 @@
       <div class="spsig" aria-label="By-Hkn imzası"><i>👑</i>By-Hkn</div>
       ${bottomHtml('home')}`);
     UI.show('main'); bind($('#main')); Screens.renderTop(); renderBadges();
+    try { const k = (App.games || []).find(g => g.id === 'korsan'), mb = Math.max(...(App.bets || [0])); const e = document.getElementById('hJp'); if (e && k && k.info && k.info.grand && mb > 0) e.textContent = fmt(Math.round(k.info.grand * mb)); } catch (e) { /* */ }
     if (window.CardFX) $$('#main .gc').forEach(c => { if (!c.__fx) c.__fx = CardFX.mount(c.querySelector('.gcart'), c.dataset.card); });
     $('#main').dataset.hall = '1';
     $('#hJoin').onclick = () => joinCode($('#hCode').value);

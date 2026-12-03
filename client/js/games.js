@@ -30,22 +30,25 @@
     const saved = +localStorage.getItem('slot_bet_' + id); G.betIdx = Math.max(0, App.bets.indexOf(saved));
     [G.cols, G.rows] = FAM[meta.family];
     const th = G.th;
-    const hero = th.heroAlpha ? `<img class="heroimg alpha" src="assets/${th.heroImg}.webp" alt="">` : `<img class="heroimg" src="assets/${th.heroImg}.webp" alt="">`;
+    let hero = th.heroAlpha ? `<img class="heroimg alpha" src="assets/${th.heroImg}.webp" alt="">` : `<img class="heroimg" src="assets/${th.heroImg}.webp" alt="">`;
+    // Katmanlı karakter: görsel oranında kutu; efekt katmanları (yıldırım, kanatlar) görsele göre yüzde ile yerleşir
+    if (th.heroWrap) hero = `<div class="hwrap" style="aspect-ratio:${th.heroWrap[0]}/${th.heroWrap[1]}"><img class="heroimg alpha" src="assets/${th.heroImg}.webp" alt="" draggable="false">${
+      id === 'zeus' ? '<i class="zbolt b1"></i><i class="zbolt b2"></i><i class="zglow"></i>' : id === 'peri' ? '<img class="pwing l" src="assets/pw_l.webp" alt=""><img class="pwing r" src="assets/pw_r.webp" alt=""><i class="psparkle"></i>' : id === 'misir' ? '<i class="mtorch"></i>' : ''}</div>`;
     const jpBars = id === 'korsan' ? `<div class="jpbars"><div class="jp major">MAJOR<b id="jpMajor"></b></div><div class="jp grand">GRAND<b id="jpGrand"></b></div></div>` : id === 'altin' ? `<div class="jpbars"><div class="jp grand" style="flex:1">JACKPOT ÇARKI<b id="jpGrand"></b></div></div>` : '';
     const buyC = meta.info.buyCost || {};
     const buyBtns = (buyC.fs ? `<button class="buybtn" id="buyFs"><small>FREE SPIN</small>SATIN AL<b id="buyFsC"></b></button>` : '') + (buyC.super ? `<button class="buybtn super" id="buySuper"><small>SÜPER</small>FREE SPIN<b id="buySuperC"></b></button>` : '');
     // REFERANS DÜZENİ (Okey Hall): üst bar · solda satın alma + kazanç kaydı · ortada altın çerçeveli makara · sağda tema karakteri · altta kontrol barı
-    const s = UI.screen('game', `<div class="bgart"></div><div class="bglayer"></div>${id === 'peri' ? '<div class="pcrys"><i></i><i></i><i></i><i></i><i></i><i></i></div>' : ''}${id === 'zeus' ? '<div class="zclouds"></div>' : ''}
+    const s = UI.screen('game', `<div class="bgart"${th.bg ? ` style="background-image:url(assets/${th.bg}.webp)"` : ''}></div><div class="bglayer"></div>${id === 'peri' ? '<div class="pcrys"><i></i><i></i><i></i><i></i><i></i><i></i></div>' : ''}${id === 'zeus' ? '<div class="zclouds"></div>' : ''}
       <div class="gtopbar"><button class="gtb back" id="gBack">◀</button>
         <div class="gcoins" id="tCoins"><i class="hcoin"></i><b id="tBal"></b><span class="plus" id="gShop">+</span></div>
-        <button class="gshop" id="gShop2">MAĞAZA</button>
+        <button class="gshop" id="gShop2">MAĞAZA</button><button class="gshop gpak" id="gPak">PAKET 🎁</button>
         <div class="glvl"><span class="lvl" id="tLvl"></span><div class="xpbar"><i id="tXp"></i><em id="tXpT"></em></div><span class="nm" id="tName"></span></div>
         <div class="grow"></div><button class="gtb ${G.turbo ? 'on' : ''}" id="gTurbo" title="Hızlı mod">⏩<small>x${G.turbo ? 2 : 1}</small></button><button class="gtb" id="gAuto" title="Otomatik">A<span class="autoN"></span></button><button class="gtb" id="gInfo" title="Bilgi">☰</button></div>
       <div class="gleftcol">${buyBtns ? `<div class="buycol">${buyBtns}</div>` : ''}
         <div class="gboxes"><div class="sidebox" id="mL"><small>TOPLAM ÇARPAN</small><b>x0</b></div><div class="sidebox" id="mR"><small>KALAN FREE SPIN</small><b>—</b></div></div>
         ${jpBars}<div class="winlog" id="winLog"><span class="wlempty">💬</span></div></div>
       <div class="gcenter"><div class="machine" id="machine"><div class="reels" id="reels"></div><svg class="linesvg" id="lineSvg"></svg><div id="fsBar"></div></div><div class="twin" id="tWin"><small>TOPLAM KAZANÇ</small><b id="tWinV">0</b></div></div>
-      <div class="gchar"><div class="hero">${hero}${id === 'peri' ? '<i class="wandstar"></i>' : ''}</div><div class="gtitle gold">${esc(meta.name)}</div><span class="gvol">${esc(meta.info.volatility || '')} · RTP %${(meta.info.rtp * 100).toFixed(1)}</span></div>
+      <div class="gchar ${th.logo ? 'haslogo' : ''}"><div class="hero">${hero}${id === 'peri' ? '<i class="wandstar"></i>' : ''}</div><div class="gtitle gold">${esc(meta.name)}</div><span class="gvol">${esc(meta.info.volatility || '')} · RTP %${(meta.info.rtp * 100).toFixed(1)}</span></div>
       <div class="gbottom">
         <button class="gbb info" id="gInfo2">OYUN<br>BİLGİ</button>
         <div class="betgrp"><button class="gb" id="bMinus">−</button><div class="betv"><b id="bVal"></b><small>TOPLAM BAHİS</small></div><button class="gb" id="bPlus">+</button></div>
@@ -60,7 +63,7 @@
     if (window.CardFX) { G.amb && G.amb.destroy(); G.amb = CardFX.ambient(s, id); } // oyunun kendi canlı arka planı (şimşek, ateş, kelebek, altın…)
     meter('L'); meter('R'); sizeGrid(); buildGrid(); fitGrid(); initialFill(); renderBet();
     { const gb = $('#gBack'); let t = 0; const go = (e) => { e && e.preventDefault(); const n = Date.now(); if (n - t < 400) return; t = n; close(); }; gb.onclick = go; gb.addEventListener('pointerup', go); } $('#gShop').onclick = () => { close(); Screens.shop(); };
-    $('#gInfo').onclick = info; $('#gInfo2').onclick = info; $('#gShop2').onclick = () => { close(); Screens.shop(); }; G.log = [];
+    $('#gInfo').onclick = info; $('#gInfo2').onclick = info; $('#gShop2').onclick = () => { close(); Screens.shop(); }; $('#gPak').onclick = () => { close(); Screens.shop(); }; G.log = [];
     // SPIN: dokun = döndür, dönerken dokun = STOP (animasyonu hızlandır), basılı tut = otomatik menü
     let pressT = null, longFired = false;
     const sp = $('#gSpin');

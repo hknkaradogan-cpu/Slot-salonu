@@ -1902,3 +1902,72 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 .avhist span{padding:3px 9px!important;border-radius:8px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)}
 .avhist .lo{color:#6fb3ff!important}.avhist .mid{color:#b78bff!important}.avhist .hi{color:#ff5aa8!important;background:rgba(255,90,168,.12)!important}
 .avp.cashed{background:rgba(60,200,90,.14);border-radius:8px;box-shadow:inset 0 0 0 1px rgba(125,255,107,.45)}
+
+/* ==================== 5.0.31 · ZEUS IMPERATOR / SWEETHEART PRINCESS / MISIR: kullanıcının hazırladığı görseller, katmanlı ==================== */
+.gscreen[data-g="zeus"] .bgart,.gscreen[data-g="peri"] .bgart,.gscreen[data-g="misir"] .bgart{opacity:1!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.gscreen[data-g="zeus"] .bglayer,.gscreen[data-g="peri"] .bglayer,.gscreen[data-g="misir"] .bglayer{background:linear-gradient(180deg,rgba(8,2,24,.15),rgba(8,2,24,.35))!important}
+.gscreen[data-g="zeus"] .zclouds,.gscreen[data-g="peri"] .pcrys{display:none}
+/* Karakter kutusu: görsel oranında, sağ altta; efektler yüzdeyle görsele oturur */
+.gchar .hwrap{position:absolute;right:0;bottom:0;height:100%;max-width:100%;pointer-events:none}
+.gchar .hwrap .heroimg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 100%!important;filter:drop-shadow(0 0 14px var(--glow))}
+.gchar.haslogo .gtitle,.gchar.haslogo .gvol,.gscreen[data-g="misir"] .gchar .gtitle,.gscreen[data-g="misir"] .gchar .gvol{display:none}
+/* Zeus: elindeki yıldırım çakar, gökyüzü parlar */
+.zbolt{position:absolute;width:22%;height:30%;right:-2%;top:40%;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 80'%3E%3Cpath d='M24 0 6 44h13L10 80 36 30H22L30 0z' fill='%23dff7ff' stroke='%2366d9ff' stroke-width='2'/%3E%3C/svg%3E");
+  filter:drop-shadow(0 0 6px #6ff) drop-shadow(0 0 14px #39f);opacity:0;animation:zbolt 3.4s steps(1) infinite}
+.zbolt.b2{right:10%;top:52%;width:16%;height:22%;transform:rotate(25deg);animation-delay:1.7s}
+.zglow{position:absolute;right:-10%;top:30%;width:60%;height:50%;background:radial-gradient(circle,rgba(140,230,255,.55),transparent 65%);opacity:0;animation:zglow 3.4s ease-out infinite}
+@keyframes zbolt{0%,12%,100%{opacity:0}3%{opacity:1}6%{opacity:.2}8%{opacity:1}}
+@keyframes zglow{0%{opacity:0}3%{opacity:1}20%{opacity:0}100%{opacity:0}}
+.gscreen.gscreen.gscreen[data-g="zeus"] .machine,.gscreen.gscreen.gscreen[data-g="peri"] .machine{border:0!important;
+  background:linear-gradient(180deg,rgba(40,10,70,.92),rgba(24,6,44,.95))!important;
+  box-shadow:0 0 0 3px #7a4a10,0 0 0 6px #f6d36b,0 0 0 8px #a8701a,0 0 0 10px #ffe9a0,0 10px 26px rgba(0,0,0,.6),0 0 30px var(--glow)!important;border-radius:10px!important}
+.gscreen.gscreen.gscreen[data-g="zeus"] .machine::before,.gscreen.gscreen.gscreen[data-g="peri"] .machine::before,.gscreen.gscreen.gscreen[data-g="misir"] .machine::before{content:'';position:absolute;left:50%;top:-16px;width:46px;height:24px;margin-left:-23px;z-index:3;pointer-events:none;
+  background:radial-gradient(circle at 50% 60%,#9be7ff 0 22%,#2a7fd6 30%,transparent 34%),linear-gradient(180deg,#fff1b0,#d89a24 60%,#8a5a10);clip-path:polygon(50% 0,100% 60%,80% 100%,20% 100%,0 60%);filter:drop-shadow(0 2px 3px #000)}
+.gscreen.gscreen.gscreen[data-g="peri"] .machine::before{background:radial-gradient(circle at 50% 60%,#ff9ad8 0 22%,#c2187a 30%,transparent 34%),linear-gradient(180deg,#fff1b0,#d89a24 60%,#8a5a10)}
+.gscreen.gscreen.gscreen[data-g="zeus"] .cellbox,.gscreen.gscreen.gscreen[data-g="peri"] .cellbox{background:transparent!important;box-shadow:none!important;border:0!important}
+.gscreen.gscreen.gscreen[data-g="zeus"] .reels,.gscreen.gscreen.gscreen[data-g="peri"] .reels{background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),rgba(246,211,107,.28) calc(100%/6 - 1px) calc(100%/6))!important}
+.gscreen.gscreen.gscreen[data-g="peri"] .reels{background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),rgba(255,180,230,.3) calc(100%/6 - 1px) calc(100%/6))!important}
+.tile.imgtile .simg[src*="assets/s_"]{width:96%!important;height:96%!important;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+/* Prenses: kanatlar hafifçe çırpar, ışıltı */
+.pwing{position:absolute;opacity:.95;will-change:transform}
+.pwing.l{left:6.8%;top:28.5%;width:36.5%;height:41.1%;transform-origin:95% 70%;animation:pwingL 1.6s ease-in-out infinite}
+.pwing.r{left:70.3%;top:44.9%;width:29.7%;height:32.9%;transform-origin:5% 30%;animation:pwingR 1.6s ease-in-out infinite}
+@keyframes pwingL{0%,100%{transform:rotate(0) scaleX(1)}50%{transform:rotate(-5deg) scaleX(1.05)}}
+@keyframes pwingR{0%,100%{transform:rotate(0) scaleX(1)}50%{transform:rotate(5deg) scaleX(1.05)}}
+.psparkle{position:absolute;left:30%;top:35%;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 20px #ff8ad8;animation:psp 2.4s ease-in-out infinite}
+@keyframes psp{0%,100%{transform:translate(0,0) scale(.4);opacity:0}30%{opacity:1;transform:translate(-8px,-14px) scale(1)}60%{opacity:.2;transform:translate(4px,-30px) scale(.5)}}
+/* Mısır: meşale ışığı titrer */
+.gscreen.gscreen.gscreen[data-g="misir"] .machine{box-shadow:0 0 0 3px #6a4210,0 0 0 6px #e8b04a,0 0 0 8px #7a5214,0 10px 24px rgba(0,0,0,.6)!important}
+.mtorch{position:absolute;left:-10%;bottom:8%;width:60%;height:40%;background:radial-gradient(circle,rgba(255,170,60,.45),transparent 65%);animation:mtorch 1.2s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes mtorch{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
+.gscreen[data-g="zeus"] .gchar .hwrap .heroimg,.gscreen[data-g="peri"] .gchar .hwrap .heroimg,.gscreen[data-g="misir"] .gchar .hwrap .heroimg{animation:none!important}
+.gscreen[data-g] .gchar .hwrap{animation:heroBreath 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.gchar .hero.react .hwrap{animation:heroJump .9s cubic-bezier(.3,1.5,.5,1)!important}
+.gchar .hero.reactbig .hwrap{animation:heroShake 1.3s ease-in-out!important}
+/* Salon: kullanıcı tasarımı kart görselleri (başlıklar görselin içinde) + üst bannerlar */
+#main .gc .cfart > :not(.cfimg):not(.cfcv){display:none!important}
+#main .gc .spplay{display:none!important}
+#main .gc .cfimg{object-fit:cover!important;width:100%!important;height:100%!important}
+#main .gc{border:2px solid #f0c45a!important;box-shadow:0 0 0 1px #6b4410,0 6px 14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,240,180,.35)!important}
+#main .gc:active{transform:scale(.97)}
+#main .spking{width:128px!important;top:-2px!important}
+#main .hbanners{position:absolute;left:50%;transform:translateX(-50%);top:86px;display:flex;gap:10px;z-index:3}
+#main .hban{position:relative;height:86px;padding:0;border:2px solid #f0c45a;border-radius:12px;overflow:hidden;background:#1a0638;box-shadow:0 0 0 1px #6b4410,0 6px 14px rgba(0,0,0,.55);animation:hbanGlow 3s ease-in-out infinite}
+#main .hban img{height:100%;width:auto;display:block}
+#main .hban.jp b{position:absolute;left:48.5%;right:3.5%;top:59%;height:30%;display:flex;align-items:center;justify-content:center;border-radius:20px;
+  background:linear-gradient(180deg,#3b0f6a,#1d0640);border:1.5px solid #f0c45a;color:#ffe37a;font:900 17px/1 "Arial Black",Arial,sans-serif;text-shadow:0 2px 0 #000}
+#main .hban.jp b:empty{display:none}
+@keyframes hbanGlow{0%,100%{box-shadow:0 0 0 1px #6b4410,0 6px 14px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 1px #6b4410,0 0 16px rgba(255,200,80,.55)}}
+/* Okey: salon arka planı (kullanıcının okey görseli, bulanık) · 101: zümrüt keçe + maun kenar · Düz: açık yeşil keçe + açık meşe kenar, gece kulübü */
+.okstage:not(.duz) .okbg{background:url(../assets/okey_lounge.webp) center/cover!important}
+.okstage.duz .okbg{background:linear-gradient(rgba(10,20,14,.45),rgba(10,20,14,.65)),url(../assets/hall_bg.webp) center/cover!important}
+.okstage:not(.duz) .okarea{background:radial-gradient(80% 100% at 50% 40%,#1d6a4a 0%,#14553a 60%,#0f472f 100%)!important;
+  box-shadow:0 0 0 5px #5a2a12,0 0 0 7px #8a4a22,0 0 0 8px #2a1206,0 8px 18px rgba(0,0,0,.45),inset 0 0 22px rgba(0,0,0,.3)!important}
+.okstage.duz .okarea{background:radial-gradient(80% 100% at 50% 40%,#3f9a5c 0%,#2f7f49 60%,#256a3c 100%)!important;
+  box-shadow:0 0 0 5px #b07a3e,0 0 0 7px #d8a860,0 0 0 8px #5a3a14,0 8px 18px rgba(0,0,0,.45),inset 0 0 22px rgba(0,0,0,.25)!important}
+/* Bildirimler oyunu kapatmasın: küçük, yarı saydam, en fazla 2 tane */
+#toast{max-width:300px!important;top:calc(46px + var(--safe-top))!important}
+#toast div{padding:5px 10px!important;font-size:12px!important;border-width:1.5px!important;background:rgba(20,5,50,.82)!important;border-radius:9px!important}
+#toast div:nth-last-child(n+3){display:none}
+.avmult:not(.win):not(.lost):not(.wait):not(.idle) b{color:#ffd45a!important;text-shadow:0 0 18px rgba(255,170,40,.55),0 4px 0 rgba(120,60,0,.6)!important}
+.gtopbar .gshop.gpak{background:linear-gradient(180deg,#ff5fd0,#b0158f)!important;border-color:#ffc2ef!important;margin-left:4px}

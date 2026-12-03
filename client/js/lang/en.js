@@ -1,4 +1,4 @@
-/* SPINOVA dil dosyası: en (1103 metin) — otomatik üretildi */
+/* SPINOVA dil dosyası: en (1125 metin) — otomatik üretildi */
 I18N.add("en", {
 "$ Jeton Satın Al": "$ Buy Coins",
 "$ SATIN AL": "$ BUY",
@@ -1102,5 +1102,27 @@ I18N.add("en", {
 "GÜNCELLE": "UPDATE",
 "Bu sürüm artık desteklenmiyor; devam etmek için güncelleme gerekli.": "This version is no longer supported; please update to continue.",
 "AÇTI {n}": "OPENED {n}",
-"{n} ÇİFT": "{n} PAIRS"
+"{n} ÇİFT": "{n} PAIRS",
+"Mor Defne": "Purple Laurel",
+"Kızıl Defne": "Red Laurel",
+"Altın Kadeh": "Golden Chalice",
+"Yıldırım": "Thunderbolt",
+"Mavi Taç": "Blue Crown",
+"İmparator Tacı": "Imperial Crown",
+"Mavi Mücevher": "Blue Jewel",
+"Mor Mücevher": "Purple Jewel",
+"Pembe Kalp": "Pink Heart",
+"Kırmızı Kalp": "Red Heart",
+"Yıldız Madalyon": "Star Medallion",
+"Kanatlı Kalp": "Winged Heart",
+"Altın Kanatlı Kalp": "Golden Winged Heart",
+"Ankh": "Ankh",
+"Horus Gözü": "Eye of Horus",
+"Skarabe": "Scarab",
+"Altın Kedi": "Golden Cat",
+"Bastet": "Bastet",
+"Firavun Maskesi": "Pharaoh Mask",
+"Kraliçe": "Queen",
+"Günlük bonus": "Daily bonus",
+"Korsan Hazinesi jackpot": "Pirate Treasure jackpot"
 });
