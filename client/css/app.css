@@ -2162,3 +2162,16 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 .gscreen.skinned .skinbox.react .skhero{display:none}
 /* SPIN: tasarımdaki yeşil düğme kalır, üstündeki koyu "SPIN" yazısı görünmez (yalnız STOP durumunda yazı çıkar) */
 .gscreen.skinned #gSpin:not(.stop) .t1,.gscreen.skinned #gSpin:not(.stop) .t2{display:none!important}
+
+/* 5.0.35 – kaplamalı oyunlarda her zaman görünen geri düğmesi */
+#gExit{position:absolute;left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,8,30,.62);color:#fff;font:900 16px/1 Arial,sans-serif;z-index:60;display:flex;align-items:center;justify-content:center;touch-action:manipulation;padding:0}
+#gExit:active{transform:scale(.92)}
+
+/* 5.0.35 – Okey: işlek taş göstergesi (taşın altında) */
+.oklek{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font:900 8px/1 Arial,sans-serif;letter-spacing:.2px;color:#06240f;background:linear-gradient(#9dffb0,#35d067);border-radius:6px;padding:1px 4px;pointer-events:none;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:3;text-transform:uppercase}
+.oklek.j{background:linear-gradient(#ffe27a,#f2a615);color:#3a2400}
+
+.buybtn b u{display:block;text-decoration:none;font-size:.62em;line-height:1;margin-top:.15em}
+.gscreen.skinned .buybtn b{top:47%!important;font-size:5.6cqh!important}
+.gscreen.skinned .buybtn b u{font-size:3.4cqh;margin-top:.3cqh;-webkit-text-stroke:.15cqh #5a2a00}
+.gscreen.skinned #gExit{background:rgba(10,8,30,.62)!important;border:2px solid rgba(255,255,255,.8)!important;color:#fff!important;font-size:16px!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;z-index:60!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important}

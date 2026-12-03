@@ -7,14 +7,21 @@ import { registerAviator } from './aviator/routes.js';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import * as C from './core.js';
-import { buildGames, ORDER, DEFAULT_RTP, DEFAULT_VOL, VOL_LEVELS, VOL_NAMES, RTP_MIN, RTP_MAX } from './games/engine.js';
+import { buildGames, DEFAULT_SUPER_MULTS, ORDER, DEFAULT_RTP, DEFAULT_VOL, VOL_LEVELS, VOL_NAMES, RTP_MIN, RTP_MAX } from './games/engine.js';
 import { FairRng, newServerSeed, hashSeed } from './games/rng.js';
 import { createVerifier } from './billing.js';
 import { createMailer } from './mailer.js';
 import SCHEMA_SQL from './schema.sql.js';
 
 const { err } = C;
-export const BETS = [100, 200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+export const BETS = [100, 200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000];
+// Bonus satın alma fiyatları: bahis kademesine göre sabit, yuvarlak tutarlar (en sondaki MAX bahis)
+export const BUY_PRICE = {
+  fs: [20000, 40000, 100000, 200000, 300000, 500000, 1000000, 2000000, 3000000, 5000000, 50000000],
+  super: [60000, 150000, 400000, 900000, 1500000, 3000000, 7000000, 15000000, 25000000, 50000000, 600000000],
+};
+// Satın alınan turun "birim bahsi": fiyat / (oyunun satın alma katsayısı). RTP sabit kalır, fiyat yuvarlak olur.
+export const buyUnit = (game, kind, bet) => BUY_PRICE[kind][BETS.indexOf(bet)] / game.buyCost[kind];
 const THEME = {
   zeus: ['Şimşek tanrısı · X çarpanları', 'SICAK'], misir: ['Firavun mezarı · genişleyen semboller', ''], vegas: ['Klasik meyveler · 777 wild', 'YENİ'],
   peri: ['Çarpan topları · zincirleme patlamalar', 'POPÜLER'], ejderha: ['243 yol · ateş wild çarpanları', ''], korsan: ['Sandık altını · tut ve döndür', ''], altin: ['Altın makine · jackpot çarkı', 'VIP'],
@@ -27,6 +34,7 @@ const DEFAULT_SETTINGS = {
   daily_interval_hours: 6,
   level_rewards: { every: 10, perLevel: 1000, special: {} },
   gift_amounts: [1000, 5000, 10000], gift_daily_limit: 5,
+  super_mults: null,
 };
 const PACKAGES = [
   ['coins_starter', 'Başlangıç Paketi', 500000, '₺49,99', 'Tek seferlik', true, 1], ['coins_small', 'Küçük Paket', 1000000, '₺79,99', null, false, 2],
@@ -75,7 +83,8 @@ export async function createApi(cfg) {
     if (!force && gcache && now() - gcacheAt < 15000) return gcache;
     const rows = await Q('SELECT game, active, rtp, volatility FROM slot.games_config');
     const rtp = {}, active = {}, vol = {}; for (const r of rows) { rtp[r.game] = Number(r.rtp); active[r.game] = r.active; if (r.volatility) vol[r.game] = r.volatility; }
-    gcache = { g: buildGames(cfg.calibration, rtp, vol), active }; gcacheAt = now();
+    let sm = null; try { sm = await setting('super_mults'); } catch { /* */ }
+    gcache = { g: buildGames(cfg.calibration, rtp, vol, { superMults: sm || undefined }), active }; gcacheAt = now();
     return gcache;
   }
 
@@ -312,7 +321,7 @@ export async function createApi(cfg) {
   /* ================= OYUNLAR ================= */
   r('GET', '/api/games', async () => {
     const G = await games();
-    return { bets: BETS, games: ORDER.filter(id => G.active[id] !== false).map(id => { const g = G.g[id]; return { id, name: g.name, family: g.family, tag: THEME[id][0], rib: THEME[id][1], info: g.info, rtp: g.rtp, volatility: g.volatility }; }) };
+    return { bets: BETS, buyPrice: BUY_PRICE, games: ORDER.filter(id => G.active[id] !== false).map(id => { const g = G.g[id]; return { id, name: g.name, family: g.family, tag: THEME[id][0], rib: THEME[id][1], info: g.info, rtp: g.rtp, volatility: g.volatility }; }) };
   });
   async function seedRow(q, uid) {
     let s = await one(q, 'SELECT * FROM slot.seeds WHERE user_id=$1 FOR UPDATE', [uid]);
@@ -352,7 +361,8 @@ export async function createApi(cfg) {
     const key = ctx.body.key ? str(ctx.body.key, 'key', 64) : crypto.randomUUID();
     const buyKind = ctx.body.buy ? str(ctx.body.buy, 'buy', 10) : null;
     if (buyKind && !game.buyCost[buyKind]) throw err(400, 'no_buy', 'Bu oyunda bu bonus satın alınamaz.');
-    const cost = buyKind ? Math.round(bet * game.buyCost[buyKind]) : bet;
+    const cost = buyKind ? BUY_PRICE[buyKind][BETS.indexOf(bet)] : bet;
+    const unit = buyKind ? buyUnit(game, buyKind, bet) : bet;
     limit(ctx, 'spin:' + ctx.user.id, 20, 1000);
     const prev = await one(Q, 'SELECT response FROM slot.spins WHERE user_id=$1 AND client_key=$2', [ctx.user.id, key]);
     if (prev) { if (!prev.response) throw err(409, 'spin_expired'); return { ...JSON.parse(prev.response), replay: true }; }
@@ -369,7 +379,7 @@ export async function createApi(cfg) {
       // Sonuç yalnızca tohum + nonce'tan üretilir; oyuncu geçmişi/bakiyesi olasılığı etkilemez
       const rng = new FairRng(s.server_seed, s.client_seed, s.nonce);
       const result = buyKind ? game.buy(rng, true, buyKind) : game.play(rng, true);
-      const win = Math.round(result.win * bet);
+      const win = Math.round(result.win * unit);
       let bal = u.unlimited ? u.balance : u.balance - cost;
       if (win > 0) bal = (await applyCoins(q, u.id, win, 'win', gid)).balance;
       // XP: 100 jeton = 1 XP, etkinlik çarpanı; tek spinde en fazla seviye ihtiyacının 1/25'i
@@ -384,7 +394,7 @@ export async function createApi(cfg) {
       await questTick(q, u.id, { bet: cost, win: buyKind ? 0 : win, game: gid });
       await hooks.onSpin(q, u.id, { bet: cost, win, game: gid });
       const li = C.levelInfo(xp);
-      const resp = { game: gid, bet, cost, buy: buyKind, win, winX: result.win, result, balance: bal,
+      const resp = { game: gid, bet, cost, unit, buy: buyKind, win, winX: result.win, result, balance: bal,
         xp: { gained, capped: raw > gained, xp, level, into: li.into, need: li.need, max: li.max, levelUp: level > oldLevel ? level : null },
         fair: { serverSeedHash: s.server_seed_hash, clientSeed: s.client_seed, nonce: s.nonce } };
       await q('INSERT INTO slot.spins(user_id,game,bet,win,client_key,server_seed_hash,client_seed,nonce,rtp,vol,response,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)', [u.id, gid, cost, win, key, s.server_seed_hash, s.client_seed, s.nonce, game.rtp, game.vol, JSON.stringify(resp), now()]);
@@ -634,6 +644,17 @@ export async function createApi(cfg) {
     const obs = Object.fromEntries((await Q('SELECT game, COUNT(*)::int spins, COALESCE(SUM(bet),0)::bigint wagered, COALESCE(SUM(win),0)::bigint won FROM slot.spins GROUP BY game')).map(x => [x.game, x]));
     return { min: RTP_MIN, max: RTP_MAX, volLevels: VOL_LEVELS.map(v => ({ id: v, name: VOL_NAMES[v] })), games: ORDER.map(id => ({ id, name: G.g[id].name, rtp: G.g[id].rtp, vol: G.g[id].vol, volatility: G.g[id].volatility, active: G.active[id] !== false, buyCost: G.g[id].buyCost, observed: obs[id] || { spins: 0, wagered: 0, won: 0 } })), history: await Q('SELECT h.*, u.username admin_name FROM slot.rtp_history h LEFT JOIN slot.users u ON u.id=h.admin_id ORDER BY h.id DESC LIMIT 50') };
   });
+  // Süper Free Spin başlangıç çarpanları ve ağırlıkları (yönetici). GET: mevcut tablo + tahmini satın alma RTP'si
+  r('GET', '/api/admin/super-mults', admin, async () => ({ mults: (await setting('super_mults')) || DEFAULT_SUPER_MULTS, default: DEFAULT_SUPER_MULTS, prices: BUY_PRICE.super, note: 'Her satır [çarpan, ağırlık]. Ağırlık büyüdükçe o çarpan daha sık gelir; yüksek çarpanların ağırlığı düşük tutulmalı.' }));
+  r('PUT', '/api/admin/super-mults', admin, (ctx) => db.tx(async (q) => {
+    let m = ctx.body.mults;
+    if (m === null || m === 'default') { await setSetting('super_mults', null, q); await audit(q, ctx, 'super_mults', null, { reset: true }); gcache = null; return { ok: true, mults: DEFAULT_SUPER_MULTS }; }
+    if (!Array.isArray(m) || m.length < 1 || m.length > 20) throw err(400, 'bad_mults', 'En az 1, en çok 20 satır.');
+    m = m.map(x => [Number(x[0]), Number(x[1])]);
+    if (m.some(x => !(x[0] >= 2 && x[0] <= 1000) || !(x[1] > 0 && x[1] <= 1000))) throw err(400, 'bad_mults', 'Çarpan 2–1000, ağırlık 0–1000 arasında olmalı.');
+    await setSetting('super_mults', m, q); await audit(q, ctx, 'super_mults', null, { mults: m }); gcache = null;
+    return { ok: true, mults: m };
+  }));
   r('PUT', '/api/admin/games/:id', admin, (ctx) => db.tx(async (q) => {
     const id = str(ctx.params.id, 'id', 20); if (!ORDER.includes(id)) throw err(404, 'unknown_game');
     const cur = await one(q, 'SELECT * FROM slot.games_config WHERE game=$1 FOR UPDATE', [id]);

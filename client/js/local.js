@@ -4,7 +4,8 @@
  * Sunucu adresi verildiğinde (SLOT_CONFIG.apiBase) bu dosya devre dışı kalır. */
 (function () {
   'use strict';
-  const BETS = [100, 200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+  const BETS = [100, 200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000];
+  const BUY_PRICE = { fs: [20000, 40000, 100000, 200000, 300000, 500000, 1000000, 2000000, 3000000, 5000000, 50000000], super: [60000, 150000, 400000, 900000, 1500000, 3000000, 7000000, 15000000, 25000000, 50000000, 600000000] };
   const THEME = {
     zeus: ['Şimşek tanrısı · X çarpanları', 'SICAK'], misir: ['Firavun mezarı · genişleyen semboller', ''], vegas: ['Klasik meyveler · 777 wild', 'YENİ'],
     peri: ['Çarpan topları · zincirleme patlamalar', 'POPÜLER'], ejderha: ['243 yol · ateş wild çarpanları', ''], korsan: ['Sandık altını · tut ve döndür', ''], altin: ['Altın makine · jackpot çarkı', 'VIP'],
@@ -63,17 +64,17 @@
     'GET /api/app/version': () => ({ latest: null }),
     'GET /api/me': () => { const u = me(); return { user: pub(u), daily: dailyState(u), levelRewards: lr(u), events: [], badges: { gifts: 0, friendRequests: 0 }, serverTime: Date.now(), local: true }; },
     'POST /api/me/avatar': (b) => { me().avatar = +b.avatar || 0; save(); return { ok: true }; },
-    'GET /api/games': () => ({ bets: BETS, games: window.SlotEngine.ORDER.map(id => { const g = G()[id]; return { id, name: g.name, family: g.family, tag: THEME[id][0], rib: THEME[id][1], info: g.info, rtp: 0.95, volatility: 'yüksek' }; }) }),
+    'GET /api/games': () => ({ bets: BETS, buyPrice: BUY_PRICE, games: window.SlotEngine.ORDER.map(id => { const g = G()[id]; return { id, name: g.name, family: g.family, tag: THEME[id][0], rib: THEME[id][1], info: g.info, rtp: 0.95, volatility: 'yüksek' }; }) }),
     'POST /api/spin': (b) => {
       const u = me(), g = G()[b.game]; if (!g) err(404, 'unknown_game'); const bet = +b.bet; if (!BETS.includes(bet)) err(400, 'bad_bet', 'Geçersiz bahis.');
       const bk = b.buy || null; if (bk && !g.buyCost[bk]) err(400, 'no_buy', 'Bu oyunda bu bonus satın alınamaz.');
-      const cost = bk ? Math.round(bet * g.buyCost[bk]) : bet;
+      const cost = bk ? BUY_PRICE[bk][BETS.indexOf(bet)] : bet, unit = bk ? cost / g.buyCost[bk] : bet;
       if (u.balance < cost) err(402, 'insufficient_funds', 'Yetersiz jeton. Mağazadan jeton alabilir veya 6 saatlik bonusunu toplayabilirsin.');
-      const result = bk ? g.buy(new Rng(), true, bk) : g.play(new Rng(), true), win = Math.round(result.win * bet), old = lvl(u.xp);
+      const result = bk ? g.buy(new Rng(), true, bk) : g.play(new Rng(), true), win = Math.round(result.win * unit), old = lvl(u.xp);
       u.balance += win - cost; const acc = u.rem + cost; u.xp = Math.min(XPMAX, u.xp + Math.floor(acc / 100)); u.rem = acc % 100; u.spins++; u.wagered += cost; u.won += win; u.big = Math.max(u.big, win);
       const q = qp(u); q.p[1] = (q.p[1] || 0) + 1; q.p[2] = (q.p[2] || 0) + cost; if (!bk && win >= bet * 20) q.p[3] = (q.p[3] || 0) + 1; if (!q.g.includes(b.game)) q.g.push(b.game); q.p[4] = q.g.length;
       const L = lvl(u.xp), mx = L >= MAXL; db.spins.unshift({ id: Date.now(), game: b.game, bet, win, nonce: u.spins, created_at: Date.now(), server_seed_hash: 'yerel' }); db.spins.length = Math.min(db.spins.length, 50); save();
-      return { game: b.game, bet, cost, buy: bk, win, winX: result.win, result, balance: u.balance, xp: { gained: Math.floor(acc / 100), xp: u.xp, level: L, into: mx ? 0 : u.xp - cumXp(L), need: mx ? 0 : cumXp(L + 1) - cumXp(L), max: mx, levelUp: L > old ? L : null }, fair: { serverSeedHash: 'yerel mod', clientSeed: '-', nonce: u.spins } };
+      return { game: b.game, bet, cost, unit, buy: bk, win, winX: result.win, result, balance: u.balance, xp: { gained: Math.floor(acc / 100), xp: u.xp, level: L, into: mx ? 0 : u.xp - cumXp(L), need: mx ? 0 : cumXp(L + 1) - cumXp(L), max: mx, levelUp: L > old ? L : null }, fair: { serverSeedHash: 'yerel mod', clientSeed: '-', nonce: u.spins } };
     },
     'GET /api/spins': () => ({ spins: db.spins }),
     'GET /api/fair': () => ({ serverSeedHash: 'Yerel modda denetlenebilir RNG sunucuda çalışır', clientSeed: '-', nonce: me().spins, revealed: [] }),

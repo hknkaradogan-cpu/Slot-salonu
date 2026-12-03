@@ -75,10 +75,11 @@
       const wl = $('#winLine'); if (wl) wl.innerHTML = '<span>GOOD LUCK</span>';
     }
     if (G.rows <= 3) s.classList.add('tall');
-    const bc = () => { const b = App.bets[G.betIdx]; if ($('#buyFsC')) $('#buyFsC').textContent = short(Math.round(b * buyC.fs)); if ($('#buySuperC')) $('#buySuperC').textContent = short(Math.round(b * buyC.super)); }; G.updBuy = bc;
+    const bc = () => { const b = App.bets[G.betIdx]; if ($('#buyFsC')) $('#buyFsC').innerHTML = trHtml(buyPrice('fs')); if ($('#buySuperC')) $('#buySuperC').innerHTML = trHtml(buyPrice('super')); }; G.updBuy = bc;
     UI.show('game'); Screens.renderTop();
     if (window.CardFX) { G.amb && G.amb.destroy(); G.amb = th.skin ? null : CardFX.ambient(s, id); } // kaplamalı oyunlarda rastgele ortam efekti yok; efektler karaktere bağlı // oyunun kendi canlı arka planı (şimşek, ateş, kelebek, altın…)
     meter('L'); meter('R'); sizeGrid(); buildGrid(); fitGrid(); initialFill(); renderBet();
+    if (th.skin && !s.querySelector('#gExit')) { const ex = document.createElement('button'); ex.id = 'gExit'; ex.type = 'button'; ex.setAttribute('aria-label', 'Geri'); ex.textContent = '◀'; s.appendChild(ex); let t0 = 0; const go0 = (e) => { e && e.preventDefault(); const n = Date.now(); if (n - t0 < 400) return; t0 = n; close(); }; ex.onclick = go0; ex.addEventListener('pointerup', go0); }
     { const gb = $('#gBack'); let t = 0; const go = (e) => { e && e.preventDefault(); const n = Date.now(); if (n - t < 400) return; t = n; close(); }; gb.onclick = go; gb.addEventListener('pointerup', go); } $('#gShop').onclick = () => { close(); Screens.shop(); };
     $('#gInfo').onclick = info; $('#gInfo2').onclick = info; $('#gShop2').onclick = () => { close(); Screens.shop(); }; $('#gPak').onclick = () => { close(); Screens.shop(); }; G.log = [];
     // SPIN: dokun = döndür, dönerken dokun = STOP (animasyonu hızlandır), basılı tut = otomatik menü
@@ -115,13 +116,17 @@
   }
   function renderAuto() { const b = $('#gAuto'); if (!b) return; b.querySelector('.autoN').textContent = G.auto ? (G.auto > 900 ? '∞' : G.auto) : ''; b.classList.toggle('on', !!G.auto); spinLabel(); }
   function spinLabel() { const b = $('#gSpin'); if (!b) return; const stop = G.spinning || G.auto; b.classList.toggle('stop', !!stop); b.querySelector('.t1').textContent = stop ? 'STOP' : 'SPIN'; b.querySelector('.t2').textContent = G.auto ? (G.auto > 900 ? 'OTO ∞' : 'OTO ' + G.auto) : stop ? 'hızlandır' : 'basılı tut: OTO'; }
+  // Satın alma fiyatı: bahis kademesine bağlı sabit, yuvarlak tutar (sunucudaki tabloyla aynı)
+  const buyPrice = (kind, idx) => { const t = App.buyPrice && App.buyPrice[kind]; return t && t[idx == null ? G.betIdx : idx] || Math.round(App.bets[G.betIdx] * G.meta.info.buyCost[kind]); };
+  const trShort = (n) => n >= 1e6 ? (n / 1e6).toString().replace('.', ',') + ' Milyon' : n >= 1e3 ? (n / 1e3).toString().replace('.', ',') + ' Bin' : String(n);
+  const trHtml = (n) => { const t = trShort(n).split(' '); return t[0] + (t[1] ? `<u>${t[1]}</u>` : ''); };
   async function buyBonus(kind) {
     if (G.spinning) return;
-    const bet = App.bets[G.betIdx], cost = Math.round(bet * G.meta.info.buyCost[kind]);
+    const bet = App.bets[G.betIdx], cost = buyPrice(kind);
     const art = G.id === 'zeus' ? 'b_scatter' : G.id === 'peri' ? 'a_scatter' : G.id === 'korsan' ? 'a_chest' : G.id === 'misir' ? 'a_bonus' : 'a_bonus';
-    const desc = kind === 'super' ? 'Süper free spin: çarpan sembolleri 2,2 kat daha sık düşer.' : G.meta.family === 'pirate' ? '6 altın sikkeyle Sandık Altını bonusu başlar.' : G.meta.family === 'ways' ? '10 ücretsiz dönüş, her kazançta çarpan +1.' : `${G.meta.info.fsCount || 10} ücretsiz dönüş hemen başlar.`;
+    const desc = kind === 'super' ? 'Süper free spin: 15 dönüşe x10 ile x1000 arasında bir başlangıç çarpanıyla girersin. Yüksek çarpanlar çok nadirdir.' : G.meta.family === 'pirate' ? '6 altın sikkeyle Sandık Altını bonusu başlar.' : G.meta.family === 'ways' ? '10 ücretsiz dönüş, her kazançta çarpan +1.' : `${G.meta.info.fsCount || 10} ücretsiz dönüş hemen başlar.`;
     const ok = await modal(`<h3 class="gold">${kind === 'super' ? 'SÜPER FREE SPIN' : 'FREE SPIN'} SATIN AL</h3><div class="center"><img src="assets/${art}.webp" style="width:170px;filter:drop-shadow(0 0 16px #ffd34d)" alt=""></div>
-      <div class="center gold" style="font-size:44px;font-weight:900">${fmt(cost)}</div><p class="center small">${desc}<br>Bahis: ${fmt(bet)} · Fiyat bahsin ${G.meta.info.buyCost[kind]} katı · RTP %95</p>
+      <div class="center gold" style="font-size:44px;font-weight:900">${fmt(cost)}</div><p class="center small">${desc}<br>Fiyat: ${trShort(cost)} jeton</p>
       <div class="row"><button class="btn red grow" data-close="0">✕</button><button class="btn green grow" data-close="1">✓ SATIN AL</button></div>`);
     if (ok === '1') spin(kind);
   }
@@ -201,7 +206,7 @@
   async function spin(buyKind) {
     if (G.spinning || !G.open) return;
     const bet = App.bets[G.betIdx], me = App.me;
-    const cost = buyKind ? Math.round(bet * G.meta.info.buyCost[buyKind]) : bet;
+    const cost = buyKind ? buyPrice(buyKind) : bet;
     if (!me.unlimited && me.balance < cost) {
       G.auto = 0; renderAuto(); Sound.play('error');
       const go = await UI.confirm('Bu bahis için yeterli jetonun yok. Mağazaya gitmek ister misin?', 'Mağaza'); if (go) { close(); Screens.shop(); }
@@ -219,12 +224,12 @@
       await Screens.refresh().catch(() => {}); G.spinning = false; spinLabel(); return;
     }
     const myGen = G.gen;
-    try { await ANIM[G.meta.family](r, vis, bet); } catch (e) { if (e !== ABORT) console.error(e); }
+    try { await ANIM[G.meta.family](r, vis, r.buy && r.unit ? r.unit : bet); } catch (e) { if (e !== ABORT) console.error(e); }
     if (vis && vis.cleanup) vis.cleanup(); else if (vis && vis.iv) clearInterval(vis.iv);
     if (myGen !== G.gen || !G.open) { finishQuiet(r); return; }
     setWin(r.win, r.win >= bet * 10 ? 'TOPLAM KAZANÇ' : 'KAZANÇ');
     if (r.win > 0) heroReact(r.win >= bet * 10 ? 'big' : 'win');
-    if (r.win >= (r.cost || bet) * 10 || (r.buy && r.win >= bet * 20)) { G.amb && G.amb.event('big'); await bigWin(r.win, r.win / bet); }
+    if (r.win >= (r.cost || bet) * 10 || (r.buy && r.win >= r.cost * 3)) { G.amb && G.amb.event('big'); await bigWin(r.win, r.win / (r.cost || bet)); }
     else if (r.win > 0) { G.amb && G.amb.event('win'); Sound.play('win'); const c = $('#reels').getBoundingClientRect(); UI.coinBurst(c.left + c.width / 2, c.top + c.height / 2, Math.min(18, 4 + r.win / bet * 2)); }
     finish(r);
     const feature = !!(r.result.fs || r.result.hold || r.result.wheel);
@@ -548,7 +553,7 @@
       if (res.fs) { markWin(scPos); scPos.forEach(i => { const c = center(i); UI.burst(c.x, c.y, 16, ['#fff', '#ffd34d']); }); await sleep(900); unmark(); }
     }
     if (res.fs) {
-      await overlayBanner(`${res.fs.count} ÜCRETSİZ DÖNÜŞ!`, res.fs.boost ? 'SÜPER: çarpanlar daha sık!' : b && b.scPay ? `Scatter ödülü: ${fmt(b.scPay * bet)}` : '', 2200, G.id === 'zeus' ? '⚡' : '🧚');
+      await overlayBanner(`${res.fs.count} ÜCRETSİZ DÖNÜŞ!`, res.fs.startMult ? `SÜPER: başlangıç çarpanı x${res.fs.startMult}` : b && b.scPay ? `Scatter ödülü: ${fmt(b.scPay * bet)}` : '', 2200, G.id === 'zeus' ? '⚡' : '🧚');
       let total = 0, n = 0;
       for (const sp of res.fs.spins) {
         if (!G.open) break; n++;

@@ -491,11 +491,24 @@
     else msg = '<b class="gold">Taş at:</b> sağ alttaki alana sürükle';
     el.innerHTML = `<span>${msg}</span>${op ? `<span class="okok">${op.route === 'pairs' ? 'Çiftle açtın' : 'Açtın: ' + op.value}</span>` : `<span class="${ge.points >= th.points ? 'okok' : ''}">Seri ${ge.points}/${th.points}</span><span class="${ge.pairs >= th.pairs ? 'okok' : ''}">Çift ${ge.pairs}/${th.pairs}</span>`}`;
   }
+  // İŞLEK taş: elde en iyi dizilimde bir per'in (en az 3 taş: seri ya da aynı sayı) parçası olan taşlar; okey her zaman işleklir
+  let wkCache = { k: '', v: new Map() };
+  function workable(H) {
+    const out = new Map(); if (!H || !H.rack) return out;
+    const key = H.okey.c + ':' + H.okey.n + ':' + H.rack.slice().sort((a, b) => a - b).join(',');
+    if (wkCache.k === key) return wkCache.v;
+    try {
+      const K = OR.kit(H.okey), rack = H.rack.filter(id => id < 104), b = OR.bestMelds(rack, K);
+      for (const id of rack) { if (K.isJoker(id)) out.set(id, 'j'); else if (b.used.has(id)) out.set(id, 'w'); }
+    } catch (e) { /* gösterge yardımcıdır; hata oyunu bozmaz */ }
+    wkCache = { k: key, v: out }; return out;
+  }
   function renderRack() {
     const el = $('#okRack'); const H = O.v.hand;
     const marks = '<div class="okrackmark">SPINOVA</div><div class="okracksig">By-Hkn</div>';
     if (!H) { setHtml(el, marks); return; }
-    let html = marks; for (let i = 0; i < SLOTS; i++) { const id = O.slots[i]; html += `<div class="okslot" data-slot="${i}">${id != null ? tileHtml(id, `${O.sel === id ? 'sel' : ''} ${O.fresh === id ? 'fresh' : ''} ${H.took && H.took.id === id ? 'took' : ''}`, `data-rack="${i}"`) : ''}</div>`; }
+    const wk = workable(H);
+    let html = marks; for (let i = 0; i < SLOTS; i++) { const id = O.slots[i]; html += `<div class="okslot" data-slot="${i}">${id != null ? tileHtml(id, `${O.sel === id ? 'sel' : ''} ${O.fresh === id ? 'fresh' : ''} ${H.took && H.took.id === id ? 'took' : ''}`, `data-rack="${i}"`) + (wk.has(id) ? `<i class="oklek${wk.get(id) === 'j' ? ' j' : ''}">${wk.get(id) === 'j' ? 'OKEY' : 'işlek'}</i>` : '') : ''}</div>`; }
     setHtml(el, html); O.fresh = null;
   }
   function renderWait() {

@@ -5,14 +5,14 @@
     "date": "2026-11-25T23:15:37.287Z",
     "buy": {
       "fs": 51,
-      "super": 91.1
+      "super": 323.2
     },
     "vol": {
       "dusuk": {
         "scale": 2.7562296,
         "buy": {
           "fs": 41.3,
-          "super": 74.4
+          "super": 382.9
         },
         "calibratedWithSpins": 8000000,
         "date": "2026-11-26T11:39:44.512Z"
@@ -21,7 +21,7 @@
         "scale": 1.6487146,
         "buy": {
           "fs": 55.2,
-          "super": 91.9
+          "super": 259.4
         },
         "calibratedWithSpins": 8000000,
         "date": "2026-11-26T11:41:04.437Z"
@@ -79,14 +79,14 @@
     "date": "2026-11-25T23:17:53.139Z",
     "buy": {
       "fs": 71.2,
-      "super": 97.8
+      "super": 331.2
     },
     "vol": {
       "dusuk": {
         "scale": 2.2929545,
         "buy": {
           "fs": 76.6,
-          "super": 99.6
+          "super": 411
         },
         "calibratedWithSpins": 8000000,
         "date": "2026-11-26T11:43:08.561Z"
@@ -95,7 +95,7 @@
         "scale": 1.3099565,
         "buy": {
           "fs": 63.8,
-          "super": 88.1
+          "super": 256.5
         },
         "calibratedWithSpins": 8000000,
         "date": "2026-11-26T11:44:32.261Z"

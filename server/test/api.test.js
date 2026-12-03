@@ -131,11 +131,11 @@ test('oyun bazlı RTP: profiller farklı, yönetici değiştirir, kayıt tutulur
 
 test('bonus satın alma ve yetersiz bakiye', async () => {
   const { token, user } = await register('alici2');
-  const cost = Math.round(100 * buildGames(cal).zeus.buyCost.fs);
+  const cost = 20000; // bahis 100 → sabit, yuvarlak satın alma fiyatı
   const r = await api('POST', '/api/spin', { game: 'zeus', bet: 100, buy: 'fs' }, token);
   assert.equal(r.body.cost, cost); assert.equal(r.body.balance, 50000 - cost + r.body.win); assert.ok(r.body.result.fs.spins.length >= 15);
   assert.equal((await api('POST', '/api/spin', { game: 'vegas', bet: 100, buy: 'fs' }, token)).body.error, 'no_buy');
-  assert.equal((await api('POST', '/api/spin', { game: 'zeus', bet: 100000, buy: 'super' }, token)).status, 402);
+  assert.equal((await api('POST', '/api/spin', { game: 'zeus', bet: 500000, buy: 'super' }, token)).status, 402);
   assert.equal(await ledgerSum(user.id), r.body.balance);
 });
 
@@ -247,4 +247,13 @@ test('kalıcılık: sunucu kapatılıp açıldığında bakiye, seviye ve oturum
   await start(await createPgliteDb(dir));
   const after = (await api('GET', '/api/me', null, token)).body.user;
   assert.equal(after.balance, before.balance); assert.equal(after.xp, before.xp);
+});
+
+test('süper free spin: başlangıç çarpanı x10–x1000, fiyat yuvarlak tablodan', async () => {
+  const g = buildGames(cal).zeus; const { FastRng } = await import('../src/games/rng.js'); const rng = new FastRng('t');
+  const seen = new Set(); for (let i = 0; i < 400; i++) { const r = g.buy(rng, true, 'super'); seen.add(r.fs.startMult); assert.ok(r.win <= 5000); }
+  assert.ok([...seen].every(m => [10, 12, 25, 50, 100, 250, 500, 1000].includes(m)) && seen.has(10));
+  const { BUY_PRICE, BETS } = await import('../src/api.js');
+  assert.equal(BUY_PRICE.fs[0], 20000); assert.equal(BUY_PRICE.fs[BETS.length - 1], 50000000);
+  assert.equal(BUY_PRICE.super[0], 60000); assert.equal(BUY_PRICE.super[BETS.length - 1], 600000000);
 });

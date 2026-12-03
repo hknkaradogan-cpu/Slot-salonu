@@ -40,12 +40,17 @@ const LINES3x3 = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
  *  Kristal Peri FS'de ayrıca her zincirleme kazanç +1 çarpan ekler.
  *  Hücre kodları: 0..n-1 normal, n = scatter, 1000+v = çarpan (v x)
  * =================================================================== */
+export const DEFAULT_SUPER_MULTS = [[10, 40], [12, 26], [25, 16], [50, 9], [100, 5], [250, 2.5], [500, 1.2], [1000, 0.6]];
 function tumbleGame(def, S) {
   const C = def.cols, R = def.rows, N = C * R, nS = def.syms.length, SC = nS;
   const base = picker([...def.syms.map(s => s.w), def.scW]);
   const free = picker([...def.syms.map(s => s.w), def.scWfs]);
   const mp = picker(def.mults.map(m => m[1]));
   const mv = def.mults.map(m => m[0]);
+  // Süper Free Spin: ücretsiz dönüşlere başlangıç çarpanıyla girilir (x10 … x1000); yüksek çarpanlar çok nadir.
+  // Ağırlıklar yönetici tarafından ayarlanabilir (DEFAULT_SUPER_MULTS ya da ayar 'super_mults').
+  const smTab = (def.superMults && def.superMults.length ? def.superMults : DEFAULT_SUPER_MULTS).filter(m => m[0] > 0 && m[1] > 0);
+  const smPick = picker(smTab.map(m => m[1])), smVal = smTab.map(m => m[0]);
   const cell = (rng, fs, boost) => (rng.next() < (fs ? def.multPfs * (boost ? 2.2 : 1) : def.multP)) ? 1000 + mv[mp.pick(rng)] : (fs ? free : base).pick(rng);
   const payFor = (s, n) => { const p = def.syms[s].pay; return n >= 12 ? p[2] : n >= 10 ? p[1] : n >= 8 ? p[0] : 0; };
   const counts = new Int32Array(nS), winSym = new Uint8Array(nS);
@@ -92,8 +97,8 @@ function tumbleGame(def, S) {
     res.win = Math.min(total, MAX_WIN);
     return res;
   }
-  function fsRun(rng, rec, total, boost) {
-    let left = def.fsCount, acc = 0, fsTotal = 0, n = 0; const spins = rec ? [] : null;
+  function fsRun(rng, rec, total, boost, startMult) {
+    let left = def.fsCount, acc = startMult || 0, fsTotal = 0, n = 0; const spins = rec ? [] : null;
     while (left > 0 && n < 200) {
       left--; n++;
       const q = sequence(rng, true, rec, boost);
@@ -104,11 +109,12 @@ function tumbleGame(def, S) {
       if (rec) spins.push({ ...q, seqWin: sw, acc, added, retrig, left });
       if (total + fsTotal >= MAX_WIN) break;
     }
-    return { count: def.fsCount, spins, total: fsTotal, boost: !!boost };
+    return { count: def.fsCount, spins, total: fsTotal, boost: !!boost, startMult: startMult || 0 };
   }
   // Bonus satın alma: doğrudan ücretsiz dönüş (super: FS'de çarpanlar 2,2 kat daha sık)
   function buy(rng, rec, kind) {
-    const f = fsRun(rng, rec, 0, kind === 'super');
+    const sm = kind === 'super' ? smVal[smPick.pick(rng)] : 0;
+    const f = fsRun(rng, rec, 0, false, sm);
     return { kind: 'tumble', bought: kind, base: null, fs: rec ? f : true, win: Math.min(f.total, MAX_WIN) };
   }
   return { play, buy, buyKinds: ['fs', 'super'], info: { cols: C, rows: R, syms: def.syms.map((s, i) => ({ id: i, key: s.key, pay: s.pay.map(p => +(p * S).toFixed(2)) })), scPay: Object.fromEntries(Object.entries(def.scPay).map(([k, v]) => [k, +(v * S).toFixed(2)])), fsCount: def.fsCount } };
@@ -443,7 +449,7 @@ function volDef(id, def, lvl) {
 }
 
 /** cal: calibration.json; rtp: { oyun: hedefRTP }; vol: { oyun: 'dusuk'|'orta'|'yuksek' } */
-export function buildGames(cal = {}, rtp = {}, vol = {}) {
+export function buildGames(cal = {}, rtp = {}, vol = {}, opts = {}) {
   const games = {};
   for (const id of ORDER) {
     const target = rtp[id] != null ? Number(rtp[id]) : DEFAULT_RTP[id];
@@ -451,7 +457,9 @@ export function buildGames(cal = {}, rtp = {}, vol = {}) {
     const c = cal[id] || {}; let cv = lvl === 'orta' ? c : (c.vol && c.vol[lvl]);
     if (!cv || !cv.scale) { lvl = 'orta'; cv = c; } // kalibrasyonu olmayan seviye kullanılmaz
     const d = DEFS[id]; const S = (cv.scale || 1) * (target / BASE_RTP);
-    const g = d.make(volDef(id, d.def, lvl), S);
+    const dd = volDef(id, d.def, lvl);
+    const sm = opts.superMults && (opts.superMults[id] || opts.superMults.all);
+    const g = d.make(sm && d.family === 'tumble' ? { ...dd, superMults: sm } : dd, S);
     const buyCost = {}; for (const k of (g.buyKinds || [])) { const b = cv.buy && cv.buy[k]; if (b) buyCost[k] = b; }
     // Bonus satın alma fiyatı RTP'den bağımsız sabit kalır: beklenen kazanç RTP ile birlikte ölçeklendiği için satın alma RTP'si de hedef RTP olur
     const vname = VOL_NAMES[lvl];

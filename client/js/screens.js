@@ -132,7 +132,7 @@
   async function enter() {
     $('#splashMsg') && ($('#splashMsg').textContent = 'Salon hazırlanıyor…');
     const [g] = await Promise.all([Api.get('/api/games'), refresh()]);
-    S.games = g.games; S.bets = g.bets;
+    S.games = g.games; S.bets = g.bets; S.buyPrice = g.buyPrice || null;
     buildMain();
     Billing.init();
     if (S.daily.available && S.me.role !== 'admin') { const tryDaily = () => { if (!S.me || !S.daily.available) return; if ($('#overlay').classList.contains('show') || Games.isOpen()) return setTimeout(tryDaily, 1500); dailyModal(); }; setTimeout(tryDaily, 900); }
