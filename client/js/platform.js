@@ -62,6 +62,7 @@
     stopPanelTimers(); P.panel = 'home';
     // Salon önbelleği: salon DOM'u zaten hazırsa yeniden kurma (12 canlı kart, görseller, dinleyiciler korunur) — anında açılır
     const m = $('#main');
+    if (localStorage.getItem('home_mode') !== 'hall') { okMenu(); return; }
     if (m && m.dataset.hall === '1' && m.querySelector('.g12')) {
       UI.show('main'); Screens.renderTop(); renderBadges(); return;
     }
@@ -84,6 +85,30 @@
     $('#hCode').onkeydown = (e) => { if (e.key === 'Enter') joinCode(e.target.value); };
     Api.get('/api/wheel').then(w => { const e = $('#bWheel'); if (e) e.innerHTML = w.freeAvailable ? '<span class="dot">!</span>' : ''; }).catch(() => {});
   }
+
+  /* ===== SPINOVA 101 OKEY ANA MENÜ: kullanıcının açılış sahnesi zemin; düğmelerin hepsi gerçek bileşen ===== */
+  const IC = {
+    trophy: '<svg viewBox="0 0 64 64"><path d="M20 8h24v14c0 9-5 15-12 16-7-1-12-7-12-16zM20 12H8c0 9 4 15 13 17M44 12h12c0 9-4 15-13 17M28 38h8v8h8v6H20v-6h8z" fill="currentColor"/></svg>',
+    cart: '<svg viewBox="0 0 64 64"><path d="M4 10h10l5 28h30l6-20H18" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="50" r="5" fill="currentColor"/><circle cx="46" cy="50" r="5" fill="currentColor"/></svg>',
+    people: '<svg viewBox="0 0 64 64"><circle cx="32" cy="20" r="9" fill="currentColor"/><path d="M14 52c0-11 8-17 18-17s18 6 18 17z" fill="currentColor"/><circle cx="12" cy="26" r="6" fill="currentColor" opacity=".8"/><circle cx="52" cy="26" r="6" fill="currentColor" opacity=".8"/></svg>',
+    gift: '<svg viewBox="0 0 64 64"><path d="M8 26h48v8H8zM12 34h40v22H12zM30 26h4v30h-4z" fill="currentColor"/><path d="M32 26c-8 0-14-3-14-8s8-6 14 8c6-14 14-13 14-8s-6 8-14 8z" fill="currentColor"/></svg>',
+    gear: '<svg viewBox="0 0 64 64"><path d="M27 4h10l2 8 6 3 7-4 7 7-4 7 3 6 8 2v10l-8 2-3 6 4 7-7 7-7-4-6 3-2 8H27l-2-8-6-3-7 4-7-7 4-7-3-6-8-2V27l8-2 3-6-4-7 7-7 7 4 6-3z" transform="scale(.86) translate(5 5)" fill="currentColor"/><circle cx="32" cy="32" r="9" fill="#0b1236"/></svg>',
+    user: '<svg viewBox="0 0 64 64"><circle cx="32" cy="19" r="12" fill="currentColor"/><path d="M8 58c0-14 10-22 24-22s24 8 24 22z" fill="currentColor"/></svg>',
+    play: '<svg viewBox="0 0 64 64"><path d="M16 8l40 24-40 24z" fill="currentColor"/></svg>',
+  };
+  function okMenu() {
+    const b = (p, x, y, w, h, ic, t, cls = '', extra = '') => `<button class="okb ${cls}" data-p="${p}" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="${t}"><i>${IC[ic]}</i><span>${t}</span>${extra}</button>`;
+    const m = UI.screen('main', `<div class="okm-bg"></div><div class="okm"><img class="okm-img" src="assets/okey_menu.webp" alt="" draggable="false">
+      <div class="okchip prof" data-p="profile" style="--x:34;--y:196;--w:318;--h:86"><span class="avatar" id="tAv"></span><b id="tName"></b><em id="tLvl"></em></div>
+      <div class="okchip coin" data-p="shop" style="--x:1190;--y:226;--w:262;--h:64"><i class="hcoin"></i><b id="tBal"></b><u>+</u></div>
+      <div class="okchip tick" data-p="tickets" style="--x:1468;--y:226;--w:170;--h:64"><i>🎫</i><b id="tTk"></b></div>
+      <button class="okpill" data-p="hall" style="--x:34;--y:300;--w:230;--h:62">🎰 TÜM OYUNLAR</button>
+      ${b('tournaments', 72, 748, 142, 130, 'trophy', 'Turnuva')}${b('shop', 245, 748, 142, 130, 'cart', 'Market')}${b('friends', 418, 748, 142, 130, 'people', 'Arkadaşlar', '', '<s id="bMsg"></s>')}
+      ${b('okey101', 592, 730, 492, 158, 'play', 'Başla', 'go')}
+      ${b('daily', 1111, 748, 142, 130, 'gift', 'Günlük Ödüller', '', '<s id="bDaily2"></s>')}${b('settings', 1285, 748, 142, 130, 'gear', 'Ayarlar')}${b('profile', 1460, 748, 142, 130, 'user', 'Profil')}
+    </div>`);
+    m.dataset.hall = 'menu'; UI.show('main'); bind(m); Screens.renderTop(); renderBadges();
+  }
   /* ===== BİREBİR SALON KAPLAMASI: kullanıcının salon tasarımı zemin; her bölge gerçek işleve bağlı, değerler canlı ===== */
   const HALL_SKIN = true;
   function hallSkin() {
@@ -95,7 +120,7 @@
       ${hs('tickets', 1028, 22, 248, 62, '<b class="hsk-val" id="tTk"></b>', 'Bilet')}
       ${hs('more', 700, 0, 270, 118, '', 'Menü')}
       ${hs('shop', 1310, 12, 100, 82, '', 'VIP')}${hs('messages', 1428, 12, 88, 82, '<span id="bMsg2" class="hsk-badge"></span>', 'Mesajlar')}${hs('settings', 1532, 12, 84, 82, '', 'Ayarlar')}
-      ${hs('home', 14, 154, 180, 106, '', 'Ana Sayfa')}${hs('slots', 14, 266, 180, 100, '', 'Slot Oyunları')}${hs('okey101', 14, 370, 180, 102, '', 'Masa Oyunları')}
+      ${hs('menu', 14, 154, 180, 106, '', 'Ana Menü')}${hs('slots', 14, 266, 180, 100, '', 'Slot Oyunları')}${hs('okey101', 14, 370, 180, 102, '', 'Masa Oyunları')}
       ${hs('tournaments', 14, 476, 180, 94, '', 'Turnuvalar')}${hs('gifts', 14, 574, 180, 78, '<span id="bGift" class="hsk-badge"></span>', 'Hediyeler')}
       ${hs('leaders', 14, 654, 180, 70, '', 'Altın Lig')}${hs('friends', 14, 727, 180, 32, '<span id="bMsg" class="hsk-badge"></span>', 'Arkadaşlar')}${hs('leaders', 14, 761, 180, 40, '', 'Sıralama')}
       ${hs('daily', 248, 122, 696, 182, '<span id="bDaily2" class="hsk-badge"></span>', 'Günlük giriş bonusu')}${hs('korsan', 993, 122, 524, 182, '<b class="hsk-jp" id="hJp"></b>', 'Büyük jackpot')}
@@ -171,6 +196,8 @@
     const st = S();
     switch (id) {
       case 'home': return home();
+      case 'menu': localStorage.setItem('home_mode', 'menu'); if ($('#main')) $('#main').dataset.hall = ''; return home();
+      case 'hall': localStorage.setItem('home_mode', 'hall'); if ($('#main')) $('#main').dataset.hall = ''; return home();
       case 'okey': case 'okey101': return Entry.open('okey101');
       case 'duz': return Entry.open('duz');
       case 'tavla': return Entry.open('tavla');

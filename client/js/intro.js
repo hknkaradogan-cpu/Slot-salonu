@@ -4,7 +4,7 @@
   'use strict';
   const $ = (s) => document.querySelector(s);
   // Açılışta yalnızca salonun ihtiyaç duyduğu görseller indirilir; oyunların görselleri oyun açılınca yüklenir
-  const ASSETS = ['splash_king', 'splash_logo', 'intro_bg', 'hall_bg', 'king_logo', 'ic_chest', 'av0', ...['okey101', 'duzokey', 'tavla', 'avivasor', 'slot', 'zeus', 'misir', 'peri', 'korsan', 'vegas', 'ejderha', 'altin'].map(k => 'cv_' + k)];
+  const ASSETS = ['okey_splash', 'okey_menu', 'intro_bg', 'hall_bg', 'king_logo', 'ic_chest', 'av0', ...['okey101', 'duzokey', 'tavla', 'avivasor', 'slot', 'zeus', 'misir', 'peri', 'korsan', 'vegas', 'ejderha', 'altin'].map(k => 'cv_' + k)];
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   function set(p, text) { const f = $('#ldFill'), m = $('#splashMsg'), k = document.querySelector('.kspark'); if (f) f.style.width = Math.round(p) + '%'; if (k) k.style.left = Math.round(p) + '%'; if (m && text) m.textContent = text; }
   function version() { try { if (window.AndroidUpdate && AndroidUpdate.enabled()) return AndroidUpdate.versionName(); } catch (e) { /* */ } return 'web 5.1'; }

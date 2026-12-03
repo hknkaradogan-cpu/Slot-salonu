@@ -2175,3 +2175,50 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 .gscreen.skinned .buybtn b{top:47%!important;font-size:5.6cqh!important}
 .gscreen.skinned .buybtn b u{font-size:3.4cqh;margin-top:.3cqh;-webkit-text-stroke:.15cqh #5a2a00}
 .gscreen.skinned #gExit{background:rgba(10,8,30,.62)!important;border:2px solid rgba(255,255,255,.8)!important;color:#fff!important;font-size:16px!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;z-index:60!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important}
+
+/* 5.0.35 – SPINOVA 101 OKEY ana menü (kullanıcının açılış sahnesi zemin, gerçek düğmeler) */
+#main:has(.okm){container-type:size;background:#050b24}
+#main .okm-bg{position:absolute;inset:-20px;background:url(../assets/okey_menu.webp) center/cover;filter:blur(20px) brightness(.55)}
+#main .okm{position:absolute;left:50%;top:50%;width:min(100cqw,177.683cqh);height:min(100cqh,56.280cqw);transform:translate(-50%,-50%);container-type:size}
+#main .okm-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+#main .okb,#main .okchip,#main .okpill{position:absolute;left:calc(var(--x)/1672*100%);top:calc(var(--y)/941*100%);width:calc(var(--w)/1672*100%);height:calc(var(--h)/941*100%);margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#main .okb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqh;border-radius:16%/18%;border:.5cqh solid transparent;background:linear-gradient(#16246b,#091033) padding-box,linear-gradient(#ffe9a0,#c88a1c 55%,#8a5a0c) border-box;box-shadow:0 .8cqh 1.6cqh rgba(0,0,0,.55),inset 0 0 0 .25cqh rgba(120,150,255,.35);color:#f3c85a;transition:transform .12s,filter .12s}
+#main .okb:active{transform:scale(.94);filter:brightness(1.25)}
+#main .okb i{display:block;width:44%;height:44%;color:#f3c85a;filter:drop-shadow(0 .3cqh .3cqh rgba(0,0,0,.6))}#main .okb i svg{width:100%;height:100%}
+#main .okb span{font:800 2.5cqh/1.05 Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 .25cqh .3cqh #000;max-width:92%}
+#main .okb.go{flex-direction:row;gap:2cqh;border-radius:12%/32%;background:linear-gradient(#35c24b,#12801f 55%,#0b5a15) padding-box,linear-gradient(#ffe9a0,#c88a1c 55%,#8a5a0c) border-box;border-width:.7cqh;color:#ffe9a0;animation:okgo 2.2s ease-in-out infinite}
+#main .okb.go i{width:11%;height:56%;color:#ffe9a0}#main .okb.go span{font-size:6.4cqh;max-width:none}
+@keyframes okgo{50%{box-shadow:0 .8cqh 1.6cqh rgba(0,0,0,.55),0 0 3cqh rgba(80,255,120,.55)}}
+#main .okb s{position:absolute;right:6%;top:4%;min-width:3cqh;height:3cqh;border-radius:50%;background:#ff3b3b;color:#fff;font:900 2cqh/3cqh Arial;text-align:center;text-decoration:none}#main .okb s:empty{display:none}
+#main .okchip{display:flex;align-items:center;gap:6%;padding:0 4%;border-radius:999px;border:.4cqh solid transparent;background:linear-gradient(rgba(7,14,48,.9),rgba(7,14,48,.9)) padding-box,linear-gradient(#ffe9a0,#b97a14) border-box;color:#fff;box-shadow:0 .5cqh 1.2cqh rgba(0,0,0,.5)}
+#main .okchip b{font:900 3.4cqh/1 Arial,sans-serif;text-shadow:0 .2cqh 0 #000;white-space:nowrap}
+#main .okchip.prof{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:4%;align-items:center;border-radius:2.4cqh}
+#main .okchip.prof .avatar{grid-row:1/3;height:84%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:.35cqh solid #ffd34d;background:#12206a}
+#main .okchip.prof .avatar img{width:100%;height:100%;object-fit:cover}
+#main .okchip.prof b{font-size:3.1cqh;align-self:end}#main .okchip.prof em{font:700 2.2cqh/1 Arial;color:#ffe28a;font-style:normal;align-self:start}
+#main .okchip .hcoin{width:3.8cqh;height:3.8cqh;flex:none}#main .okchip u{margin-left:auto;text-decoration:none;width:3.4cqh;height:3.4cqh;border-radius:50%;background:#35c24b;font:900 3cqh/3.3cqh Arial;text-align:center}
+#main .okchip.tick i{font-style:normal;font-size:3.4cqh}
+#main .okpill{border-radius:999px;border:.4cqh solid transparent;background:linear-gradient(rgba(8,16,60,.92),rgba(8,16,60,.92)) padding-box,linear-gradient(#ffe9a0,#b97a14) border-box;color:#ffe28a;font:800 2.4cqh/1 Arial,sans-serif;box-shadow:0 .5cqh 1.2cqh rgba(0,0,0,.5)}
+/* açılış ekranı: yeni sahne */
+#splash .klogo,#splash .krays{display:none!important}
+#splash .kbarin i{background:linear-gradient(180deg,#8dffa0 0,#2ecb4e 40%,#118a2a 75%,#0a5a1c)!important}
+#splash .kbarin{background:linear-gradient(180deg,#071033,#10205f)!important}
+
+/* 5.0.35 – Okey oda ekranı: SPINOVA lacivert-altın teması */
+.en-ol:not(.duz) .olbg{background:linear-gradient(rgba(3,8,34,.80),rgba(3,8,34,.90)),url(../assets/okey_menu.webp) center/cover!important}
+.en-ol:not(.duz) .olbg::after{background:radial-gradient(ellipse at 50% 30%,rgba(60,110,255,.22),transparent 70%)!important}
+.en-ol:not(.duz) .oltop{background:linear-gradient(180deg,rgba(6,14,60,.96),rgba(6,14,60,.55));border-bottom:2px solid #c98f1c;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.en-ol:not(.duz) .olprof{background:linear-gradient(180deg,#16246b,#091033);border:2px solid #e2b04a}
+.en-ol:not(.duz) .olbn{border:2.5px solid #e2b04a;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(130,160,255,.35)}
+.en-ol:not(.duz) .olbn.b1{background:linear-gradient(180deg,#2b4fd0,#0e1f6e)}.en-ol:not(.duz) .olbn.b2{background:linear-gradient(180deg,#5b35c9,#1d0f63)}.en-ol:not(.duz) .olbn.b3{background:linear-gradient(180deg,#1f9a45,#0a4a1e)}
+.en-ol:not(.duz) .orc:not(.rz2):not(.rz4){background:linear-gradient(180deg,#16246b,#080f30)!important;box-shadow:0 0 0 2.5px #d6a53a,0 6px 14px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(130,160,255,.3)!important}
+.en-ol:not(.duz) .orc:not(.rz2):not(.rz4) .rch,.en-ol:not(.duz) .orc:not(.rz2):not(.rz4) .rch small{color:#ffe7a6!important}
+.en-ol:not(.duz) .orc:not(.rz2):not(.rz4) .rcn{color:#cfe0ff!important}.en-ol:not(.duz) .orc .rcn b{color:#fff}
+.en-ol:not(.duz) .orbtn{background:linear-gradient(180deg,#ffe28a,#e0a21c 55%,#a86b08)!important;color:#2b1a00!important;border:1.5px solid #fff3c4!important;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.en-ol:not(.duz) .orbtn:disabled{background:linear-gradient(180deg,#4b5578,#2a3150)!important;color:#aab4d8!important;border-color:#6b76a0!important}
+.en-ol:not(.duz) .olbot{background:linear-gradient(180deg,rgba(6,14,60,0),rgba(6,14,60,.92) 38%);border-top:0}
+.en-ol:not(.duz) .olic{background:linear-gradient(180deg,#16246b,#091033);border:2px solid #e2b04a;color:#ffe7a6}
+.en-ol:not(.duz) .olplay{border:2.5px solid #ffe28a;background:linear-gradient(180deg,#43d65a,#1c9a31 55%,#0f6a1f)}
+
+#splash .kscene{transform:translate(-50%,-43%)!important}
+#splash .kscene .kbar{bottom:19%!important}
