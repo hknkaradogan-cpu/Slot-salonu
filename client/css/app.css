@@ -2205,7 +2205,7 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 #splash .kbarin{background:linear-gradient(180deg,#071033,#10205f)!important}
 
 /* 5.0.35 – Okey oda ekranı: SPINOVA lacivert-altın teması */
-.en-ol:not(.duz) .olbg{background:linear-gradient(rgba(3,8,34,.80),rgba(3,8,34,.90)),url(../assets/okey_menu.webp) center/cover!important}
+.en-ol:not(.duz) .olbg{background:linear-gradient(rgba(3,8,34,.35),rgba(3,8,34,.55)),url(../assets/okey_bg.webp) center/cover!important}
 .en-ol:not(.duz) .olbg::after{background:radial-gradient(ellipse at 50% 30%,rgba(60,110,255,.22),transparent 70%)!important}
 .en-ol:not(.duz) .oltop{background:linear-gradient(180deg,rgba(6,14,60,.96),rgba(6,14,60,.55));border-bottom:2px solid #c98f1c;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .en-ol:not(.duz) .olprof{background:linear-gradient(180deg,#16246b,#091033);border:2px solid #e2b04a}
@@ -2222,3 +2222,22 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 
 #splash .kscene{transform:translate(-50%,-43%)!important}
 #splash .kscene .kbar{bottom:19%!important}
+
+/* ==================== 5.0.35 · OKEY MASASI: SPINOVA lacivert-altın teması ==================== */
+.okstage:not(.duz) .okbg{background:linear-gradient(rgba(2,6,30,.25),rgba(2,6,30,.45)),url(../assets/okey_bg.webp) center/cover!important}
+.okstage:not(.duz) .okbg::after{background:radial-gradient(ellipse 55% 50% at 50% 42%,rgba(90,140,255,.22),transparent 70%)!important}
+.okstage:not(.duz) .okarea{background:radial-gradient(80% 100% at 50% 40%,#1c4fb5 0%,#133a8c 55%,#0b2763 100%)!important;
+  box-shadow:inset 0 0 0 2px rgba(226,176,74,.9),inset 0 0 0 4px rgba(8,18,60,.8),inset 0 0 26px rgba(0,0,0,.45),0 0 0 3px #8a5a0c,0 8px 20px rgba(0,0,0,.55)!important;border-radius:18px!important}
+.okstage:not(.duz) .okarea .oklogo{opacity:.14!important;filter:none}
+.okstage:not(.duz) .okseat.top,.okstage:not(.duz) .okseat.me,.okstage:not(.duz) .okseat.side{background:linear-gradient(180deg,#16246b,#091033)!important;border:2px solid #e2b04a!important;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 1px rgba(130,160,255,.3)}
+.okstage:not(.duz) .okseat.turn{border-color:#7dff6b!important}
+.okstage:not(.duz) .okcb:not(.act):not(.off){background:linear-gradient(180deg,#2b4fd0,#0e1f6e)!important;border:1.5px solid #e2b04a!important;box-shadow:0 2px 0 #060d3a;color:#fff}
+.okstage:not(.duz) .okcb.off{background:linear-gradient(180deg,#27315f,#141a3d)!important;border-color:rgba(226,176,74,.45)!important}
+.okstage:not(.duz) .okscore,.okstage:not(.duz) .okop,.okstage:not(.duz) .okcnt2{background:linear-gradient(180deg,#16246b,#091033);border:1.5px solid #e2b04a;color:#ffe7a6}
+.okstage:not(.duz) .okbtn2{background:linear-gradient(180deg,#2b4fd0,#0e1f6e);border:1.5px solid #e2b04a}
+.okstage:not(.duz) .okbtn2.go{background:linear-gradient(180deg,#43d65a,#1c9a31 55%,#0f6a1f);border-color:#ffe28a}
+.okstage:not(.duz) .okbuy{background:linear-gradient(180deg,#43d65a,#1c9a31 55%,#0f6a1f);border:2px solid #ffe28a}
+.okstage:not(.duz) .okexit{border-color:#ffe28a}
+/* 5.0.35 – pencereler: lacivert-altın */
+.modal:not(.okoptm):not(.promom){background:linear-gradient(180deg,#16246b,#080f30);border-color:#e2b04a;box-shadow:0 0 40px rgba(226,176,74,.3),0 12px 30px rgba(0,0,0,.6)}
+.modal .x{background:#0b1236;border-color:#e2b04a}
