@@ -189,7 +189,7 @@
   /* ===================== LOBİ ===================== */
   function lobby(body) {
     body.innerHTML = `
-      <div class="banner"><img src="img/hero.png" alt="SPINOVA 101 OKEY"><div class="cta"><button class="btn green sm" id="playRand">▶ HEMEN OYNA</button></div></div>
+      <div class="banner"><img src="img/hero.png" alt="BY-HKN 101 OKEY"><div class="cta"><button class="btn green sm" id="playRand">▶ HEMEN OYNA</button></div></div>
       <div class="quick">
         <div class="qbtn" id="qDaily"><span class="i">🎁</span>Günlük<span class="t" id="dailyT"></span><span id="bDaily"></span></div>
         <div class="qbtn" id="qLvl"><span class="i">🏆</span>Seviye<span class="t">Ödülleri</span><span id="bLvl"></span></div>
@@ -232,7 +232,7 @@
         if (!d.available) { const t = setInterval(() => { const e = $('#dLeft'); if (!e) return clearInterval(t); e.textContent = hms(d.nextAt - Date.now() - (S.clockSkew || 0)); }, 1000); }
         $('#dClaim').onclick = () => guard($('#dClaim'), async () => {
           const r = await Api.post('/api/daily/claim'); S.daily = r.daily; setBalance(r.balance, true);
-          Sound.play('coin'); UI.coinShower(60); toast(`+${fmt(r.amount)} jeton!`); closeModal(); renderBadges(); tickDaily();
+          Sound.play('gift'); setTimeout(() => Sound.play('goldGain'), 500); UI.coinShower(60); toast(`+${fmt(r.amount)} jeton!`); closeModal(); renderBadges(); tickDaily();
         });
       },
     });
@@ -376,7 +376,7 @@
     const langRow = `<label class="li"><span class="grow"><b>🌐 Dil · Language</b><small class="no-i18n" style="display:block;opacity:.7">${esc((LG[curL] || {}).name || '')}</small></span><select id="sLang" class="no-i18n" style="font-size:16px;padding:4px 8px;border-radius:8px">${Object.entries(LG).map(([k, v]) => `<option value="${k}" ${k === curL ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>`;
     modal(`<h3 class="gold">⚙️ Ayarlar</h3><div class="list">${langRow}${tg('sSnd', s.sound, '🔊 Ses efektleri')}<label class="li"><span class="grow"><b>Efekt seviyesi</b></span><input type="range" id="sSV" min="0" max="100" value="${Math.round((s.sfxVol ?? .8) * 100)}" style="width:150px;accent-color:#ffd34d"></label>${tg('sMus', s.music, '🎵 Müzik (her oyunun kendi müziği)')}<label class="li"><span class="grow"><b>Müzik seviyesi</b></span><input type="range" id="sMV" min="0" max="100" value="${Math.round((s.musVol ?? .5) * 100)}" style="width:150px;accent-color:#ffd34d"></label>${tg('sVib', s.vibrate, '📳 Titreşim')}${tg('sTur', turbo, '⚡ Turbo dönüş (varsayılan)')}</div>
       <button class="btn green block" id="sUpd" style="margin-top:8px">⬇️ Güncellemeleri denetle${window.AndroidUpdate && AndroidUpdate.enabled && AndroidUpdate.enabled() ? ' · yüklü ' + esc(AndroidUpdate.versionName()) : ''}</button>
-      <p class="small muted center">SPINOVA 101 OKEY · ${Api.isLocal() ? 'YEREL MOD (veriler bu cihazda; mağaza, arkadaşlar ve yönetici paneli sunucu gerektirir)' : 'Sunucu: ' + esc((window.SLOT_CONFIG.apiBase || location.origin))}</p>`, {
+      <p class="small muted center">BY-HKN 101 OKEY · ${Api.isLocal() ? 'YEREL MOD (veriler bu cihazda; mağaza, arkadaşlar ve yönetici paneli sunucu gerektirir)' : 'Sunucu: ' + esc((window.SLOT_CONFIG.apiBase || location.origin))}</p>`, {
       onOpen() { const sl = $('#sLang'); if (sl) sl.onchange = () => I18N.setLang(sl.value); $('#sUpd').onclick = () => { closeModal(); S.checkUpdate && S.checkUpdate(true); }; $('#sSnd').onchange = e => Sound.set('sound', e.target.checked); $('#sMus').onchange = e => Sound.set('music', e.target.checked); $('#sVib').onchange = e => Sound.set('vibrate', e.target.checked); $('#sSV').oninput = e => Sound.set('sfxVol', e.target.value / 100); $('#sSV').onchange = () => Sound.play('win'); $('#sMV').oninput = e => Sound.set('musVol', e.target.value / 100); $('#sTur').onchange = e => { localStorage.setItem('slot_turbo', e.target.checked ? '1' : '0'); localStorage.setItem('slot_speed', e.target.checked ? '3' : '1'); }; },
     });
   }
@@ -397,7 +397,7 @@
       <p><b>Saklama ve haklar:</b> KVKK ve GDPR kapsamındaki erişim, düzeltme ve silme taleplerin için uygulama içi destekten bize ulaşabilirsin. Hesap silindiğinde kişisel veriler yasal saklama süreleri dışında silinir.</p>
       <p class="muted">Bu metin bir şablondur; yayımlamadan önce kendi şirket bilgilerinle ve bir hukukçu ile gözden geçir.</p></div>`;
     const T = `<h3 class="gold">Kullanım Koşulları</h3><div class="small" style="line-height:1.55">
-      <p>SPINOVA 101 OKEY yalnızca eğlence amaçlı bir sosyal casino oyunudur ve <b>18 yaş ve üzeri</b> kullanıcılar içindir.</p>
+      <p>BY-HKN 101 OKEY yalnızca eğlence amaçlı bir sosyal casino oyunudur ve <b>18 yaş ve üzeri</b> kullanıcılar içindir.</p>
       <p><b>Gerçek para kumarı yoktur.</b> Oyunda kazanılan veya satın alınan sanal jetonlar hiçbir koşulda nakde, paraya, hediye çekine veya gerçek bir ödüle çevrilemez, hesaplar arasında satılamaz. Sosyal casino oyunlarındaki başarı, gerçek para kumarında başarı anlamına gelmez.</p>
       <p>Satın alınan jetonlar bir lisans niteliğindedir; Google Play iade politikası saklıdır. İade edilen satın alımlara ait jetonlar hesaptan düşülür.</p>
       <p>Hile, otomasyon, açık istismarı veya başka hesapların kötüye kullanımı hesabın askıya alınmasına yol açar.</p>

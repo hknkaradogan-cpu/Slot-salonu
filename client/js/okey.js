@@ -262,7 +262,7 @@
     const b = $('#okNetRe'); b && (b.onclick = () => { O.fail = 1; poll(true).then(loop); });
   }
   function apply(v) {
-    const prev = O.v; O.v = v; O.seq = v.seq; O.skew = Date.now() - v.now; O.variant = v.cfg && v.cfg.variant === 'duz' ? 'duz' : '101'; const stg = $('#okStage'); if (stg) { stg.classList.toggle('duz', O.variant === 'duz'); stg.classList.toggle('nohelp', v.cfg && v.cfg.helper === false); stg.classList.toggle('p2', v.cfg && v.cfg.players === 2); }
+    const prev = O.v; O.v = v; O.seq = v.seq; O.skew = Date.now() - v.now; O.variant = v.cfg && v.cfg.variant === 'duz' ? 'duz' : '101'; Sound.theme(v.code ? 'ozel' : (O.variant === 'duz' ? 'duz' : 'okey')); const stg = $('#okStage'); if (stg) { stg.classList.toggle('duz', O.variant === 'duz'); stg.classList.toggle('nohelp', v.cfg && v.cfg.helper === false); stg.classList.toggle('p2', v.cfg && v.cfg.players === 2); }
     if (v.hand) syncRack();
     if (prev && prev.id === v.id && v.me != null) {
       if (prev.status === 'waiting' && v.status === 'playing' && v.cfg.stake && !v.cfg.private) coinFloat('-' + fmt(v.cfg.stake), false);
@@ -270,7 +270,7 @@
     }
     events(prev, v);
     render();
-    if (prev && prev.status === 'waiting' && v.status === 'playing') { const b = document.createElement('div'); b.className = 'okgo2'; b.textContent = 'Oyun başlıyor!'; $('#okStage').appendChild(b); Sound.play('orb'); setTimeout(() => b.remove(), 1500); }
+    if (prev && prev.status === 'waiting' && v.status === 'playing') { const b = document.createElement('div'); b.className = 'okgo2'; b.textContent = 'Oyun başlıyor!'; $('#okStage').appendChild(b); Sound.play('gameStart'); setTimeout(() => b.remove(), 1500); }
     if (v.status === 'round_end' && v.hand && v.hand.result && O.shownRound !== v.round) { O.shownRound = v.round; roundModal(v); }
     if (v.status === 'finished' && !O.shownFinal) { O.shownFinal = true; if (v.hand && v.hand.result && O.shownRound !== v.round) { O.shownRound = v.round; roundModal(v, true); } else finalModal(v); }
     if (v.status === 'abandoned') { toast('Masa kapandı.'); lobby(); }
@@ -333,14 +333,14 @@
     if (user) return flipRack(() => arrangeRuns(false), $('#okRuns'));
     const rack = O.v.hand.rack.slice(), b = bestRunGroups(rack);
     placeGroups(b.groups, rack.filter(id => !b.used.has(id)).sort((a, c) => sortKey(a) - sortKey(c)));
-    O.arr = 'runs'; Sound.play('click'); render();
+    O.arr = 'runs'; Sound.play('tileSort'); render();
   }
   function arrangePairs(user) {
     if (user) return flipRack(() => arrangePairs(false), $('#okPairs'));
     const H = O.v.hand, K = OR.kit(H.okey), rack = H.rack.slice();
     const b = OR.bestPairs(rack, K);
     placeGroups(b.pairs, rack.filter(id => !b.used.has(id)).sort((a, c) => sortKey(a) - sortKey(c)));
-    O.arr = 'pairs'; Sound.play('click'); render();
+    O.arr = 'pairs'; Sound.play('tileSort'); render();
   }
   function rackGroups() {
     const out = [];
@@ -502,7 +502,7 @@
   }
   function renderRack() {
     const el = $('#okRack'); const H = O.v.hand;
-    const marks = '<div class="okrackmark">SPINOVA</div><div class="okracksig">By-Hkn</div>';
+    const marks = '<div class="okrackmark">BY-HKN</div><div class="okracksig">By-Hkn</div>';
     if (!H) { setHtml(el, marks); return; }
     const wk = helped() ? workable(H) : new Map(); // işlek işareti yalnızca yardımlı masada
     let html = marks; for (let i = 0; i < SLOTS; i++) { const id = O.slots[i]; html += `<div class="okslot" data-slot="${i}">${id != null ? tileHtml(id, `${O.sel === id ? 'sel' : ''} ${O.fresh === id ? 'fresh' : ''} ${H.took && H.took.id === id ? 'took' : ''}`, `data-rack="${i}"`) + (wk.has(id) ? `<i class="oklek${wk.get(id) === 'j' ? ' j' : ''}">${wk.get(id) === 'j' ? 'OKEY' : ''}</i>` : '') : ''}</div>`; }
@@ -523,7 +523,7 @@
       ${v.code ? `<div class="okwcode">Masa kodu <b class="okcode">${v.code}</b>${v.locked ? ' 🔒' : ''}<button class="okbtn2 sm" id="okCopy">📋 Kopyala</button><button class="okbtn2 sm wa" id="okWa">WhatsApp</button></div>` : ''}
       <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="okbtn2 sm" id="okInvite">👥 Davet Et</button>${(v.cfg.private && !v.owner) || v.cfg.bots === false ? '' : '<button class="okbtn2 sm go" id="okStart">🤖 Botlarla Başlat</button>'}</div>`;
     $('#okLeave2').onclick = leaveTable;
-    const inv = () => `101 Okey masama gel! SPINOVA 101 OKEY'de "Kodla Katıl"a ${v.code} yaz.${v.locked ? ' (Şifreyi ayrıca söyleyeceğim.)' : ''} Jetonlar sanaldır.`;
+    const inv = () => `101 Okey masama gel! BY-HKN 101 OKEY'de "Kodla Katıl"a ${v.code} yaz.${v.locked ? ' (Şifreyi ayrıca söyleyeceğim.)' : ''} Jetonlar sanaldır.`;
     $('#okCopy') && ($('#okCopy').onclick = () => Platform.copy(v.code)); $('#okWa') && ($('#okWa').onclick = () => Platform.share(inv()));
     $('#okInvite').onclick = inviteModal; $('#okStart') && ($('#okStart').onclick = () => guard($('#okStart'), async () => { await Api.post(`/api/okey/${O.id}/start`, {}); poll(true); }));
   }
@@ -541,7 +541,7 @@
       $$('.okseat').forEach(el => { const c = el.querySelector('.okring circle'); if (!c) return; c.style.strokeDashoffset = el.classList.contains('turn') ? String(126 * (1 - frac)) : '126'; });
       const tb = $('#okTurnBar'); if (tb) { tb.firstChild.style.transform = `scaleX(${frac})`; tb.classList.toggle('hurry', rem < 8000); tb.classList.toggle('mine', myTurn()); const msg = myTurn() ? (v.hand.phase === 'draw' ? 'Sıra sende — taş çek' : 'Sıra sende — taş at') : `${esc(v.seats[v.hand.turn] ? v.seats[v.hand.turn].name : '')} oynuyor`; if (tb.__m !== msg) { tb.__m = msg; tb.lastChild.textContent = msg; } }
       const ck = $('#okClock'); if (ck) { ck.textContent = Math.ceil(rem / 1000) + ' sn'; ck.parentElement.classList.toggle('hurry', myTurn() && rem < 8000); }
-      if (myTurn() && rem < 8000 && rem > 0 && Math.floor(rem / 1000) !== O.lastTick) { O.lastTick = Math.floor(rem / 1000); Sound.play('tick'); }
+      if (myTurn() && rem < 8000 && rem > 0 && Math.floor(rem / 1000) !== O.lastTick) { O.lastTick = Math.floor(rem / 1000); Sound.play('timeWarn'); }
     } else { const tb = $('#okTurnBar'); tb && tb.firstChild && (tb.firstChild.style.transform = 'scaleX(0)', tb.lastChild.textContent = '', tb.__m = ''); const ck = $('#okClock'); if (ck) ck.textContent = v.status === 'waiting' ? 'Bekleniyor' : '—'; }
     if (v.status === 'waiting' && v.fillAt && !v.cfg.private) { const f = $('#okFill'); if (f) f.innerHTML = `<b>${Math.max(0, Math.ceil((v.fillAt - t) / 1000))}</b> saniye içinde oyun başlayacak…`; }
   }
@@ -552,7 +552,8 @@
     const fresh = H.log.filter(e => e.k > O.lastLog); if (prev) for (const e of fresh) {
       if (e.t === 'discard' && e.s !== v.me) { Sound.play('tileDrop'); flyFrom(e.s, e.tile); if (e.pen) toast(`${v.seats[e.s].name}: +${e.pen} ceza`); }
       if (e.t === 'take' && e.s !== v.me) Sound.play('tileDraw');
-      if (e.t === 'open') { Sound.play('win'); if (e.s !== v.me) toast(`${v.seats[e.s].name} ${e.route === 'pairs' ? e.value + ' çiftle' : e.value + ' ile'} açtı`); }
+      if (e.t === 'open' && e.s !== v.me) Sound.play('oppMove');
+      if (e.t === 'open') { Sound.play(e.route === 'pairs' ? 'pairs' : 'meld'); if (e.s !== v.me) toast(`${v.seats[e.s].name} ${e.route === 'pairs' ? e.value + ' çiftle' : e.value + ' ile'} açtı`); }
       if (e.t === 'retrieve' && e.s !== v.me) toast(`${v.seats[e.s].name} masadan okey aldı!`);
       if (e.t === 'pile_empty') toast('Ortada çekilecek taş kalmadı — el bitti, puanlar hesaplanıyor.');
       if (e.t === 'round_end') Sound.play('bigwin');
@@ -646,7 +647,7 @@
       const t = route === 'points' ? th.points : th.pairs;
       if (val < t) return toast(`Bir taş atmak için elde kalması gerektiğinden açış ${val}'e düşüyor; en az ${t} gerekli.`, true);
       if (H.took && !groups.flat().includes(H.took.id)) return toast('Yandan aldığın taş açışta kullanılmıyor. Önce “Geri Bırak” ile iade et ya da onu kullanan bir dizilişle aç.', true);
-      const r = await act({ type: 'open', route, groups }); if (r) { Sound.play('bigwin'); toast(route === 'pairs' ? `${r.value} çiftle açtın!` : `${r.value} ile açtın!`); }
+      const r = await act({ type: 'open', route, groups }); if (r) { Sound.play(route === 'pairs' ? 'pairs' : 'meld'); toast(route === 'pairs' ? `${r.value} çiftle açtın!` : `${r.value} ile açtın!`); }
       return;
     }
     let left = rack.length, n = 0;
@@ -809,7 +810,7 @@
   function finalModal(v) {
     const F = v.final; if (!F) return; const me = v.me;
     const won = F.winners.includes(me) && F.winners.length < 4;
-    if (won) { Sound.play('bigwin'); UI.confetti && UI.confetti(80); }
+    if (won) { Sound.play('bigwin'); UI.confetti && UI.confetti(80); Sound.stinger('kazanma'); } else { Sound.play('lose'); Sound.stinger('kaybetme'); }
     modal(`<div class="okendh ${won ? 'w' : 'l'}"><i>${won ? '👑' : '🎯'}</i><b>${won ? 'KAZANDIN!' : 'KAYBETTİN'}</b><small>${won ? 'Tebrikler, masanın en iyisi sensin' : 'Rövanş için hazırsın'}</small></div>
       <div class="list">${F.ranking.map((s, i) => `<div class="li ${s === me ? 'okme' : ''}"><b style="width:26px">${i + 1}.</b><span class="avatar" style="width:34px;height:34px;font-size:18px">${AVATARS[v.seats[s].avatar] || UI.AVATARS[0]}</span><div class="grow"><b>${esc(v.seats[s].name)}</b><small>${v.totals[s]} puan${v.xpGain && v.xpGain[s] ? ` · +${v.xpGain[s]} XP` : ''}</small></div>${v.payouts && v.payouts[s] ? `<b class="gold">+${fmt(v.payouts[s])} 🪙</b>` : ''}</div>`).join('')}</div>
       ${F.teams ? `<p class="center">Takım puanları: A ${F.teams[0]} · B ${F.teams[1]}</p>` : ''}

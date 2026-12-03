@@ -73,6 +73,17 @@
     tick() { tone(1000, 0.03, 'square', 0.05); },
     error() { tone(200, 0.2, 'sawtooth', 0.14, 0, 0.6); },
     whoosh() { noise(0.45, 0.25, 0, 400, 'bandpass', null, 1.2, 6); },
+    /* BY-HKN ek efektleri */
+    tileSort() { for (let i = 0; i < 4; i++) { noise(0.03, 0.22, i * 0.05, 2400 + i * 300, 'bandpass', null, 3); tone(520 + i * 90, 0.05, 'triangle', 0.1, i * 0.05); } },
+    meld() { [64, 67, 71, 76].forEach((m, i) => { tone(N(m), 0.14, 'triangle', 0.16, i * 0.06); }); base.tile(); },
+    pairs() { [69, 69, 74].forEach((m, i) => { tone(N(m), 0.12, 'triangle', 0.16, i * 0.09); }); noise(0.05, 0.2, 0, 2600, 'bandpass', null, 3); },
+    gameStart() { taiko(0, 0.35); [60, 67, 72, 76].forEach((m, i) => voice('brass', N(m), 0.35, 0.13, 0.12 + i * 0.1)); noise(0.8, 0.08, 0, 500, 'bandpass', null, 1, 8); },
+    oppMove() { tone(330, 0.09, 'sine', 0.12); noise(0.04, 0.16, 0, 1800, 'bandpass', null, 3); },
+    timeWarn() { tone(880, 0.09, 'square', 0.1); tone(880, 0.09, 'square', 0.1, 0.16); },
+    lose() { [67, 64, 60, 55].forEach((m, i) => voice('reed', N(m), 0.4, 0.12, i * 0.16)); tone(55, 0.7, 'sine', 0.2, 0.3, 0.7); },
+    gift() { noise(0.25, 0.12, 0, 700, 'bandpass', null, 1, 4); [72, 76, 79, 84, 88].forEach((m, i) => voice('bell', N(m), 0.5, 0.1, 0.2 + i * 0.07)); coins(5, 0.4); },
+    goldGain() { coins(7, 0, 0.09); voice('bell', N(88), 0.3, 0.09, 0.1); },
+    notify() { voice('bell', N(88), 0.3, 0.12, 0); voice('bell', N(95), 0.35, 0.1, 0.12); },
     /* okey taşları: gerçek taş "tık"ı, çekme kayması, ıstakaya oturma */
     tile() { noise(0.035, 0.32, 0, 2600, 'bandpass', null, 3); tone(1450, 0.05, 'sine', 0.12); tone(380, 0.06, 'triangle', 0.1); },
     tileDraw() { noise(0.18, 0.12, 0, 900, 'bandpass', null, 1, 2.5); setTimeout(() => base.tile(), 140); },
@@ -125,25 +136,32 @@
     korsan: { bpm: 126, prog: [[67, 71, 74], [62, 66, 69], [67, 71, 74], [60, 64, 67]], scale: [0, 2, 4, 5, 7, 9, 12], inst: 'reed', pad: null, beat(w, s, d) { const p = s % 6; if (p === 0) kick(w, 0.3, d); if (p === 3) snare(w, 0.08, d); } },
     vegas: { bpm: 122, prog: [[60, 64, 67, 70], [65, 69, 72, 75], [60, 64, 67, 70], [67, 71, 74, 77]], scale: [0, 2, 4, 7, 9, 10, 12], inst: 'lead', pad: 'reed', beat(w, s, d) { kick(w, 0.25, d); if (s % 2 === 1) hat(w, 0.05, d); if (s % 4 === 2) snare(w, 0.12, d); } },
     ejderha: { bpm: 88, prog: [[57, 60, 64], [55, 59, 62], [53, 57, 60], [55, 59, 62]], scale: [0, 3, 5, 7, 10, 12], inst: 'pluck', pad: 'pad', beat(w, s, d) { if (s % 4 === 0) taiko(w, 0.45, d); if (s % 4 === 3) taiko(w, 0.25, d); } },
+    duz: { bpm: 104, prog: [[65, 69, 72], [62, 65, 69], [67, 71, 74], [60, 64, 67]], scale: [0, 2, 4, 7, 9, 12], inst: 'pluck', pad: 'reed', beat(w, s, d) { if (s % 4 === 0) kick(w, 0.24, d); if (s % 2 === 1) hat(w, 0.045, d); if (s % 8 === 4) tek(w, 0.1, d); } },
+    turnuva: { bpm: 120, prog: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], scale: [0, 2, 3, 7, 8, 12], inst: 'brass', pad: 'pad', beat(w, s, d) { if (s % 4 === 0) taiko(w, 0.42, d); if (s % 8 === 4) snare(w, 0.12, d); if (s % 2 === 1) hat(w, 0.04, d); } },
+    ozel: { bpm: 90, prog: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], scale: [0, 2, 4, 7, 9, 12], inst: 'bell', pad: 'pad', beat(w, s, d) { if (s % 4 === 2) hat(w, 0.035, d); if (s % 8 === 0) kick(w, 0.14, d); } },
+    market: { bpm: 116, prog: [[67, 71, 74], [64, 67, 71], [60, 64, 67], [62, 66, 69]], scale: [0, 2, 4, 5, 7, 9, 11, 12], inst: 'lead', pad: 'reed', beat(w, s, d) { if (s % 4 === 0) kick(w, 0.22, d); if (s % 2 === 1) hat(w, 0.05, d); if (s % 8 === 6) snare(w, 0.08, d); } },
+    gunluk: { bpm: 100, prog: [[72, 76, 79], [69, 72, 76], [65, 69, 72], [67, 71, 74]], scale: [0, 2, 4, 7, 9, 12], inst: 'bell', pad: 'pad', beat(w, s, d) { if (s % 2 === 1) hat(w, 0.035, d); if (s % 8 === 0) kick(w, 0.12, d); } },
     altin: { bpm: 108, prog: [[62, 66, 69], [67, 71, 74], [64, 67, 71], [69, 73, 76]], scale: [0, 2, 4, 7, 9, 12], inst: 'bell', pad: 'reed', beat(w, s, d) { if (s % 4 === 0) kick(w, 0.22, d); if (s % 2 === 1) hat(w, 0.04, d); } },
   };
-  let musicTimer = null, musicTheme = null, step = 0, nextT = 0, motif = [];
+  let musicTimer = null, musicTheme = null, step = 0, nextT = 0, motif = [], cur = null;
+  function newSongGain(fadeIn) { const c = ctx, g = c.createGain(); g.gain.setValueAtTime(fadeIn ? 0.0001 : 1, c.currentTime); if (fadeIn) g.gain.linearRampToValueAtTime(1, c.currentTime + 1.1); g.connect(musBus); return g; }
+  function fadeOutSong(g, sec) { if (!g || !ctx) return; const t = ctx.currentTime; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + sec); } catch (e) { /* */ } setTimeout(() => { try { g.disconnect(); } catch (e) { /* */ } }, sec * 1000 + 300); }
   function schedule() {
     const c = ctx; if (!c) return; const S = songs[musicTheme] || songs.hall; const sp = 60 / S.bpm / 2; // sekizlik
     while (nextT < c.currentTime + 0.4) {
       const w = nextT - c.currentTime, bar = Math.floor(step / 8) % S.prog.length, ch = S.prog[bar], s8 = step % 8;
-      if (s8 === 0) { tone(N(ch[0] - 12), sp * 8, 'sine', 0.22, w, 0, musBus, 0.05); if (S.pad) ch.forEach(m => voice(S.pad, N(m), sp * 7.5, 0.035, w, musBus)); if (bar === 0) motif = Array.from({ length: 8 }, () => Math.random() < 0.55 ? S.scale[Math.floor(Math.random() * S.scale.length)] : null); }
-      const n = motif[s8]; if (n != null) voice(S.inst, N(ch[0] + 12 + n), sp * 1.8, S.inst === 'brass' ? 0.06 : 0.08, w, musBus);
-      S.beat(w, step, musBus);
+      if (s8 === 0) { tone(N(ch[0] - 12), sp * 8, 'sine', 0.22, w, 0, cur, 0.05); if (S.pad) ch.forEach(m => voice(S.pad, N(m), sp * 7.5, 0.035, w, cur)); if (bar === 0) motif = Array.from({ length: 8 }, () => Math.random() < 0.55 ? S.scale[Math.floor(Math.random() * S.scale.length)] : null); }
+      const n = motif[s8]; if (n != null) voice(S.inst, N(ch[0] + 12 + n), sp * 1.8, S.inst === 'brass' ? 0.06 : 0.08, w, cur);
+      S.beat(w, step, cur);
       nextT += sp; step++;
     }
   }
   function startMusic(t) {
     if (t) musicTheme = t; if (!musicTheme) musicTheme = theme;
     if (!st.music || !ac()) return;
-    if (musicTimer) return; nextT = ctx.currentTime + 0.05; step = 0; musicTimer = setInterval(schedule, 120); schedule();
+    if (musicTimer) return; cur = newSongGain(true); nextT = ctx.currentTime + 0.05; step = 0; musicTimer = setInterval(schedule, 120); schedule();
   }
-  function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+  function stopMusic() { clearInterval(musicTimer); musicTimer = null; if (cur) { fadeOutSong(cur, 0.4); cur = null; } }
   /* ---------- sürekli sesler (uçak motoru) ---------- */
   const loops = {};
   function loopStart(name) {
@@ -160,13 +178,25 @@
   /** Oyuna geçiş: ses paketi + müzik bu oyuna geçer (id: hall, okey, tavla, aviator, slot, zeus, misir, peri, korsan, vegas, ejderha, altin) */
   function setTheme(id) {
     theme = packs[id] || songs[id] ? id : 'hall';
-    if (musicTheme !== theme) { const was = !!musicTimer; stopMusic(); musicTheme = theme; if (was || st.music) startMusic(); }
+    if (musicTheme !== theme) {
+      if (musicTimer && ctx) { fadeOutSong(cur, 1.0); musicTheme = theme; cur = newSongGain(true); step = 0; nextT = ctx.currentTime + 0.05; motif = []; }
+      else { musicTheme = theme; if (st.music) startMusic(); }
+    }
+  }
+  /** Kazanma / kaybetme melodisi: müzik kısa süre kısılır, tek seferlik çalar (kind: 'kazanma' | 'kaybetme') */
+  function stinger(kind) {
+    if (!st.music || !ac()) return; const win = kind !== 'kaybetme', c = ctx;
+    if (cur) { const t = c.currentTime; cur.gain.cancelScheduledValues(t); cur.gain.setValueAtTime(cur.gain.value, t); cur.gain.linearRampToValueAtTime(0.12, t + 0.2); cur.gain.setValueAtTime(0.12, t + 3.4); cur.gain.linearRampToValueAtTime(1, t + 4.6); }
+    const g = c.createGain(); g.gain.value = 1; g.connect(musBus); setTimeout(() => { try { g.disconnect(); } catch (e) { /* */ } }, 6000);
+    const seq = win ? [[0, 67], [0.18, 72], [0.36, 76], [0.54, 79], [0.9, 76], [1.08, 79], [1.26, 84]] : [[0, 69], [0.3, 65], [0.6, 62], [1.0, 57]];
+    seq.forEach(([w, m]) => { voice(win ? 'brass' : 'reed', N(m), win ? 0.5 : 0.7, 0.13, w, g); voice('bell', N(m + 12), 0.5, 0.05, w, g); });
+    if (win) { taiko(0, 0.35, g); taiko(0.9, 0.4, g); } else tone(N(45), 1.6, 'sine', 0.2, 0.6, 0.8, g);
   }
   function intro() { if (!st.sound && !st.music) return; const s = st.sound; st.sound = true; try { base.fanfare(); } finally { st.sound = s; } }
   function vibrate(ms) { if (st.vibrate && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* */ } }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stopMusic(); Object.keys(loops).forEach(loopStop); } else if (st.music && ctx && musicTheme) startMusic(); });
   window.Sound = {
-    play, vibrate, startMusic, stopMusic, intro, theme: setTheme, loopStart, loopSet, loopStop, currentTheme: () => theme, get: () => ({ ...st }),
+    play, stinger, vibrate, startMusic, stopMusic, intro, theme: setTheme, loopStart, loopSet, loopStop, currentTheme: () => theme, get: () => ({ ...st }),
     set(k, v) {
       st[k] = v; save();
       if (k === 'music') v ? startMusic() : stopMusic();

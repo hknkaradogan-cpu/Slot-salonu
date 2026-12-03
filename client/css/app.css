@@ -775,7 +775,7 @@ body.portrait #okeyRoot{visibility:visible}
 .okbtn2.wa{background:linear-gradient(180deg,#5aea7a,#1a9a3a)}
 .okfill{min-width:34px;text-align:center;color:#ffd34d}
 
-/* =================== 5.0 SPINOVA 101 OKEY =================== */
+/* =================== 5.0 BY-HKN 101 OKEY =================== */
 /* ---- ana salon ---- */
 .spbg{position:absolute;inset:0;overflow:hidden;background:#071233}
 .spbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -2176,7 +2176,7 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 .gscreen.skinned .buybtn b u{font-size:3.9cqh;margin-top:.2cqh;color:#fff!important;-webkit-text-stroke:.2cqh #5a2a00;letter-spacing:.1cqh}
 .gscreen.skinned #gExit{background:rgba(10,8,30,.62)!important;border:2px solid rgba(255,255,255,.8)!important;color:#fff!important;font-size:16px!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;z-index:60!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important}
 
-/* 5.0.35 – SPINOVA 101 OKEY ana menü (kullanıcının açılış sahnesi zemin, gerçek düğmeler) */
+/* 5.0.35 – BY-HKN 101 OKEY ana menü (kullanıcının açılış sahnesi zemin, gerçek düğmeler) */
 #main:has(.okm){container-type:size;background:#050b24}
 #main .okm-bg{position:absolute;inset:-20px;background:url(../assets/okey_menu.webp) center/cover;filter:blur(20px) brightness(.55)}
 #main .okm{position:absolute;left:50%;top:50%;width:min(100cqw,177.683cqh);height:min(100cqh,56.280cqw);transform:translate(-50%,-50%);container-type:size}
@@ -2248,7 +2248,7 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 html,body{background:radial-gradient(120% 90% at 50% 30%,#12236f 0%,#07103a 60%,#030720 100%)}
 .card{background:linear-gradient(180deg,rgba(28,52,150,.6),rgba(7,14,58,.85));border-color:rgba(226,176,74,.65)}
 #main .hbottom{background:linear-gradient(180deg,rgba(14,28,96,.96),rgba(5,10,40,.98))!important;border-color:rgba(226,176,74,.7)!important}
-/* 5.0.35 – giriş/kayıt: yeni SPINOVA 101 OKEY sahnesi */
+/* 5.0.35 – giriş/kayıt: yeni BY-HKN 101 OKEY sahnesi */
 .ldbg,.authbg{background:linear-gradient(90deg,rgba(3,8,34,.55),rgba(3,8,34,0) 60%),url(../assets/okey_splash.webp) 70% 35%/cover!important}
 .authglass{background:linear-gradient(180deg,rgba(14,28,96,.88),rgba(5,10,40,.92))!important;border:2px solid #e2b04a!important;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(130,160,255,.3) inset!important}
 .abtn.white{background:linear-gradient(180deg,#43d65a,#1c9a31 55%,#0f6a1f)!important;color:#fff!important;border:2px solid #ffe28a!important}
@@ -2309,3 +2309,28 @@ html,body{background:radial-gradient(120% 90% at 50% 30%,#12236f 0%,#07103a 60%,
 
 /* işlek = masadaki pere işlenebilir taş → altında kırmızı nokta (yazı yok); yalnızca yardımlı masa */
 .oklek:not(.j){left:50%!important;right:auto!important;bottom:5px!important;width:11px!important;height:11px!important;margin-left:-5.5px;border-radius:50%!important;transform:none!important;background:radial-gradient(circle at 35% 30%,#ff8a80,#e0151f 60%,#8e0a12)!important;box-shadow:0 0 7px 2px rgba(255,40,40,.85),0 1px 2px rgba(0,0,0,.6)!important;border:1px solid #fff3!important}
+
+/* ===== BY-HKN ana sayfa (1376x768 tasarım) ===== */
+#main .skinbox.hallsk{width:min(100cqw,179.167cqh)!important;height:min(100cqh,55.814cqw)!important}
+#main .hhot,#main .hmchat{position:absolute;left:calc(var(--x)/1376*100%);top:calc(var(--y)/768*100%);width:calc(var(--w)/1376*100%);height:calc(var(--h)/768*100%)}
+#main .hhot{border-radius:1.6cqh}
+#main .hhot.gc:active{background:rgba(255,255,255,.14)}
+#main .hsk-av{display:none!important}
+#main .hsk-name{left:38%;top:20%;font:800 3.3cqh/1 Arial,sans-serif;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+#main .hsk-lvl{left:38%;top:55%;font:700 2.4cqh/1 Arial,sans-serif}
+#main .hsk-val{left:17%;width:58%;top:8%;height:84%;font:900 3.9cqh/1 Arial,sans-serif;justify-content:flex-start}
+#main .hsk-jp{left:12.5%;width:74.4%;top:47%;height:42%;font:900 4.8cqh/1 Arial,sans-serif}
+#main .hsk-timer{display:none!important}
+#main .hmchat{display:block}
+#main .hmc-list{position:absolute;left:3.5%;right:3.5%;top:2.8%;height:78%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.6cqh}
+#main .hmc-m{background:rgba(120,110,112,.78);border-radius:.9cqh;padding:.5cqh .9cqh;color:#fff;font:600 1.6cqh/1.15 Arial,sans-serif;word-break:break-word}
+#main .hmc-m b{display:block;font-weight:800;color:#fff;font-size:1.6cqh}
+#main .hmc-m.me{background:#f3efec;color:#2b1a1a}#main .hmc-m.me b{color:#2b1a1a}
+#main .hmc-in{position:absolute;left:3.7%;width:94%;top:83.5%;height:12.5%;display:flex;gap:2%}
+#main .hmc-in input{flex:1;min-width:0;background:#3b1e26;border:0;border-radius:1.4cqh;color:#fff;padding:0 1.2cqh;font:600 1.6cqh Arial,sans-serif;outline:0}
+#main .hmc-in input::placeholder{color:#9a7d84}
+#main .hmc-in button{width:13%;border:0;border-radius:50%;background:#f0b690;color:#fff;font:900 1.8cqh Arial;cursor:pointer;padding:0}
+#main .hmc-in button::after{content:"➤";color:#7a3a2a}
+#main .hsig{position:absolute;right:1.2%;bottom:.6%;font:800 1.9cqh/1 Arial,sans-serif;letter-spacing:.3cqh;color:rgba(255,224,150,.8);text-shadow:0 .2cqh .4cqh #000;pointer-events:none}
+#main .hsk-val{left:26%;width:46%;justify-content:center}
+#main .hsk-name{left:41%;top:18%}#main .hsk-lvl{left:41%;top:52%}

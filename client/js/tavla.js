@@ -30,7 +30,7 @@
       <div class="tvbar bot ${o.sel === 25 ? 'sel' : ''}" data-r="25">${barC(me)}</div>
       <div class="tvhalf br">${BOT.slice(6).map((r, i) => pt(r, false, i + 1)).join('')}</div>
       <div class="tvtray bot ${o.hl && o.hl.has(0) ? 'tgt' : ''}" data-r="0">${offC(me)}</div>
-      <span class="tvbrand">SPINOVA</span><span class="tvsig">By-Hkn</span></div></div>`;
+      <span class="tvbrand">BY-HKN</span><span class="tvsig">By-Hkn</span></div></div>`;
   }
   const pip = ['', '<b></b>', '<b></b><b></b>', '<b></b><b></b><b></b>', '<b></b><b></b><b></b><b></b>', '<b></b><b></b><b></b><b></b><b></b>', '<b></b><b></b><b></b><b></b><b></b><b></b>'];
   const dieHtml = (n, used) => `<i class="die d${n} ${used ? 'used' : ''}">${pip[n]}</i>`;
@@ -190,7 +190,7 @@
       <p>${v.cfg.points} sayılık maç · ${v.cfg.stake ? 'giriş ' + fmt(v.cfg.stake) : 'ücretsiz'} · masa ${v.seats.filter(Boolean).length}/2${!v.cfg.private && v.cfg.bots && left != null ? ` · <span id="tvFill">${left} sn sonra bot oturur</span>` : ''}</p>
       ${v.code ? `<p>Masa kodu: <b class="okcode">${v.code}</b>${v.locked ? ' 🔒' : ''} <button class="okbtn2 sm" id="tvCopy">📋 Kopyala</button> <button class="okbtn2 sm wa" id="tvWa">🟢 WhatsApp</button></p>` : ''}
       <div class="row" style="justify-content:center;gap:8px"><button class="okbtn2" id="tvInv">👥 Arkadaş Davet Et</button>${(v.cfg.private && !v.owner) || v.cfg.bots === false ? '' : '<button class="okbtn2 go" id="tvBot">🤖 Botla Başlat</button>'}</div>`;
-    const txt = `Tavla masama gel! SPINOVA 101 OKEY'de "Kodla Katıl"a ${v.code} yaz.${v.locked ? ' (Şifreyi ayrıca söyleyeceğim.)' : ''} Jetonlar sanaldır.`;
+    const txt = `Tavla masama gel! BY-HKN 101 OKEY'de "Kodla Katıl"a ${v.code} yaz.${v.locked ? ' (Şifreyi ayrıca söyleyeceğim.)' : ''} Jetonlar sanaldır.`;
     $('#tvCopy') && ($('#tvCopy').onclick = () => Platform.copy(v.code)); $('#tvWa') && ($('#tvWa').onclick = () => Platform.share(txt));
     $('#tvInv').onclick = invite; $('#tvBot') && ($('#tvBot').onclick = () => guard($('#tvBot'), async () => { await Api.post(`/api/tavla/${T.id}/start`, {}); poll(true); }));
   }

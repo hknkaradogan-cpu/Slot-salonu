@@ -1,5 +1,5 @@
 /* SPINOVA — ÇİZİM SEMBOLLER (5.0.26)
- * Önceden emoji olan slot sembollerinin yerine SPINOVA'ya özgü, her cihazda aynı görünen vektör çizimler.
+ * Önceden emoji olan slot sembollerinin yerine BY-HKN'e özgü, her cihazda aynı görünen vektör çizimler.
  * Hepsi 100×100 görüntü alanında; parlaklık ve gölge degradeyle verilir (filtre yok → hızlı). */
 (function () {
   'use strict';

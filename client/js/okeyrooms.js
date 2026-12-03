@@ -1,4 +1,4 @@
-/* SPINOVA 101 OKEY / DÜZ OKEY — ODALAR (5.0.26)
+/* BY-HKN 101 OKEY / DÜZ OKEY — ODALAR (5.0.26)
  * Kademeli odalar: her odanın bahsi ve "en az jeton" şartı vardır (sunucu da aynı kuralı uygular).
  * Akış: oda kartı → oda bilgisi penceresi → odanın masa listesi (boş koltuğa OTUR) → Masa Aç / Hemen Oyna / Masa Filtrele.
  * Çipi yetmeyen oyuncu "Yetersiz çip" penceresi görür ve mağazaya yönlendirilir. */

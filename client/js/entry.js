@@ -1,4 +1,4 @@
-/* SPINOVA 101 OKEY — OYUN GİRİŞ EKRANLARI
+/* BY-HKN 101 OKEY — OYUN GİRİŞ EKRANLARI
  * Ana salondaki her kart kendi tasarlanmış giriş ekranını açar: 101 Okey, Düz Okey, Tavla, Slot Salonu (Aviator doğrudan oyun ekranıdır).
  * Ekranlar katmanlıdır (doku dosyaları + HTML/CSS bileşenleri); her buton gerçek bir sunucu işlemine bağlıdır.
  * Geri tuşu ana salona döner. */
@@ -13,7 +13,7 @@
 
   function head(title, sub, cls) {
     return `<div class="enhead ${cls || ''}"><button class="enback" data-x="back">◀ Salon</button>
-      <img class="enlogo" src="assets/spinova_logo.webp" alt="SPINOVA"><div class="entit"><b>${title}</b><small>${sub}</small></div><div class="grow"></div>
+      <img class="enlogo" src="assets/spinova_logo.webp" alt="BY-HKN"><div class="entit"><b>${title}</b><small>${sub}</small></div><div class="grow"></div>
       <div class="encoin" data-x="shop"><i class="hcoin"></i><b id="enBal">${balTxt()}</b><span class="hplus">+</span></div></div>`;
   }
   function show(id, html, cls) {
@@ -146,7 +146,7 @@
   }
 
   function open(id) {
-    Sound.theme(id === 'slots' ? 'slot' : (id === 'tavla' ? 'tavla' : (id === 'aviator' ? 'aviator' : (/okey|duz/.test(id) ? 'okey' : 'hall'))));
+    Sound.theme(id === 'slots' ? 'slot' : (id === 'tavla' ? 'tavla' : (id === 'aviator' ? 'aviator' : (id === 'duz' ? 'duz' : (/okey/.test(id) ? 'okey' : 'hall')))));
     if (id === 'okey101') return okey('101');
     if (id === 'duz') return okey('duz');
     if (id === 'tavla') return tavla();

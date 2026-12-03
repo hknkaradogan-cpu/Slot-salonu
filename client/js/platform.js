@@ -1,4 +1,4 @@
-/* SPINOVA 101 OKEY — YATAY PLATFORM
+/* BY-HKN 101 OKEY — YATAY PLATFORM
  * Bütün uygulama 960×440 tasarım sahnesinde çizilir ve ekrana ölçeklenir (telefon, tablet, bilgisayar).
  * Ana menü, paneller (profil, turnuvalar, mesajlar, canlı sohbet, başarımlar, istatistik, hediyeler, çark, bulmaca, diğer oyunlar)
  * ve dikey ekranda "telefonu yan çevir" uyarısı burada. Her buton gerçek bir sunucu işlevine bağlıdır. */
@@ -33,7 +33,7 @@
     lockLandscape(); fit();
     addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
     const r = document.createElement('div'); r.id = 'rotateMsg';
-    r.innerHTML = `<div class="rphone">📱</div><b>Telefonunu yan çevir</b><span>SPINOVA 101 OKEY yatay ekranda oynanır.</span><button class="btn gold" id="rotGo">Tam ekran · Yatay</button>`;
+    r.innerHTML = `<div class="rphone">📱</div><b>Telefonunu yan çevir</b><span>BY-HKN 101 OKEY yatay ekranda oynanır.</span><button class="btn gold" id="rotGo">Tam ekran · Yatay</button>`;
     document.body.appendChild(r); $('#rotGo').onclick = webLandscape;
   }
 
@@ -69,7 +69,7 @@
     if (HALL_SKIN) { hallSkin(); return; }
     UI.screen('main', `<div class="spbg"><img src="assets/hall_bg.webp" alt=""><i class="spfloor"></i></div>
       ${topHtml(true)}
-      <img class="spking" src="assets/king_logo.webp" alt="SPINOVA 101 OKEY — Şansın En Eğlenceli Hali!">
+      <img class="spking" src="assets/king_logo.webp" alt="BY-HKN 101 OKEY — Şansın En Eğlenceli Hali!">
       <div class="hbanners"><button class="hban daily" data-p="daily" aria-label="Günlük bonus"><img src="assets/ban_daily.webp" alt="" draggable="false"></button><button class="hban jp" data-p="korsan" aria-label="Korsan Hazinesi jackpot"><img src="assets/ban_jackpot.webp" alt="" draggable="false"><b id="hJp"></b></button></div>
       <div class="sprail l">${rail('tournaments', '🏆', 'Turnuvalar')}${rail('wheel', '🎡', 'Şans Çarkı', 'bWheel')}${rail('puzzle', '🧩', 'Bulmaca')}${rail('shop', '💎', 'Mağaza')}</div>
       <div class="sprail r">${rail('messages', '✉️', 'Mesajlar', 'bMsg2')}${rail('stats', '📈', 'İstatistik')}${rail('support', '🎧', 'Destek')}<div class="spcode"><input id="hCode" maxlength="6" placeholder="KOD" autocomplete="off"><button id="hJoin" title="Kodla masaya katıl">➜</button></div></div>
@@ -86,7 +86,7 @@
     Api.get('/api/wheel').then(w => { const e = $('#bWheel'); if (e) e.innerHTML = w.freeAvailable ? '<span class="dot">!</span>' : ''; }).catch(() => {});
   }
 
-  /* ===== SPINOVA 101 OKEY ANA MENÜ: kullanıcının açılış sahnesi zemin; düğmelerin hepsi gerçek bileşen ===== */
+  /* ===== BY-HKN 101 OKEY ANA MENÜ: kullanıcının açılış sahnesi zemin; düğmelerin hepsi gerçek bileşen ===== */
   const IC = {
     trophy: '<svg viewBox="0 0 64 64"><path d="M20 8h24v14c0 9-5 15-12 16-7-1-12-7-12-16zM20 12H8c0 9 4 15 13 17M44 12h12c0 9-4 15-13 17M28 38h8v8h8v6H20v-6h8z" fill="currentColor"/></svg>',
     cart: '<svg viewBox="0 0 64 64"><path d="M4 10h10l5 28h30l6-20H18" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="50" r="5" fill="currentColor"/><circle cx="46" cy="50" r="5" fill="currentColor"/></svg>',
@@ -113,30 +113,48 @@
   /* ===== BİREBİR SALON KAPLAMASI: kullanıcının salon tasarımı zemin; her bölge gerçek işleve bağlı, değerler canlı ===== */
   const HALL_SKIN = true;
   function hallSkin() {
-    const hs = (p, x, y, w, h, extra = '', label = '') => `<button class="hhot" data-p="${p}" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="${label || p}">${extra}</button>`;
-    const cards = [['okey101', 245, 333], ['duz', 582, 333], ['tavla', 911, 333], ['aviator', 1245, 333], ['slots', 245, 485], ['zeus', 582, 485], ['misir', 911, 485], ['peri', 1245, 485], ['korsan', 245, 653], ['vegas', 582, 653], ['ejderha', 911, 653], ['altin', 1245, 653]];
+    const hs = (p, x, y, w, h, extra = '', label = '', cls = '') => `<button class="hhot ${cls}" data-p="${p}" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="${label || p}">${extra}</button>`;
+    const gc = (p, x, y, w, h) => hs(p, x, y, w, h, '', p, 'gc');
     UI.screen('main', `<div class="hsk-bg"></div><div class="skinbox hallsk g12"><img class="skinbg" src="assets/skin_hall.webp" alt="" draggable="false">
-      ${hs('profile', 58, 18, 290, 92, '<span class="hsk-av avatar" id="tAv"></span><b class="hsk-name" id="tName"></b><span class="hsk-lvl" id="tLvl"></span>', 'Profil')}
-      ${hs('shop', 385, 22, 248, 62, '<b class="hsk-val" id="tBal"></b>', 'Jeton')}
-      ${hs('tickets', 1028, 22, 248, 62, '<b class="hsk-val" id="tTk"></b>', 'Bilet')}
-      ${hs('more', 700, 0, 270, 118, '', 'Menü')}
-      ${hs('shop', 1310, 12, 100, 82, '', 'VIP')}${hs('messages', 1428, 12, 88, 82, '<span id="bMsg2" class="hsk-badge"></span>', 'Mesajlar')}${hs('settings', 1532, 12, 84, 82, '', 'Ayarlar')}
-      ${hs('menu', 14, 154, 180, 106, '', 'Ana Menü')}${hs('slots', 14, 266, 180, 100, '', 'Slot Oyunları')}${hs('okey101', 14, 370, 180, 102, '', 'Masa Oyunları')}
-      ${hs('tournaments', 14, 476, 180, 94, '', 'Turnuvalar')}${hs('gifts', 14, 574, 180, 78, '<span id="bGift" class="hsk-badge"></span>', 'Hediyeler')}
-      ${hs('leaders', 14, 654, 180, 70, '', 'Altın Lig')}${hs('friends', 14, 727, 180, 32, '<span id="bMsg" class="hsk-badge"></span>', 'Arkadaşlar')}${hs('leaders', 14, 761, 180, 40, '', 'Sıralama')}
-      ${hs('daily', 248, 122, 696, 182, '<span id="bDaily2" class="hsk-badge"></span>', 'Günlük giriş bonusu')}${hs('korsan', 993, 122, 524, 182, '<b class="hsk-jp" id="hJp"></b>', 'Büyük jackpot')}
-      ${cards.map(([id, x, y]) => hs(id, x, y, 318, y === 333 ? 136 : y === 485 ? 152 : 156, '', id).replace('class="hhot"', 'class="hhot gc"')).join('')}
-      ${hs('quests', 22, 848, 192, 82, '', 'Görevler')}${hs('daily', 230, 848, 278, 82, '<b class="hsk-timer" id="bDailyT"></b>', 'Günlük ödül')}
-      ${hs('tournaments', 522, 848, 436, 82, '', 'Özel etkinlik')}${hs('chat', 972, 848, 176, 82, '', 'Topluluk')}${hs('tournaments', 1152, 848, 166, 82, '', 'Etkinlik')}${hs('quick', 1352, 834, 304, 100, '', 'Hemen oyna')}
+      ${hs('profile', 30, 10, 275, 88, '<span class="hsk-av avatar" id="tAv"></span><b class="hsk-name" id="tName"></b><span class="hsk-lvl" id="tLvl"></span>', 'Profil')}
+      ${hs('shop', 327, 26, 192, 46, '<b class="hsk-val" id="tBal"></b>', 'Altın')}
+      ${hs('shop', 856, 26, 172, 46, '<b class="hsk-val" id="tTk"></b>', 'Elmas')}
+      ${hs('shop', 1045, 8, 80, 92, '', 'Mağaza')}${hs('shop', 1130, 8, 80, 92, '', 'VIP Paket')}
+      ${hs('messages', 1226, 16, 62, 62, '<span id="bMsg2" class="hsk-badge"></span>', 'Mesajlar')}${hs('settings', 1298, 16, 62, 62, '', 'Ayarlar')}
+      ${hs('more', 575, 36, 230, 104, '', 'BY-HKN menü')}
+      ${hs('hall', 24, 142, 116, 76, '', 'Ana Sayfa')}${hs('slots', 24, 224, 116, 82, '', 'Slot Oyunları')}${hs('okey101', 24, 310, 116, 82, '', 'Masa Oyunları')}
+      ${hs('tournaments', 24, 396, 116, 82, '', 'Turnuvalar')}${hs('gifts', 24, 482, 116, 82, '<span id="bGift" class="hsk-badge"></span>', 'Hediyeler')}${hs('leaders', 24, 568, 116, 80, '', 'Altın Lig')}
+      ${hs('daily', 156, 140, 188, 285, '<span id="bDaily2" class="hsk-badge"></span>', 'Günlük bonus')}
+      <div class="hmchat" style="--x:156;--y:440;--w:188;--h:212"><div class="hmc-list" id="hmcList"></div><div class="hmc-in"><input id="hmcI" maxlength="200" placeholder="Sohbet…" autocomplete="off"><button id="hmcS" aria-label="Gönder"></button></div></div>
+      ${gc('okey101', 372, 221, 182, 430)}${gc('duz', 571, 221, 182, 214)}${gc('tavla', 571, 441, 182, 210)}${gc('peri', 770, 221, 182, 430)}
+      ${gc('zeus', 968, 221, 182, 214)}${gc('korsan', 1167, 221, 182, 214)}${gc('misir', 968, 441, 182, 210)}${gc('ejderha', 1167, 441, 182, 210)}
+      ${hs('korsan', 985, 110, 360, 100, '<b class="hsk-jp" id="hJp"></b>', 'Büyük jackpot')}
+      ${hs('wheel', 22, 690, 192, 68, '', 'Free Coins')}${hs('quests', 296, 694, 76, 70, '', 'Görev')}${hs('daily', 384, 694, 104, 70, '<b class="hsk-timer" id="bDailyT"></b>', 'Günlük Giriş')}
+      ${hs('leaders', 512, 694, 92, 70, '', 'Altın Lig')}${hs('friends', 612, 694, 116, 70, '<span id="bMsg" class="hsk-badge"></span>', 'Arkadaşlar')}${hs('gifts', 732, 694, 84, 70, '', 'Hediye')}
+      ${hs('stats', 846, 694, 98, 70, '', 'Sıralama')}${hs('tournaments', 956, 694, 96, 70, '', 'Etkinlik')}${hs('quick', 1093, 682, 264, 78, '', 'Hemen oyna')}
+      <div class="hsig">BY-HKN</div>
     </div>`);
-    UI.show('main'); bind($('#main')); Screens.renderTop(); renderBadges();
-    try { const k = (App.games || []).find(g => g.id === 'korsan'), mb = Math.max(...(App.bets || [0])); const e = document.getElementById('hJp'); if (e && k && k.info && k.info.grand && mb > 0) e.textContent = fmt(Math.round(k.info.grand * mb)); } catch (e) { /* */ }
+    UI.show('main'); bind($('#main')); Screens.renderTop(); renderBadges(); miniChat();
+    try { const k = (App.games || []).find(g => g.id === 'korsan'), mb = Math.max(...(App.bets || [0])); const e = document.getElementById('hJp'); if (e && k && k.info && k.info.grand && mb > 0) e.textContent = fmt(Math.round(k.info.grand * mb)); } catch (e) {}
     $('#main').dataset.hall = '1';
+  }
+  function miniChat() {
+    clearInterval(P.hmcTimer); let last = 0; const me = S().me.id;
+    const load = async () => {
+      const l = document.getElementById('hmcList'); if (!l) { clearInterval(P.hmcTimer); return; }
+      const r = await Api.get('/api/chat?after=' + last).catch(() => null); if (!r || !r.messages) return;
+      if (r.messages.length) last = r.messages[r.messages.length - 1].id;
+      l.insertAdjacentHTML('beforeend', r.messages.map(m => `<div class="hmc-m ${m.uid === me ? 'me' : ''}"><b>${esc(m.username)}</b><span>${esc(m.body)}</span></div>`).join(''));
+      while (l.children.length > 6) l.firstChild.remove(); l.scrollTop = 1e9;
+    };
+    const send = () => { const i = document.getElementById('hmcI'); const v = i && i.value.trim(); if (!v) return; i.value = ''; Api.post('/api/chat', { body: v }).then(load).catch(e => toast(e.message, true)); };
+    const sb = document.getElementById('hmcS'), inp = document.getElementById('hmcI'); if (sb) sb.onclick = send; if (inp) inp.onkeydown = (e) => { if (e.key === 'Enter') send(); };
+    load(); P.hmcTimer = setInterval(load, 7000);
   }
   // Tasarımda yeri olmayan özellikler (Şans Çarkı, Bulmaca, Başarılar, İstatistik, Destek, masa kodu, Çıkış): logoya dokununca menü
   function moreMenu() {
     const it = (p, ic, t) => `<button class="btn purple" data-close="${p}" style="justify-content:flex-start">${ic} ${t}</button>`;
-    modal(`<h3 class="gold center">SPINOVA</h3><div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${it('wheel', '🎡', 'Şans Çarkı')}${it('puzzle', '🧩', 'Bulmaca')}${it('achievements', '🏆', 'Başarılar')}${it('stats', '📈', 'İstatistik')}${it('shop', '💎', 'Mağaza')}${it('support', '🎧', 'Destek')}${it('code', '🔑', 'Masa kodu ile katıl')}${it('logout', '🚪', 'Çıkış')}</div>`)
+    modal(`<h3 class="gold center">BY-HKN</h3><div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${it('wheel', '🎡', 'Şans Çarkı')}${it('puzzle', '🧩', 'Bulmaca')}${it('achievements', '🏆', 'Başarılar')}${it('stats', '📈', 'İstatistik')}${it('shop', '💎', 'Mağaza')}${it('support', '🎧', 'Destek')}${it('code', '🔑', 'Masa kodu ile katıl')}${it('logout', '🚪', 'Çıkış')}</div>`)
       .then(x => { if (!x) return; if (x === 'code') return askText('🔑 Masa kodu', '6 karakterlik kod', 6, 'text').then(c => c && joinCode(c)); open(x); });
   }
   async function joinCode(code) {
@@ -167,6 +185,7 @@
   }
   function renderBadges() {
     const st = S(), n = st.badges || {}; const d = (id, v) => { const e = $('#' + id); if (e) e.innerHTML = v ? `<span class="dot">${v}</span>` : ''; };
+    { const nn = (n.gifts || 0) + (n.notifications || 0); if (P.lastNotif != null && nn > P.lastNotif) Sound.play('notify'); P.lastNotif = nn; }
     d('bGift', (n.gifts || 0) + (n.notifications || 0) + (st.levelRewards && st.levelRewards.pending ? st.levelRewards.pending.count : 0) || '');
     d('bMsg', (n.friendRequests || 0) || ''); d('bMsg2', (n.messages || 0) || ''); d('bDaily2', st.daily && st.daily.available ? '!' : ''); { const bt = document.getElementById('bDailyT'); if (bt && st.daily) { clearInterval(window.__bonusT); const f = () => { const left = st.daily.nextAt - Date.now(); if (st.daily.available || left <= 0) { bt.innerHTML = `Bonus<br>${fmt(st.daily.amount)}`; } else { const s2 = Math.ceil(left / 1000); bt.textContent = [s2 / 3600 | 0, (s2 % 3600) / 60 | 0, s2 % 60].map(v => String(v).padStart(2, '0')).join(':'); } }; f(); window.__bonusT = setInterval(() => { if (!document.body.contains(bt)) return clearInterval(window.__bonusT); f(); }, 1000); } }
     $$('#tTk').forEach(e => { e.textContent = st.me ? (st.me.unlimited ? '∞' : fmt(st.me.tickets || 0)) : ''; });
@@ -207,7 +226,7 @@
       case 'online': case 'private': return Okey.createPrivate('101');
       case 'quick': return quick();
       case 'zeus': case 'peri': case 'misir': case 'korsan': case 'vegas': case 'ejderha': case 'altin': return Games.open(id);
-      case 'daily': return Screens.dailyModal();
+      case 'daily': Sound.theme('gunluk'); { const w = setInterval(() => { if (!document.querySelector('#overlay .modal')) { clearInterval(w); if (P.panel === 'home') Sound.theme('hall'); } }, 700); } return Screens.dailyModal();
       case 'settings': return Screens.settings();
       case 'support': return Screens.help();
       case 'logout': return UI.confirm('Hesabından çıkış yapılsın mı?', 'Çıkış').then(ok => ok && Screens.logout());
@@ -236,6 +255,7 @@
     gifts: '🎁 Hediyeler ve Bildirimler', wheel: '🎡 Şans Çarkı', puzzle: '🧩 Bulmaca', others: '🎰 Diğer Oyunlar', shop: '💎 Mağaza', friends: '👥 Arkadaşlar', quests: '📜 Günlük Görevler' };
   function stopPanelTimers() { clearInterval(P.chatTimer); clearInterval(P.threadTimer); clearInterval(P.winTimer); P.chatTimer = P.threadTimer = P.winTimer = null; }
   function panel(id, arg) {
+    Sound.theme({ tournaments: 'turnuva', shop: 'market', gifts: 'gunluk', quests: 'gunluk' }[id] || 'hall');
     stopPanelTimers(); P.panel = id; const mm = $('#main'); if (mm) mm.dataset.hall = '0';
     UI.screen('main', `<div class="pbg"></div>${topHtml(false)}
       <div class="phead"><button class="pback" data-p="home">◀ Ana Sayfa</button><b class="ptitle">${TITLES[id] || ''}</b><div class="ptabs" id="pTabs"></div></div>
@@ -312,10 +332,10 @@
     await Screens.friends(body);
     const st = S(); const ref = st.me.username;
     const inv = document.createElement('div'); inv.className = 'card invite';
-    inv.innerHTML = `<div class="section-t">📨 Arkadaşını SPINOVA'ya davet et</div><p class="small">Davetle katılan arkadaşın <b>+2 bilet</b>, sen <b>10.000 jeton + 2 bilet</b> kazanırsın. Kayıtta davet kodu olarak kullanıcı adını yazması yeterli: <b class="gold">${esc(ref)}</b></p>
+    inv.innerHTML = `<div class="section-t">📨 Arkadaşını BY-HKN'e davet et</div><p class="small">Davetle katılan arkadaşın <b>+2 bilet</b>, sen <b>10.000 jeton + 2 bilet</b> kazanırsın. Kayıtta davet kodu olarak kullanıcı adını yazması yeterli: <b class="gold">${esc(ref)}</b></p>
       <div class="row"><button class="btn green sm grow" id="invWa">WhatsApp ile paylaş</button><button class="btn ghost sm grow" id="invCp">Kopyala</button></div>`;
     body.prepend(inv);
-    const text = `SPINOVA 101 OKEY'de okey, tavla ve slot oynuyorum, sen de gel! Kayıt olurken davet kodu: ${ref} (sanal jeton, eğlence amaçlı)`;
+    const text = `BY-HKN 101 OKEY'de okey, tavla ve slot oynuyorum, sen de gel! Kayıt olurken davet kodu: ${ref} (sanal jeton, eğlence amaçlı)`;
     $('#invWa').onclick = () => share(text); $('#invCp').onclick = () => copy(text);
   }
   function chat(body) {

@@ -249,7 +249,7 @@
     const gy = H - 40; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(140, gy, W - 140, 2); c.fillRect(138, 40, 2, gy - 40);
     const off = (ts / 6 * speed) % 120; c.fillStyle = 'rgba(255,255,255,.35)'; for (let x = 140 + 120 - off; x < W; x += 120) c.fillRect(x, gy + 10, 4, 4);
     const offy = (ts / 10 * speed) % 90; for (let y = gy - 90 + offy; y > 50; y -= 90) c.fillRect(124, y, 4, 4);
-    c.fillStyle = 'rgba(255,255,255,.06)'; c.font = 'bold 54px sans-serif'; c.fillText('SPINOVA', W - 330, gy - 20);
+    c.fillStyle = 'rgba(255,255,255,.06)'; c.font = 'bold 54px sans-serif'; c.fillText('BY-HKN', W - 330, gy - 20);
     // uçuş eğrisi + uçak (tur sunucuda sürer: senin tahsilin uçağı durdurmaz)
     const G = A.game, ph = phaseOf(G), tt = G ? now() - G.startAt : -1;
     const crashM = G && G.crash != null ? G.crash : null;
