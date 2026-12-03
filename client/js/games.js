@@ -63,7 +63,8 @@
       s.classList.add('skinned');
       const box = document.createElement('div'); box.className = 'skinbox';
       box.innerHTML = `<img class="skinbg" src="assets/skin_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" style="--x:178;--y:8;--w:86;--h:84" aria-label="VIP"></button><button class="skhot" id="skMaks" style="--x:1052;--y:4;--w:96;--h:92" aria-label="Maks bahis"></button><div class="skfx">${
-        id === 'zeus' ? '<i class="zbolt b1"></i><i class="zbolt b2"></i><i class="zglow"></i><img class="skhero" src="assets/hero_zeus1000.webp" alt="">' : '<img class="pwing l" src="assets/pw_l.webp" alt=""><img class="pwing r" src="assets/pw_r.webp" alt=""><i class="psparkle"></i><i class="psparkle s2"></i>'}</div><img class="skframe" src="assets/frame_${id}.webp" alt="" draggable="false">`;
+        id === 'zeus' ? '<i class="zsky"></i><i class="zbolt b1"></i><i class="zbolt b2"></i><i class="zbolt b3"></i><i class="zglow"></i><img class="skhero" src="assets/hero_zeus1000.webp" alt="">' : '<img class="pwing l" src="assets/pw_l.webp" alt=""><img class="pwing r" src="assets/pw_r.webp" alt=""><i class="pwand"></i>'}${
+        Array.from({ length: 14 }, (_, i) => `<i class="skp" style="--px:${(Math.random() * 100).toFixed(1)};--py:${(55 + Math.random() * 45).toFixed(1)};--pd:${(4 + Math.random() * 5).toFixed(2)}s;--pdl:-${(Math.random() * 8).toFixed(2)}s;--ps:${(0.5 + Math.random()).toFixed(2)}"></i>`).join('')}</div><img class="skframe" src="assets/frame_${id}.webp" alt="" draggable="false">`;
       ['.gtopbar', '.gleftcol', '.gcenter', '.gchar', '.gbottom'].forEach(q => { const e = s.querySelector(q); if (e) box.appendChild(e); });
       s.appendChild(box);
       const ini = (App.me && App.me.username || '?')[0].toUpperCase(); $('#gBack').innerHTML = `<b>${esc(ini)}</b>`;

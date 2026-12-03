@@ -2050,3 +2050,29 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 #main .hsk-badge{position:absolute;right:4%;top:2%}#main .hsk-badge .dot{font-size:1.8cqh!important;min-width:2.6cqh;height:2.6cqh}
 #main .hsk-timer{top:50%!important;height:38%!important;left:30%!important;width:50%!important;font-size:2.3cqh!important;white-space:nowrap}
 #main .hsk-timer br{display:none}
+
+/* ==================== 5.0.33b · tasarım kaplaması: her ekran oranında sığdır, parçacıklar, scatter/çarpan sembolleri ==================== */
+.gscreen.skinned{container-type:size}
+.gscreen.skinned .skinbox{width:min(100cqw,177.683cqh)!important;height:min(100cqh,56.280cqw)!important;top:50%!important;bottom:auto!important;max-width:none!important;aspect-ratio:auto!important;transform:translate(-50%,-50%)!important}
+#main:has(.hallsk){container-type:size}
+#main .skinbox.hallsk{width:min(100cqw,177.683cqh)!important;height:min(100cqh,56.280cqw)!important;top:50%!important;bottom:auto!important;max-width:none!important;aspect-ratio:auto!important;transform:translate(-50%,-50%)!important}
+/* parçacıklar: yalnızca transform/opacity */
+.gscreen.skinned .skp{position:absolute;left:calc(var(--px)*1%);top:calc(var(--py)*1%);width:calc(.9cqh*var(--ps));height:calc(.9cqh*var(--ps));border-radius:50%;opacity:0;animation:skRise var(--pd) linear infinite;animation-delay:var(--pdl);will-change:transform,opacity}
+.gscreen.skinned[data-g="zeus"] .skp{background:#dff6ff;box-shadow:0 0 .8cqh #7fe0ff,0 0 1.6cqh #2a8cff}
+.gscreen.skinned[data-g="peri"] .skp{background:#fff0fb;box-shadow:0 0 .8cqh #ff9ae8,0 0 1.6cqh #ff4fc0}
+.gscreen.skinned[data-g="peri"] .skp:nth-child(3n){width:auto;height:auto;background:none;box-shadow:none;font-size:calc(1.8cqh*var(--ps));color:#ff6fcf;text-shadow:0 0 .8cqh #ff9ae8}
+.gscreen.skinned[data-g="peri"] .skp:nth-child(3n)::before{content:'♥'}
+@keyframes skRise{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}70%{opacity:.8}100%{transform:translate(2cqh,-45cqh) scale(1);opacity:0}}
+/* Zeus: gökyüzü çakması + üç yıldırım */
+.gscreen.skinned[data-g="zeus"] .zsky{position:absolute;inset:0;background:radial-gradient(60% 50% at 88% 30%,rgba(160,220,255,.35),transparent 70%);opacity:0;animation:zsky 5.2s steps(1) infinite;mix-blend-mode:screen}
+@keyframes zsky{0%,9%,100%{opacity:0}2%{opacity:1}4%{opacity:.3}6%{opacity:.9}}
+.gscreen.skinned[data-g="zeus"] .zbolt.b3{right:auto;left:77.751%;top:12.752%;width:3%;height:12%;transform:rotate(-20deg);animation-delay:.9s}
+/* Prenses: asanın ucu parlar */
+.gscreen.skinned[data-g="peri"] .pwand{position:absolute;left:86.244%;top:46.440%;width:3cqh;height:3cqh;margin:-1.5cqh;border-radius:50%;background:radial-gradient(circle,#fff,#ff8ad8 40%,transparent 70%);animation:pwand 1.8s ease-in-out infinite}
+@keyframes pwand{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.5);opacity:1}}
+/* Scatter sembolü nabız gibi parlar; çarpan sembolü kanatlı kalp / defne üstünde büyük rakam */
+.gscreen.skinned .simg[src*="_scatter"]{animation:scPulse 1.6s ease-in-out infinite}
+@keyframes scPulse{0%,100%{filter:drop-shadow(0 0 .4cqh rgba(255,220,120,.6))}50%{filter:drop-shadow(0 0 1.6cqh rgba(255,220,120,1))}}
+.tile.multart{position:relative}.tile.multart .simg{width:100%!important;height:100%!important;object-fit:contain}
+.tile.multart b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 calc(var(--cell)*.3)/1 "Arial Black",Arial,sans-serif;color:#fff2b0;
+  -webkit-text-stroke:calc(var(--cell)*.02) #6a2a00;text-shadow:0 0 calc(var(--cell)*.08) var(--mc),0 calc(var(--cell)*.03) 0 #6a2a00}
