@@ -2076,3 +2076,6 @@ html.rtl-text .otile span{font-family:"SpCond",Arial,sans-serif}
 .tile.multart{position:relative}.tile.multart .simg{width:100%!important;height:100%!important;object-fit:contain}
 .tile.multart b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 calc(var(--cell)*.3)/1 "Arial Black",Arial,sans-serif;color:#fff2b0;
   -webkit-text-stroke:calc(var(--cell)*.02) #6a2a00;text-shadow:0 0 calc(var(--cell)*.08) var(--mc),0 calc(var(--cell)*.03) 0 #6a2a00}
+/* 5.0.34 · karakter rig'i canvas'ı: çerçevenin üstünde (efektler makaralara uzanır), dokunuşları geçirir */
+.gscreen.skinned .rigcv{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.gscreen.skinned .skfx{display:none}

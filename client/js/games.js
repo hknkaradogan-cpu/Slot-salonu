@@ -62,11 +62,10 @@
     if (th.skin) {
       s.classList.add('skinned');
       const box = document.createElement('div'); box.className = 'skinbox';
-      box.innerHTML = `<img class="skinbg" src="assets/skin_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" style="--x:178;--y:8;--w:86;--h:84" aria-label="VIP"></button><button class="skhot" id="skMaks" style="--x:1052;--y:4;--w:96;--h:92" aria-label="Maks bahis"></button><div class="skfx">${
-        id === 'zeus' ? '<i class="zsky"></i><i class="zbolt b1"></i><i class="zbolt b2"></i><i class="zbolt b3"></i><i class="zglow"></i><img class="skhero" src="assets/hero_zeus1000.webp" alt="">' : '<img class="pwing l" src="assets/pw_l.webp" alt=""><img class="pwing r" src="assets/pw_r.webp" alt=""><i class="pwand"></i>'}${
-        Array.from({ length: 14 }, (_, i) => `<i class="skp" style="--px:${(Math.random() * 100).toFixed(1)};--py:${(55 + Math.random() * 45).toFixed(1)};--pd:${(4 + Math.random() * 5).toFixed(2)}s;--pdl:-${(Math.random() * 8).toFixed(2)}s;--ps:${(0.5 + Math.random()).toFixed(2)}"></i>`).join('')}</div><img class="skframe" src="assets/frame_${id}.webp" alt="" draggable="false">`;
+      box.innerHTML = `<img class="skinbg" src="assets/rig/skin_${id}.webp" alt="" draggable="false"><button class="skhot" id="skVip" style="--x:178;--y:8;--w:86;--h:84" aria-label="VIP"></button><button class="skhot" id="skMaks" style="--x:1052;--y:4;--w:96;--h:92" aria-label="Maks bahis"></button><img class="skframe" src="assets/frame_${id}.webp" alt="" draggable="false">`;
       ['.gtopbar', '.gleftcol', '.gcenter', '.gchar', '.gbottom'].forEach(q => { const e = s.querySelector(q); if (e) box.appendChild(e); });
       s.appendChild(box);
+      if (window.Rig) Rig.mount(box, id); // katmanlı, hareketli karakter + karaktere bağlı efektler
       const ini = (App.me && App.me.username || '?')[0].toUpperCase(); $('#gBack').innerHTML = `<b>${esc(ini)}</b>`;
       $('#skVip').onclick = () => { close(); Screens.shop(); };
       $('#skMaks').onclick = () => { const b = $('#bMax'); b && b.click(); };
@@ -75,7 +74,7 @@
     if (G.rows <= 3) s.classList.add('tall');
     const bc = () => { const b = App.bets[G.betIdx]; if ($('#buyFsC')) $('#buyFsC').textContent = short(Math.round(b * buyC.fs)); if ($('#buySuperC')) $('#buySuperC').textContent = short(Math.round(b * buyC.super)); }; G.updBuy = bc;
     UI.show('game'); Screens.renderTop();
-    if (window.CardFX) { G.amb && G.amb.destroy(); G.amb = CardFX.ambient(s, id); } // oyunun kendi canlı arka planı (şimşek, ateş, kelebek, altın…)
+    if (window.CardFX) { G.amb && G.amb.destroy(); G.amb = th.skin ? null : CardFX.ambient(s, id); } // kaplamalı oyunlarda rastgele ortam efekti yok; efektler karaktere bağlı // oyunun kendi canlı arka planı (şimşek, ateş, kelebek, altın…)
     meter('L'); meter('R'); sizeGrid(); buildGrid(); fitGrid(); initialFill(); renderBet();
     { const gb = $('#gBack'); let t = 0; const go = (e) => { e && e.preventDefault(); const n = Date.now(); if (n - t < 400) return; t = n; close(); }; gb.onclick = go; gb.addEventListener('pointerup', go); } $('#gShop').onclick = () => { close(); Screens.shop(); };
     $('#gInfo').onclick = info; $('#gInfo2').onclick = info; $('#gShop2').onclick = () => { close(); Screens.shop(); }; $('#gPak').onclick = () => { close(); Screens.shop(); }; G.log = [];
@@ -96,6 +95,7 @@
   }
   // Oyundan çıkış her koşulda çalışmalı: animasyon, modal veya hata çıkışı engelleyemez
   function close() {
+    if (window.Rig) Rig.destroy(); // önceki oyunun karakter animasyonu ve efektleri durur
     Sound.theme('slot'); if (G.amb) { G.amb.destroy(); G.amb = null; }
     G.gen++; G.open = false; G.auto = 0; G.skip = true; G.spinning = false;
     try { $$('.bigwin,.multbadge,.bolt,.flash,.zcharge,.zimpact,.zring,.flymult,.fxi,.flyorb,.expandcol').forEach(e => e.remove()); } catch (e) { /* yoksay */ }
@@ -202,6 +202,7 @@
       const go = await UI.confirm('Bu bahis için yeterli jetonun yok. Mağazaya gitmek ister misin?', 'Mağaza'); if (go) { close(); Screens.shop(); }
       return;
     }
+    if (window.Rig && Rig.active()) Rig.spin();
     G.spinning = true; G.skip = false; G.speed = G.turbo ? 0.5 : 1; spinLabel(); clearLines(); unmark(); setWin(0); meter('L'); meter('R'); fsBar('');
     if (!me.unlimited) Screens.setBalance(me.balance - cost);
     Sound.play('spin'); Sound.vibrate(15); G.amb && G.amb.event('spin');
@@ -328,8 +329,9 @@
     pts.push([x1, y1]); return pts;
   }
   const pathD = (pts) => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
-  function heroPoint() { const h = $('.gchar .heroimg'); if (!h) return { x: innerWidth / 2, y: 60 }; const r = h.getBoundingClientRect(); return { x: r.left + r.width * 0.62, y: r.top + r.height * 0.42 }; }
+  function heroPoint() { if (window.Rig && Rig.active()) { const p = Rig.source(); if (p) return p; } const h = $('.gchar .heroimg'); if (!h) return { x: innerWidth / 2, y: 60 }; const r = h.getBoundingClientRect(); return { x: r.left + r.width * 0.62, y: r.top + r.height * 0.42 }; }
   async function zeusStrike(i, onImpact) {
+    if (window.Rig && Rig.active()) { const c = center(i); await Rig.strike([{ ...c, r: G.cell / 2 }], G.speed); onImpact && onImpact(); Sound.play('thunder'); await sleep(220 * G.speed); return; }
     const to = center(i), from = heroPoint(), sp = G.speed;
     // 1) yüklenme
     const orb = document.createElement('div'); orb.className = 'zcharge'; orb.style.cssText = `left:${from.x}px;top:${from.y}px`; document.body.appendChild(orb);
@@ -359,6 +361,7 @@
   // KRİSTAL PERİ: 1) asa kalkar ve yıldız parlar 2) kristal parçaları asadan süzülür 3) hedef sembol ışıldar
   // 4) kristal patlaması 5) çarpan (X) ancak patlamadan SONRA açılır — Zeus şimşeğinden tamamen farklı akış
   async function periStrike(i, onReveal) {
+    if (window.Rig && Rig.active()) { const c = center(i); await Rig.strike([{ ...c, r: G.cell / 2 }], G.speed); onReveal && onReveal(); await sleep(220 * G.speed); return; }
     const to = center(i), from = heroPoint(), sp = G.speed, k = SC();
     const hero = $('.gchar .hero'); hero && hero.classList.add('pwand');
     Sound.play('orb'); await sleep(260 * sp);
@@ -415,6 +418,7 @@
   // Büyük kazanç: "TEBRİKLER! KAZANDINIZ" — sayaç yükselirken seviye BIG → MEGA → SUPER → EPIC yükselir, DEVAM ET ile kapanır
   // Kazançta tema karakteri tepki verir (zıplar, parlar; büyük kazançta sallanır)
   function heroReact(kind) {
+    if (window.Rig && Rig.active()) Rig.react(kind);
     const sb = $('.skinbox'); if (sb) { sb.classList.remove('react'); void sb.offsetWidth; sb.classList.add('react'); setTimeout(() => sb.classList.remove('react'), 1400); }
     const h = $('.gchar .hero'); if (!h) return; h.classList.remove('react', 'reactbig'); void h.offsetWidth; h.classList.add(kind === 'big' ? 'reactbig' : 'react');
     setTimeout(() => h.classList.remove('react', 'reactbig'), 1400);
@@ -477,6 +481,8 @@
       const rem = new Set(st.removed); rem.forEach(i => G.boxes[i].firstElementChild.classList.add('win', ...(G.id === 'peri' ? ['psparkle'] : [])));
       running += st.wins.reduce((a, w) => a + w.pay, 0) * bet; setWin(Math.round(running), 'ZİNCİR');
       for (const w of st.wins) { const cells = [...rem].filter(i => prev[i] === w.s); floatWin(cells, Math.round(w.pay * bet)); logWin(w.s, w.n, Math.round(w.pay * bet)); }
+      // karakterin gücü yalnızca bu adımda gerçekten kazanan hücrelere gider
+      if (window.Rig && Rig.active() && !G.skip) { const arr = [...rem]; const pick = arr.filter((_, k) => k % Math.max(1, Math.ceil(arr.length / 3)) === 0).slice(0, 3); await Rig.strike(pick.map(i => ({ ...center(i), r: G.cell / 2 })), G.speed); }
       Sound.play('win'); await sleep(G.skip ? 120 : 480);
       rem.forEach((i, k) => { const s = G.boxes[i].firstElementChild; s.classList.remove('win', 'psparkle'); s.classList.add(G.id === 'zeus' ? 'zpop' : G.id === 'peri' ? 'ppop' : 'pop'); if (k % 2 === 0) { const c = center(i); UI.burst(c.x, c.y, 4, G.id === 'zeus' ? ['#fff', '#9fe8ff'] : undefined); } });
 
@@ -531,7 +537,7 @@
       shown = b.seqWin * bet + b.scPay * bet;
       if (b.seqWin) setWin(Math.round(b.seqWin * bet));
       const scPos = []; (b.steps.length ? b.steps[b.steps.length - 1].grid : b.grid).forEach((v, i) => { if (v === nSyms()) scPos.push(i); });
-      if (res.fs) { markWin(scPos); scPos.forEach(i => { const c = center(i); UI.burst(c.x, c.y, 16, ['#fff', '#ffd34d']); }); await sleep(900); unmark(); }
+      if (res.fs) { markWin(scPos); if (window.Rig && Rig.active()) await Rig.bonus(scPos.map(i => ({ ...center(i), r: G.cell / 2 }))); scPos.forEach(i => { const c = center(i); UI.burst(c.x, c.y, 16, ['#fff', '#ffd34d']); }); await sleep(900); unmark(); }
     }
     if (res.fs) {
       await overlayBanner(`${res.fs.count} ÜCRETSİZ DÖNÜŞ!`, res.fs.boost ? 'SÜPER: çarpanlar daha sık!' : b && b.scPay ? `Scatter ödülü: ${fmt(b.scPay * bet)}` : '', 2200, G.id === 'zeus' ? '⚡' : '🧚');
@@ -686,6 +692,7 @@
   /* Yalnızca SLOT_CONFIG.demo=true iken (tanıtım videosu / görsel test): sunucunun ürettiği örnek bir sonucu oynatır, bakiyeyi değiştirmez. */
   function demoResp(result, bet) { const me = App.me; return { result, win: Math.round(result.win * bet), balance: me.balance + (me.unlimited ? 0 : bet), xp: { xp: me.xp, level: me.level, into: me.xpInto, need: me.xpNeed, max: me.maxLevel, levelUp: null } }; }
   function queueDemo(list) { if (window.SLOT_CONFIG.demo) G.demo.push(...list); }
-  addEventListener('resize', () => { if (G.open && !G.spinning) { sizeGrid(); } });
+  // ekran boyutu değişince ızgara yeniden sığdırılır (dönüş sırasında da: tasarım kaplamasında çerçeve ölçeği değişir)
+  addEventListener('resize', () => { if (!G.open) return; if ($('.gscreen.skinned')) { fitGrid(); return; } if (!G.spinning) sizeGrid(); });
   window.Games = { open, close, isOpen: () => G.open, current: () => (G.open ? G.id : ''), busy: () => G.spinning, queueDemo, spin: () => spin() };
 })();
