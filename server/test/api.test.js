@@ -86,7 +86,7 @@ test('spin: bahis düşer, kazanç eklenir, XP sınırlı, defter tutarlı, tekr
   const { token, user } = await register('spinci');
   let bal = user.balance, xp = 0;
   for (let i = 0; i < 28; i++) {
-    const bet = [100, 200, 1000, 2000][i % 4];
+    const bet = [200, 400, 1000, 2000][i % 4];
     const r = await api('POST', '/api/spin', { game: ORDER[i % 7], bet, key: 'k' + i }, token);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.balance, bal - bet + r.body.win);
@@ -124,17 +124,17 @@ test('oyun bazlı RTP: profiller farklı, yönetici değiştirir, kayıt tutulur
   for (const s of done) assert.equal(Math.round(G[s.game].play(new FairRng(rot.revealed.serverSeed, s.fair.clientSeed, s.fair.nonce), true).win * 1000), s.win, s.game);
   await api('PUT', '/api/admin/games/vegas', { active: false }, adminTok);
   assert.ok(!(await api('GET', '/api/games')).body.games.some(x => x.id === 'vegas'));
-  assert.equal((await api('POST', '/api/spin', { game: 'vegas', bet: 100 }, token)).body.error, 'game_disabled');
+  assert.equal((await api('POST', '/api/spin', { game: 'vegas', bet: 200 }, token)).body.error, 'game_disabled');
   await api('PUT', '/api/admin/games/vegas', { active: true }, adminTok);
   await api('PUT', '/api/admin/games/zeus', { rtp: DEFAULT_RTP.zeus }, adminTok);
 });
 
 test('bonus satın alma ve yetersiz bakiye', async () => {
   const { token, user } = await register('alici2');
-  const cost = 20000; // bahis 100 → sabit, yuvarlak satın alma fiyatı
-  const r = await api('POST', '/api/spin', { game: 'zeus', bet: 100, buy: 'fs' }, token);
+  const cost = 20000; // bahis 200 → sabit, yuvarlak satın alma fiyatı
+  const r = await api('POST', '/api/spin', { game: 'zeus', bet: 200, buy: 'fs' }, token);
   assert.equal(r.body.cost, cost); assert.equal(r.body.balance, 50000 - cost + r.body.win); assert.ok(r.body.result.fs.spins.length >= 15);
-  assert.equal((await api('POST', '/api/spin', { game: 'vegas', bet: 100, buy: 'fs' }, token)).body.error, 'no_buy');
+  assert.equal((await api('POST', '/api/spin', { game: 'vegas', bet: 200, buy: 'fs' }, token)).body.error, 'no_buy');
   assert.equal((await api('POST', '/api/spin', { game: 'zeus', bet: 500000, buy: 'super' }, token)).status, 402);
   assert.equal(await ledgerSum(user.id), r.body.balance);
 });
@@ -216,7 +216,7 @@ test('şifremi unuttum: e-posta koduyla sıfırlama, kod tek kullanımlık', asy
 
 test('görevler, etkinlik, arkadaş ve hediye', async () => {
   const a = await register('ali'), b = await register('veli');
-  for (const g of ['zeus', 'misir', 'vegas']) await api('POST', '/api/spin', { game: g, bet: 100 }, a.token);
+  for (const g of ['zeus', 'misir', 'vegas']) await api('POST', '/api/spin', { game: g, bet: 200 }, a.token);
   const gq = (await api('GET', '/api/quests', null, a.token)).body.quests.find(q => q.type === 'games'); assert.equal(Number(gq.progress), 3);
   assert.equal((await api('POST', `/api/quests/${gq.id}/claim`, {}, a.token)).body.reward, 3000);
   const ev = (await api('POST', '/api/admin/events', { title: '2x XP', startsAt: clock - 1000, endsAt: clock + 3600e3, xpMult: 2, bonusCoins: 5000 }, adminTok)).body.id;

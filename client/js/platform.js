@@ -62,7 +62,7 @@
     stopPanelTimers(); P.panel = 'home';
     // Salon önbelleği: salon DOM'u zaten hazırsa yeniden kurma (12 canlı kart, görseller, dinleyiciler korunur) — anında açılır
     const m = $('#main');
-    if (localStorage.getItem('home_mode') !== 'hall') { okMenu(); return; }
+    if (P.menuMode) { okMenu(); return; }
     if (m && m.dataset.hall === '1' && m.querySelector('.g12')) {
       UI.show('main'); Screens.renderTop(); renderBadges(); return;
     }
@@ -196,8 +196,8 @@
     const st = S();
     switch (id) {
       case 'home': return home();
-      case 'menu': localStorage.setItem('home_mode', 'menu'); if ($('#main')) $('#main').dataset.hall = ''; return home();
-      case 'hall': localStorage.setItem('home_mode', 'hall'); if ($('#main')) $('#main').dataset.hall = ''; return home();
+      case 'menu': P.menuMode = true; if ($('#main')) $('#main').dataset.hall = ''; return home();
+      case 'hall': P.menuMode = false; if ($('#main')) $('#main').dataset.hall = ''; return home();
       case 'okey': case 'okey101': return Entry.open('okey101');
       case 'duz': return Entry.open('duz');
       case 'tavla': return Entry.open('tavla');

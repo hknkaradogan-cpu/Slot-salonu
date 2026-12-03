@@ -4,7 +4,7 @@
  * Sunucu adresi verildiğinde (SLOT_CONFIG.apiBase) bu dosya devre dışı kalır. */
 (function () {
   'use strict';
-  const BETS = [100, 200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000];
+  const BETS = [200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000];
   const BUY_PRICE = { fs: [20000, 40000, 100000, 200000, 300000, 500000, 1000000, 2000000, 3000000, 5000000, 50000000], super: [60000, 150000, 400000, 900000, 1500000, 3000000, 7000000, 15000000, 25000000, 50000000, 600000000] };
   const THEME = {
     zeus: ['Şimşek tanrısı · X çarpanları', 'SICAK'], misir: ['Firavun mezarı · genişleyen semboller', ''], vegas: ['Klasik meyveler · 777 wild', 'YENİ'],

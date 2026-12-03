@@ -40,7 +40,7 @@ test('bilet, günlük ödül bileti, Şans Çarkı (ücretsiz → biletle), baş
   const m = await me(a.token); assert.ok(m.user.tickets >= 5);
   clock += 24 * 3600e3 + 1000; assert.equal((await api('GET', '/api/wheel', null, a.token)).body.freeAvailable, true);
   // başarım: 10 spin
-  for (let i = 0; i < 10; i++) await api('POST', '/api/spin', { game: 'vegas', bet: 100 }, a.token);
+  for (let i = 0; i < 10; i++) await api('POST', '/api/spin', { game: 'vegas', bet: 200 }, a.token);
   const ach = (await api('GET', '/api/achievements', null, a.token)).body.achievements; const s10 = ach.find(x => x.id === 'spin10'); assert.equal(s10.done, true);
   assert.equal((await api('POST', '/api/achievements/spin100/claim', {}, a.token)).body.error, 'not_done');
   const c = await api('POST', '/api/achievements/spin10/claim', {}, a.token); assert.equal(c.body.coins, 2000);
@@ -69,7 +69,7 @@ test('Turnuva: günlük/haftalık oluşur, katılım (bilet), spin puanı, biti�
   assert.equal((await api('POST', `/api/tournaments/${daily.id}/join`, {}, a.token)).body.error, 'joined');
   const t0 = (await me(b.token)).user.tickets; assert.equal((await api('POST', `/api/tournaments/${weekly.id}/join`, {}, b.token)).status, 200); assert.equal((await me(b.token)).user.tickets, t0 - 1);
   await api('POST', `/api/tournaments/${daily.id}/join`, {}, b.token);
-  let won = 0; for (let i = 0; i < 40 && !won; i++) { const s = await api('POST', '/api/spin', { game: 'altin', bet: 100 }, a.token); won += s.body.win || 0; }
+  let won = 0; for (let i = 0; i < 40 && !won; i++) { const s = await api('POST', '/api/spin', { game: 'altin', bet: 200 }, a.token); won += s.body.win || 0; }
   assert.ok(won > 0, 'en az bir kazanç');
   const lb = (await api('GET', `/api/tournaments/${daily.id}`, null, a.token)).body; assert.ok(lb.me.score > 0); assert.equal(lb.top[0].username, 'soc_tr');
   const before = (await me(a.token)).user.balance;
@@ -107,7 +107,7 @@ test('Yönetici: hediye (jeton+bilet+bildirim), turnuva oluştur/bitir, sohbet s
   const b1 = (await me(p.token)).user; assert.equal(b1.balance, b0.balance + 5000); assert.equal(b1.tickets, b0.tickets + 3);
   const t = await api('POST', '/api/admin/tournaments', { title: 'Hafta Sonu Kupası', game: 'slots', hours: 2, prizes: [7000] }, adm); assert.equal(t.status, 200);
   await api('POST', `/api/tournaments/${t.body.id}/join`, {}, p.token);
-  let w = 0; for (let i = 0; i < 40 && !w; i++) w += (await api('POST', '/api/spin', { game: 'altin', bet: 100 }, p.token)).body.win || 0;
+  let w = 0; for (let i = 0; i < 40 && !w; i++) w += (await api('POST', '/api/spin', { game: 'altin', bet: 200 }, p.token)).body.win || 0;
   const bb = (await me(p.token)).user.balance;
   assert.equal((await api('POST', `/api/admin/tournaments/${t.body.id}/end`, {}, adm)).status, 200);
   assert.equal((await me(p.token)).user.balance, bb + 7000);

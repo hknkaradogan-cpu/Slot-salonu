@@ -14,7 +14,7 @@ import { createMailer } from './mailer.js';
 import SCHEMA_SQL from './schema.sql.js';
 
 const { err } = C;
-export const BETS = [100, 200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000];
+export const BETS = [200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000];
 // Bonus satın alma fiyatları: bahis kademesine göre sabit, yuvarlak tutarlar (en sondaki MAX bahis)
 export const BUY_PRICE = {
   fs: [20000, 40000, 100000, 200000, 300000, 500000, 1000000, 2000000, 3000000, 5000000, 50000000],
