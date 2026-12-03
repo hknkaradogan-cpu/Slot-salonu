@@ -366,21 +366,47 @@
   }
   async function wheel(body) {
     const w = await Api.get('/api/wheel'); const N = w.segments.length, seg = 360 / N;
-    const cols = ['#ff4d6d', '#ffd34d', '#7dff6b', '#7fd8ff', '#ff9ae8', '#b37aff', '#ff9a3c', '#3ce0c8', '#ffe066', '#ff5ac8'];
-    const grad = w.segments.map((s, i) => `${cols[i % cols.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
-    body.innerHTML = `<div class="whw"><div class="whwrap"><div class="whptr">▼</div><div class="wheel" id="whl" style="background:conic-gradient(${grad})">${w.segments.map((s, i) => `<span style="transform:rotate(${i * seg + seg / 2}deg)"><b>${esc(s.label)}</b></span>`).join('')}<i class="whhub">🎡</i></div></div>
-      <div class="whside"><h3 class="gold">ŞANS ÇARKI</h3><p>${w.freeAvailable ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w.nextFreeAt - Date.now())}</b> sonra`}</p>
-        <button class="btn green block big" id="whGo">${w.freeAvailable ? 'ÜCRETSİZ ÇEVİR' : 'ÇEVİR · 1 🎟️'}</button><p class="small muted">Biletin: ${fmt(S().me.tickets || 0)} · Sonuç sunucuda güvenli rastgele sayıyla belirlenir.</p><div id="whRes"></div></div></div>`;
-    $('#whGo').onclick = (e) => { e.stopPropagation(); guard($('#whGo'), async () => {
-      const r = await Api.post('/api/wheel/spin', { useTicket: !w.freeAvailable }); Sound.play('spin');
-      const el = $('#whl'); const target = 360 * 6 + (360 - (r.index * seg + seg / 2));
-      el.style.transition = 'none'; el.style.transform = 'rotate(0deg)'; void el.offsetWidth;
-      el.style.transition = 'transform 4.2s cubic-bezier(.12,.75,.15,1)'; el.style.transform = `rotate(${target}deg)`;
-      await new Promise(res => setTimeout(res, 4300));
-      Sound.play('bigwin'); UI.coinShower(25); $('#whRes').innerHTML = `<div class="whwin">🎉 ${esc(r.prize.label)}${r.prize.coins ? ' jeton' : ''} kazandın!</div>`;
+    const COL = [['#2b4fd0', '#0e1f6e'], ['#ffd34d', '#c98a0c'], ['#1fb14e', '#0a5a22'], ['#e8463f', '#7a1410'], ['#8a55f0', '#3a1590'], ['#25b8d8', '#0a5a72']];
+    const C = 150, R = 124, r0 = 30, rad = (d) => (d - 90) * Math.PI / 180;
+    const pt = (r, d) => [C + r * Math.cos(rad(d)), C + r * Math.sin(rad(d))];
+    const defs = COL.map((c, k) => `<radialGradient id="whg${k}" cx="50%" cy="50%" r="50%"><stop offset="25%" stop-color="${c[1]}"/><stop offset="100%" stop-color="${c[0]}"/></radialGradient>`).join('');
+    const sectors = w.segments.map((sg, i) => {
+      const a0 = i * seg, a1 = (i + 1) * seg, [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0), k = i % COL.length;
+      const mid = a0 + seg / 2, ticket = /bilet/i.test(sg.label), dark = k === 1;
+      const [tx, ty] = pt(R - 10, mid);
+      return `<g class="whs" data-i="${i}"><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z" fill="url(#whg${k})" stroke="#fff3c4" stroke-opacity=".55" stroke-width="1.2"/>
+        <g transform="translate(${tx} ${ty}) rotate(${mid - 90 + 180})"><text x="0" y="1" text-anchor="start" dominant-baseline="middle" class="whtx${dark ? ' dk' : ''}">${ticket ? '🎟 ' : ''}${esc(String(sg.label).replace(/\s*bilet/i, ''))}</text></g></g>`;
+    }).join('');
+    const bulbs = Array.from({ length: 24 }, (_, i) => { const [bx, by] = pt(137, i * 15); return `<circle cx="${bx}" cy="${by}" r="3.2" class="whb ${i % 2 ? 'a' : 'b'}"/>`; }).join('');
+    const svg = `<svg viewBox="0 0 300 300" class="whsvg"><defs>${defs}<linearGradient id="whrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a21c"/><stop offset="1" stop-color="#8a5a0c"/></linearGradient>
+      <radialGradient id="whhub" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".6" stop-color="#e0a21c"/><stop offset="1" stop-color="#8a5a0c"/></radialGradient></defs>
+      <circle cx="150" cy="150" r="148" fill="url(#whrim)"/><circle cx="150" cy="150" r="132" fill="#0b1236"/>
+      <g id="whrot" class="whrot">${sectors}</g>
+      <circle cx="150" cy="150" r="131" fill="none" stroke="#ffe28a" stroke-width="2"/>${bulbs}
+      <circle cx="150" cy="150" r="30" fill="url(#whhub)" stroke="#fff3c4" stroke-width="2"/></svg>`;
+    const prizes = w.segments.map(sg => `<span>${/bilet/i.test(sg.label) ? '🎟 ' : '<i class="hcoin"></i>'}${esc(String(sg.label).replace(/\s*bilet/i, ''))}</span>`).join('');
+    const free = () => w.freeAvailable;
+    body.innerHTML = `<div class="whw"><div class="whwrap">${svg}<svg class="whptr" viewBox="0 0 40 52"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#a80f16"/></linearGradient></defs><path d="M20 50 2 14A19 19 0 1 1 38 14Z" fill="url(#pg)" stroke="#ffe28a" stroke-width="3"/><circle cx="20" cy="17" r="6" fill="#fff3c4"/></svg><button class="whhubb" id="whHub" aria-label="Çevir">ÇEVİR</button></div>
+      <div class="whside"><h3 class="gold">ŞANS ÇARKI</h3>
+        <div class="whinfo">${free() ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w.nextFreeAt - Date.now())}</b> sonra`}</div>
+        <div class="whtick">🎟 Biletin: <b id="whTk">${fmt(S().me.tickets || 0)}</b></div>
+        <button class="whgo" id="whGo">${free() ? '▶ ÜCRETSİZ ÇEVİR' : '▶ ÇEVİR · 1 🎟'}</button>
+        <div class="whprz">${prizes}</div><div id="whRes"></div></div></div>`;
+    const spin = (e) => { e && e.stopPropagation(); guard($('#whGo'), async () => {
+      const r = await Api.post('/api/wheel/spin', { useTicket: !free() }); Sound.play('spin');
+      const el = $('#whrot'); const target = 360 * 7 + (360 - (r.index * seg + seg / 2));
+      $$('.whs', body).forEach(x => x.classList.remove('win')); $('#whRes').innerHTML = ''; $('.whw').classList.add('spinning');
+      el.style.transition = 'none'; el.style.transform = 'rotate(0deg)'; void el.getBoundingClientRect();
+      el.style.transition = 'transform 5.2s cubic-bezier(.1,.78,.12,1)'; el.style.transform = `rotate(${target}deg)`;
+      await new Promise(res => setTimeout(res, 5300));
+      $('.whw').classList.remove('spinning');
+      const ws = body.querySelector(`.whs[data-i="${r.index}"]`); ws && ws.classList.add('win');
+      Sound.play('bigwin'); UI.coinShower(30);
+      $('#whRes').innerHTML = `<div class="whwin"><small>TEBRİKLER</small><b>🎉 ${esc(r.prize.label)}${r.prize.coins ? ' jeton' : ''}</b></div>`;
       Screens.setBalance(r.balance, true); await Screens.refresh(); renderBadges();
-      $('#whGo').textContent = 'ÇEVİR · 1 🎟️'; w.freeAvailable = false;
+      try { const w2 = await Api.get('/api/wheel'); w.freeAvailable = w2.freeAvailable; const inf = $('.whinfo'); if (inf) inf.innerHTML = w2.freeAvailable ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w2.nextFreeAt - Date.now())}</b> sonra`; } catch (e) { w.freeAvailable = false; } $('#whGo').textContent = free() ? '▶ ÜCRETSİZ ÇEVİR' : '▶ ÇEVİR · 1 🎟'; const tk = $('#whTk'); if (tk) tk.textContent = fmt(S().me.tickets || 0);
     }); };
+    $('#whGo').onclick = spin; $('#whHub').onclick = spin;
   }
   async function puzzle(body, size) {
     size = size || 3;
