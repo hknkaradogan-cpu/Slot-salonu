@@ -292,7 +292,7 @@ export function registerOkey(A) {
   function viewFor(T, id, uid, t) {
     const me = seatOf(T, uid);
     const v = TB.view(T, me >= 0 ? me : null, t); v.id = id; v.code = T.cfg.private ? T.code : null; v.owner = T.owner === uid;
-    v.payouts = T.payouts || null; v.locked = !!T.passHash; v.xpGain = T.xpGain || null; v.chat = (T.chat || []).slice(-8);
+    v.payouts = T.payouts || null; v.locked = !!T.passHash; v.xpGain = T.xpGain || null; v.chat = (T.chat || []).slice(-8).map(c => ({ s: c.s, m: c.m, x: c.x, v: c.v, at: c.at }));
     return v;
   }
   r('GET', '/api/okey/:id', authLite, async (ctx) => {
@@ -335,12 +335,40 @@ export function registerOkey(A) {
   }
 
   r('POST', '/api/okey/:id/chat', auth, async (ctx) => {
-    limit(ctx, 'okc:' + ctx.user.id, 4, 10e3);
-    const id = int(ctx.params.id, 'id', 1), k = int(ctx.body.msg, 'msg', 0, CHAT.length - 1);
+    limit(ctx, 'okc:' + ctx.user.id, 6, 10e3);
+    const id = int(ctx.params.id, 'id', 1);
+    // canlı sohbet: serbest metin (en çok 80 karakter, bağlantı/kontrol karakteri ayıklanır) ya da hazır mesaj
+    let entry;
+    if (typeof ctx.body.text === 'string') {
+      const x = ctx.body.text.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/https?:\/\/\S+|www\.\S+/gi, '…').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!x) throw err(400, 'empty');
+      entry = { x };
+    } else entry = { m: int(ctx.body.msg, 'msg', 0, CHAT.length - 1) };
     return withTable(id, async (T) => {
       const s = seatOf(T, ctx.user.id); if (s < 0) throw err(403, 'not_seated');
-      T.chat = (T.chat || []).concat({ s, m: k, at: now() }).slice(-20); T.seq++;
+      T.chat = (T.chat || []).concat({ s, ...entry, at: now() }).slice(-30); T.seq++;
       return { changed: true, result: { ok: true } };
+    });
+  });
+
+  // sesli sohbet: bas-konuş kısa ses kaydı (en çok ~4 sn / 60 KB); masadakiler yeni kaydı çekip çalar
+  r('POST', '/api/okey/:id/voice', auth, async (ctx) => {
+    limit(ctx, 'okv:' + ctx.user.id, 5, 15e3);
+    const id = int(ctx.params.id, 'id', 1), a = String(ctx.body.audio || ''), mime = String(ctx.body.mime || 'audio/webm').slice(0, 40);
+    if (!/^[A-Za-z0-9+/=]+$/.test(a) || a.length < 200 || a.length > 80000 || !/^audio\/(webm|ogg|mp4|mpeg|aac|3gpp)/.test(mime)) throw err(400, 'bad_audio');
+    return withTable(id, async (T) => {
+      const s = seatOf(T, ctx.user.id); if (s < 0) throw err(403, 'not_seated');
+      T.voiceSeq = (T.voiceSeq || 0) + 1; T.voice = (T.voice || []).concat({ n: T.voiceSeq, s, mime, a, at: now() }).slice(-3);
+      T.chat = (T.chat || []).concat({ s, v: T.voiceSeq, at: now() }).slice(-30); T.seq++;
+      return { changed: true, result: { ok: true, n: T.voiceSeq } };
+    });
+  });
+  r('GET', '/api/okey/:id/voice/:n', auth, async (ctx) => {
+    const id = int(ctx.params.id, 'id', 1), n = int(ctx.params.n, 'n', 1);
+    return withTable(id, async (T) => {
+      if (seatOf(T, ctx.user.id) < 0) throw err(403, 'not_seated');
+      const c = (T.voice || []).find(x => x.n === n); if (!c) throw err(404, 'gone');
+      return { changed: false, result: { s: c.s, mime: c.mime, audio: c.a } };
     });
   });
 

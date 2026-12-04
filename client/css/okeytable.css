@@ -153,3 +153,24 @@
 .totwin .tw2 b{font:900 44px/1 "SpCond6","SpCond",Impact,sans-serif;color:#ffd34d;text-shadow:0 3px 0 #7a4a00,0 0 18px rgba(255,200,60,.6)}
 .totwin .coin{width:34px;height:34px}
 @keyframes twIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* açılan sayı: profil plakasında sade rakam (AÇTI yazısı yok) */
+#okeyRoot .okstage .okopb{display:none!important}
+#okeyRoot .okstage .okopn{font-style:normal;font-weight:900;font-size:12px;line-height:1;color:#3a2200;background:linear-gradient(180deg,#ffe28a,#f0a91c);border-radius:9px;padding:3px 7px;box-shadow:0 1px 0 #7a4a00;margin-left:6px;white-space:nowrap;flex:0 0 auto}
+#okeyRoot .okstage .okopn.pr{color:#fff;background:linear-gradient(180deg,#4aa3ff,#1f6fd1);box-shadow:0 1px 0 #0c3f86}
+#okeyRoot .okstage .okseat.side .okopn{display:block;margin:2px auto 0;font-size:11px}
+#okeyRoot .okstage .okseat.me .okopn{font-size:11px;padding:2px 6px;margin-left:4px}
+/* ıstaka taşları daha küçük */
+#okeyRoot .okstage .okrack .otile{width:34px!important;height:42px!important}
+#okeyRoot .okstage .okrack .otile span{font-size:23px!important}
+#okeyRoot .okstage .okrack{grid-template-rows:46px 46px!important}
+#okeyRoot .okstage .okrack::after{top:51px!important}
+#okeyRoot .okstage .okrack{left:181px!important;width:600px!important;grid-template-columns:repeat(15,39px)!important;height:108px!important}
+#okeyRoot .okstage .okslot{width:39px!important;height:46px!important}
+#okeyRoot .okstage .okracksig{font-size:9px!important}
+/* YouTube mini oynatıcı + canlı sohbet */
+#ytBox{position:fixed;right:8px;bottom:8px;width:210px;z-index:9000;background:#000;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.6);overflow:hidden;display:none}
+#ytBox .ythd{display:flex;align-items:center;gap:4px;padding:3px 6px;background:#c4161c;color:#fff;font:700 11px/1 Arial,sans-serif}
+#ytBox .ythd span{flex:1}#ytBox .ythd button{background:rgba(0,0,0,.3);color:#fff;border:0;border-radius:6px;width:22px;height:18px;font-size:11px}
+#ytBox iframe{display:block;width:210px;height:118px;border:0}#ytBox.min iframe{height:0}
+.okchlog{max-height:120px;overflow:auto;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;font-size:13px}
+.okchl{padding:2px 0}.okchl b{color:#ffd34d;margin-right:4px}

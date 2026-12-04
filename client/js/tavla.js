@@ -265,7 +265,7 @@
   function exit() { stop(); Screens.go('home'); }
   function menu() {
     modal(`<h3 class="gold">Menü</h3><div class="list"><button class="btn ghost block" data-x="rules">📖 Kurallar</button><button class="btn ghost block" data-x="sound">${Sound.get().sound ? '🔇 Sesi Kapat' : '🔊 Sesi Aç'}</button><button class="btn red block" data-x="leave">⟵ Masadan Çık</button></div>`, {
-      onOpen(m) { $$('[data-x]', m).forEach(b => b.onclick = () => { const x = b.dataset.x; closeModal(); if (x === 'rules') rulesModal(); if (x === 'sound') Sound.set('sound', !Sound.get().sound); if (x === 'leave') leave(); }); } });
+      onOpen(m) { $$('[data-x]', m).forEach(b => b.onclick = () => { const x = b.dataset.x; closeModal(); if (x === 'rules') rulesModal(); if (x === 'sound') { const on = !(Sound.get().sound || Sound.get().music); Sound.set('sound', on); Sound.set('music', on); } if (x === 'leave') leave(); }); } });
   }
   async function invite() {
     let fr = []; try { fr = (await Api.get('/api/friends')).friends; } catch (e) { /* */ }

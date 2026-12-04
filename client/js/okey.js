@@ -425,11 +425,11 @@
     const tag = x.bot ? '<i class="okbot">BOT</i>' : x.left ? '<i class="okbot">AYRILDI</i>' : x.away ? '<i class="okbot">OTO</i>' : '';
     const score = `<span class="okscore ${v.totals[s] < 0 ? 'neg' : ''}">${v.totals[s] > 0 ? '+' : ''}${v.totals[s]}</span>`;
     const opened = '';
-    const opb = op ? `<i class="okopb ${op.route === 'pairs' ? 'pr' : ''}" data-k="${s}-${op.route}-${op.value}">${op.route === 'pairs' ? op.value + ' ÇİFT' : 'AÇTI ' + op.value}</i>` : '';
+    const opb = '', opn = op ? `<i class="okopn ${op.route === 'pairs' ? 'pr' : ''}" data-k="${s}-${op.route}-${op.value}">${op.route === 'pairs' ? op.value + ' çift' : op.value}</i>` : '';
     el.className = `${base} ${turn ? 'turn' : ''} ${x.left ? 'left' : ''}`;
     const av = `<div class="okav" style="--sc:${SEATCOL[s]}"><span>${AVATARS[x.avatar] || UI.AVATARS[0]}</span><svg class="okring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg>${opb}</div>`;
-    if (p === 1 || p === 3) setHtml(el, `${av}<div class="okvname">${esc(x.name)}</div>${tag}<div class="okside-b">${opened}${score}${H ? `<span class="okcnt2"><i class="tico"></i>${H.counts[s]}</span>` : ''}</div>${team ? `<small class="okteam">${team}</small>` : ''}`);
-    else setHtml(el, `${av}<div class="oknm"><b>${esc(x.name)}</b>${tag}<small>Sv${x.level}${team ? ' · ' + team : ''}${H && p !== 0 ? ' · <i class="tico"></i>' + H.counts[s] : ''}</small></div>${opened}${score}`);
+    if (p === 1 || p === 3) setHtml(el, `${av}<div class="okvname">${esc(x.name)}</div>${tag}<div class="okside-b">${opn}${score}${H ? `<span class="okcnt2"><i class="tico"></i>${H.counts[s]}</span>` : ''}</div>${team ? `<small class="okteam">${team}</small>` : ''}`);
+    else setHtml(el, `${av}<div class="oknm"><b>${esc(x.name)}</b>${tag}<small>Sv${x.level}${team ? ' · ' + team : ''}${H && p !== 0 ? ' · <i class="tico"></i>' + H.counts[s] : ''}</small></div>${opn}${score}`);
   }
   function renderDiscards() {
     const v = O.v, H = v.hand;
@@ -570,7 +570,7 @@
     }
     if (H.log.length) O.lastLog = H.log[H.log.length - 1].k;
     if (prev && prev.hand && prev.hand.turn !== H.turn && H.turn === v.me && v.status === 'playing') { Sound.play('orb'); Sound.vibrate && Sound.vibrate(40); }
-    const ch = (v.chat || []).filter(c => c.at > O.lastChat); if (ch.length) { O.lastChat = ch[ch.length - 1].at; if (prev) ch.forEach(c => bubble(c.s, CHAT[c.m])); }
+    const ch = (v.chat || []).filter(c => c.at > O.lastChat); if (ch.length) { O.lastChat = ch[ch.length - 1].at; if (prev) ch.forEach(c => { if (c.v) { if (c.s !== v.me) playVoice(c.v, c.s); else bubble(c.s, '🎤 …'); } else bubble(c.s, c.x || CHAT[c.m]); }); }
   }
   function bubble(s, text) {
     const b = document.createElement('div'); b.className = 'okbubble p' + pos(s); b.textContent = text; $('#okBubbles').appendChild(b); setTimeout(() => b.remove(), 3500);
@@ -695,6 +695,16 @@
     const r = await act({ type: 'add', tile: id, meld: meldId, side: OR.addToMeld(m, id, K, side) ? side : undefined }); if (r) Sound.play('pop');
   }
 
+  /** Taşı (okey dahil) masanın boş bir yerine bırakınca: kabul eden ilk pere işler (okey seride sona, perde eksik renge). */
+  async function toBoard(id) {
+    const H = O.v.hand, K = OR.kit(H.okey);
+    if (!playPhase()) { renderRack(); return toast('Sıra sende değil.', true); }
+    if (!H.opened[O.v.me]) { renderRack(); return toast('İşlemek için önce elini açmalısın.', true); }
+    const m = H.melds.find(x => x.tiles.some((t, i) => OR.canRetrieve(x, i, id, K))) || H.melds.find(x => x.kind === 'set' && OR.addToMeld(x, id, K)) || H.melds.find(x => OR.addToMeld(x, id, K));
+    if (!m) { renderRack(); return toast(K.isJoker(id) ? 'Okey şu an hiçbir pere eklenemiyor (perler dolu).' : 'Bu taş masadaki hiçbir pere işlenemez.', true); }
+    return toMeld(id, m.id, undefined);
+  }
+
   /* ---------- dokunma / sürükleme ---------- */
   function bindPointer() {
     const st = $('#okStage');
@@ -733,6 +743,7 @@
         else if (tgt.zone === 'discard') discard(D.id);
         else if (tgt.zone === 'finish') finishDuz(D.id);
         else if (tgt.meld != null) toMeld(D.id, tgt.meld, tgt.side);
+        else if (tgt.board) toBoard(D.id);
         else renderRack();
       } else if (D.kind === 'pile') drawTo(tgt.slot != null && O.slots[tgt.slot] == null ? tgt.slot : null);
       else if (D.kind === 'take') takeTo(tgt.slot != null && O.slots[tgt.slot] == null ? tgt.slot : null);
@@ -756,6 +767,7 @@
     const el = document.elementFromPoint(cx, cy); const out = {}; if (!el) return out;
     const slot = el.closest('.okslot'); if (slot) out.slot = +slot.dataset.slot;
     const z = el.closest('[data-zone]'); if (z) out.zone = z.dataset.zone;
+    if (el.closest('#okMelds,#okPairBox,.okarea,.okpairbox')) out.board = true;
     const m = el.closest('[data-meld]'); if (m) { out.meld = +m.dataset.meld; const mi = el.closest('[data-mi]'); const n = m.querySelectorAll('[data-mi]').length; out.side = mi ? (+mi.dataset.mi < n / 2 ? 'L' : 'R') : 'R'; }
     return out;
   }
@@ -779,8 +791,8 @@
   function menuModal() {
     modal(`<h3 class="gold">Menü</h3><div class="list">
       <button class="btn ghost block" data-x="scores">📊 Puan Tablosu</button><button class="btn ghost block" data-x="rules">📖 Kurallar</button>
-      <button class="btn ghost block" data-x="sound">${Sound.get().sound ? '🔇 Sesi Kapat' : '🔊 Sesi Aç'}</button><button class="btn red block" data-x="leave">⟵ Masadan Çık</button></div>`, {
-      onOpen(m) { $$('[data-x]', m).forEach(b => b.onclick = () => { const x = b.dataset.x; closeModal(); if (x === 'scores') scoresModal(); if (x === 'rules') rulesModal(); if (x === 'sound') Sound.set('sound', !Sound.get().sound); if (x === 'leave') leaveTable(); }); },
+      <button class="btn ghost block" data-x="sound">${Sound.get().sound || Sound.get().music ? '🔇 Sesi Kapat (efekt + müzik)' : '🔊 Sesi Aç'}</button><button class="btn ghost block" data-x="yt">▶ YouTube Müzik</button><button class="btn red block" data-x="leave">⟵ Masadan Çık</button></div>`, {
+      onOpen(m) { $$('[data-x]', m).forEach(b => b.onclick = () => { const x = b.dataset.x; closeModal(); if (x === 'scores') scoresModal(); if (x === 'rules') rulesModal(); if (x === 'sound') { const on = !(Sound.get().sound || Sound.get().music); Sound.set('sound', on); Sound.set('music', on); if (!on && window.YTMusic) YTMusic.pause(); toast(on ? 'Ses açıldı' : 'Ses kapatıldı'); } if (x === 'yt') window.YTMusic && YTMusic.open(); if (x === 'leave') leaveTable(); }); },
     });
   }
   async function buyModal() {
@@ -789,9 +801,50 @@
       onOpen(m) { $$('[data-buy]', m).forEach(b => b.onclick = () => { closeModal(); window.Billing && Billing.buy(b.dataset.buy, r.billingAccountId); }); },
     });
   }
+  /* ---------- canlı + sesli sohbet ---------- */
+  const voiceQ = []; let voicePlaying = false;
+  async function playVoice(n, seat) {
+    voiceQ.push({ n, seat }); if (voicePlaying) return; voicePlaying = true;
+    while (voiceQ.length) {
+      const it = voiceQ.shift();
+      try {
+        const r = await Api.get(`/api/okey/${O.id}/voice/${it.n}`); bubble(it.seat, '🎤 konuşuyor…');
+        const a = new Audio(`data:${r.mime};base64,${r.audio}`); a.volume = 1;
+        await new Promise((res) => { a.onended = res; a.onerror = res; a.play().catch(res); setTimeout(res, 6000); });
+      } catch (e) { /* kayıt süresi dolmuş olabilir */ }
+    }
+    voicePlaying = false;
+  }
+  const sendChat = async (body) => { try { await Api.post(`/api/okey/${O.id}/chat`, body); poll(true); } catch (e) { toast(e.message, true); } };
   function chatModal() {
-    modal(`<h3 class="gold">💬 Hızlı Mesaj</h3><div class="row wrap" style="justify-content:center">${CHAT.map((c, i) => `<button class="btn ghost sm" data-c="${i}">${c}</button>`).join('')}</div>`, {
-      onOpen(m) { $$('[data-c]', m).forEach(b => b.onclick = async () => { closeModal(); try { await Api.post(`/api/okey/${O.id}/chat`, { msg: +b.dataset.c }); poll(true); } catch (e) { toast(e.message, true); } }); },
+    const h = (O.v.chat || []).map(c => { const nm = O.v.seats[c.s] ? O.v.seats[c.s].name : '?'; return `<div class="okchl"><b>${esc(nm)}</b> ${c.v ? '🎤 sesli mesaj' : esc(c.x || CHAT[c.m] || '')}</div>`; }).join('') || '<div class="okchl muted">Henüz mesaj yok.</div>';
+    modal(`<h3 class="gold">💬 Canlı Sohbet</h3><div class="okchlog">${h}</div>
+      <div class="row" style="gap:6px;margin:8px 0"><input id="okChIn" class="input" maxlength="80" placeholder="Mesaj yaz…" style="flex:1"><button class="btn green sm" id="okChGo">Gönder</button></div>
+      <button class="btn gold block" id="okVoice" style="touch-action:none;user-select:none">🎤 Basılı tut & konuş (sesli sohbet)</button>
+      <div class="row wrap" style="justify-content:center;margin-top:8px">${CHAT.map((c, i) => `<button class="btn ghost sm" data-c="${i}">${c}</button>`).join('')}</div>`, {
+      onOpen(m) {
+        $$('[data-c]', m).forEach(b => b.onclick = () => { closeModal(); sendChat({ msg: +b.dataset.c }); });
+        const inp = $('#okChIn', m), go = () => { const t = inp.value.trim(); if (!t) return; closeModal(); sendChat({ text: t }); };
+        $('#okChGo', m).onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+        const vb = $('#okVoice', m); let rec = null, chunks = [], stream = null, t0 = 0, timer = null;
+        const stop = () => { clearTimeout(timer); if (rec && rec.state === 'recording') rec.stop(); };
+        const start = async (e) => {
+          e.preventDefault(); if (rec) return;
+          if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Bu cihaz sesli sohbeti desteklemiyor.', true);
+          try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (x) { return toast('Mikrofon izni verilmedi.', true); }
+          const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t));
+          rec = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 16000 }); chunks = []; t0 = Date.now();
+          rec.ondataavailable = (ev) => ev.data && ev.data.size && chunks.push(ev.data);
+          rec.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop()); const mt = (rec.mimeType || mime || 'audio/webm').split(';')[0]; rec = null; vb.textContent = '🎤 Basılı tut & konuş (sesli sohbet)'; vb.classList.remove('red');
+            if (Date.now() - t0 < 500 || !chunks.length) return;
+            const blob = new Blob(chunks, { type: mt }), buf = new Uint8Array(await blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+            try { await Api.post(`/api/okey/${O.id}/voice`, { audio: btoa(bin), mime: mt }); toast('Sesli mesaj gönderildi 🎤'); poll(true); } catch (x) { toast(x.message, true); }
+          };
+          rec.start(); vb.textContent = '🔴 Konuşuyorsun… bırakınca gider'; vb.classList.add('red'); timer = setTimeout(stop, 4000);
+        };
+        vb.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => vb.addEventListener(ev, stop));
+      },
     });
   }
   async function inviteModal() {

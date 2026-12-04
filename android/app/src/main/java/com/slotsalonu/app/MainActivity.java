@@ -7,6 +7,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -55,7 +58,19 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            // Sesli sohbet: WebView mikrofon istediğinde Android izni (bir kez sorulur) ile birlikte ver
+            @Override public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean mic = false;
+                    for (String r : request.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) mic = true;
+                    if (!mic) { request.deny(); return; }
+                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        pendingMic = request; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7701);
+                    } else request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                });
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -66,6 +81,9 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                // YouTube müzik oynatıcısı (gömülü iframe) uygulama içinde kalır
+                String h = u.getHost() == null ? "" : u.getHost();
+                if (!request.isForMainFrame() && (h.endsWith("youtube.com") || h.endsWith("youtube-nocookie.com") || h.endsWith("google.com") || h.endsWith("ytimg.com"))) return false;
                 // Dış bağlantılar (e-posta doğrulama, gizlilik sayfası vb.) tarayıcıda açılır; yalnızca güvenli şemalar
                 String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
                 if (!sc.equals("https") && !sc.equals("mailto")) return true;
@@ -142,5 +160,14 @@ public class MainActivity extends Activity {
         if (billing != null) billing.destroy();
         if (webView != null) { webView.removeJavascriptInterface("AndroidBilling"); webView.removeJavascriptInterface("AndroidUpdate"); webView.removeJavascriptInterface("AndroidApp"); webView.destroy(); }
         super.onDestroy();
+    }
+
+    private PermissionRequest pendingMic;
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 7701 && pendingMic != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else pendingMic.deny();
+            pendingMic = null;
+        }
     }
 }
