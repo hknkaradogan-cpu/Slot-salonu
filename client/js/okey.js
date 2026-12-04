@@ -190,7 +190,7 @@
         <button class="okbuy" id="okBuy">$ SATIN AL</button>
         <button class="okic" id="okMenu" title="Menü">▾</button>
       </div>
-      <div class="okarea"><div class="oklogo">SPINOVA</div><div class="okinfo" id="okInfo"></div><div class="okevt" id="okEvt"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
+      <div class="okarea"><div class="oklogo">SPINOVA<small>By-Hkn</small></div><div class="okinfo" id="okInfo"></div><div class="okevt" id="okEvt"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
       <div class="okpairbox" id="okPairBox"></div><div class="okturnbar" id="okTurnBar"><i></i><span></span></div><div class="okchips" id="okChips"></div>
       <div class="okseat side" data-pos="3"></div><div class="okseat side right" data-pos="1"></div>
       <div class="okdisc" data-dpos="2"></div><div class="okdisc" data-dpos="1"></div><div class="okdisc" data-dpos="3" data-zone="take"></div><div class="okdisc mine" data-dpos="0" data-zone="discard"></div>

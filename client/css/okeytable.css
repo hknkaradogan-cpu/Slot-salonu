@@ -144,3 +144,4 @@
 #okeyRoot .okstage .okwait{left:154px!important;top:33px!important;width:444px!important;height:285px!important}
 #okeyRoot .okstage.waiting #okOpenRun,#okeyRoot .okstage.waiting #okOpenPair,#okeyRoot .okstage.waiting #okCommit,#okeyRoot .okstage.waiting #okUndo,#okeyRoot .okstage.waiting #okFinish{display:none!important}
 #okeyRoot .okstage.duz .okpairbox{display:none}
+.oklogo small{display:block;text-align:center;font:italic 800 20px/1 Georgia,serif;letter-spacing:6px;margin-top:4px;color:inherit}
