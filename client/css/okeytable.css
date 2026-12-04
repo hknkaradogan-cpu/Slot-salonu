@@ -57,3 +57,32 @@
 #okeyRoot .okstage.waiting .okturnbar,#okeyRoot .okstage.waiting .okstatus{display:none}
 #okeyRoot .okstage .okchips{right:100px!important}
 #okeyRoot .okstage .okcb.off{background:linear-gradient(180deg,#16315f,#0d2146)!important;color:#9fb6dc!important;opacity:.85!important;filter:none!important}
+/* düz beyaz taş sırtı (üstte harf yok) */
+#okeyRoot .otile.back,.otile.back{background:linear-gradient(180deg,#ffffff 0%,#f7f5ef 72%,#e7e2d4 100%)!important;border:0!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #cdbf9c,0 3px 5px rgba(0,0,0,.4)!important}
+.otile.back span,.otile.back span::before{content:none!important;display:none!important}
+/* masa ortası SPINOVA */
+#okeyRoot .okstage .okarea .oklogo{font:900 64px/1 "SpCond",Impact,"Arial Black",sans-serif;letter-spacing:10px;color:#9fc8ff;opacity:.13!important;width:auto;text-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap;transform:translate(-50%,-50%) scaleX(.95)}
+/* ıstaka: biraz küçük taş, altta ortada By-Hkn */
+#okeyRoot .okstage .okrack{left:140px!important;width:680px!important;height:108px!important;grid-template-columns:repeat(15,44px)!important;grid-template-rows:50px 50px!important;padding:4px 10px 0!important}
+#okeyRoot .okstage .okslot{width:44px!important;height:50px!important}
+#okeyRoot .okstage .okrack .otile{width:41px;height:48px}
+#okeyRoot .okstage .okrack .otile span{font-size:28px!important}
+#okeyRoot .okstage .okrack::after{top:55px!important}
+#okeyRoot .okstage .okrackmark{display:none!important}
+#okeyRoot .okstage .okracksig{right:auto!important;left:50%;transform:translateX(-50%);bottom:1px!important;font-size:11px!important;letter-spacing:2px;opacity:.9}
+/* masadaki perler: solda 4 kişilik seri alanı, sağda çift sütunu */
+.okmelds{top:8px!important;bottom:30px!important;left:8px!important;right:8px!important}
+.okmelds .omwrap{display:flex;gap:6px;height:100%}
+.okmelds .omwrap .omgrid{flex:1 1 0;min-width:0}
+.okmelds .ompairs{flex:0 0 31%;display:flex;flex-direction:column;gap:4px;border-left:1px dashed rgba(255,255,255,.3);padding-left:6px;overflow-y:auto;scrollbar-width:none;height:100%}
+.okmelds .ompairs::-webkit-scrollbar{display:none}
+.okmelds .ompairs .omrow{gap:3px}
+.okmelds .ompairs .otile.xs{width:15px;height:21px}.okmelds .ompairs .otile.xs span{font-size:11px}
+.okmelds .omgrid.n1 .omgrp{align-self:start}
+#okeyRoot .okstage .okturnbar{top:30px!important;height:11px!important;width:260px!important;margin-left:-130px!important;border-radius:6px}
+#okeyRoot .okstage .okturnbar span{font-size:8px!important;line-height:11px!important}
+.okmelds{top:16px!important}
+#okeyRoot .okstage .okturnbar{top:41px!important;height:9px!important;width:240px!important;margin-left:-120px!important}
+#okeyRoot .okstage .okturnbar span{display:none}
+#okeyRoot .okstage .okrack{height:116px!important;align-content:start}
+#okeyRoot .okstage .okracksig{bottom:0!important;font-size:10px!important;line-height:9px;color:rgba(90,40,0,.8)!important}

@@ -190,7 +190,7 @@
         <button class="okbuy" id="okBuy">$ SATIN AL</button>
         <button class="okic" id="okMenu" title="Menü">▾</button>
       </div>
-      <div class="okarea"><img class="oklogo" src="assets/spinova_logo.webp" alt=""><div class="okinfo" id="okInfo"></div><div class="okevt" id="okEvt"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
+      <div class="okarea"><div class="oklogo">SPINOVA</div><div class="okinfo" id="okInfo"></div><div class="okevt" id="okEvt"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
       <div class="okturnbar" id="okTurnBar"><i></i><span></span></div><div class="okchips" id="okChips"></div>
       <div class="okseat side" data-pos="3"></div><div class="okseat side right" data-pos="1"></div>
       <div class="okdisc" data-dpos="2"></div><div class="okdisc" data-dpos="1"></div><div class="okdisc" data-dpos="3" data-zone="take"></div><div class="okdisc mine" data-dpos="0" data-zone="discard"></div>
@@ -456,13 +456,18 @@
   function renderMelds() {
     const v = O.v, H = v.hand, el = $('#okMelds'); if (!H || !H.melds.length) { setHtml(el, ''); return; }
     const owners = []; H.melds.forEach(m => { if (!owners.includes(m.owner)) owners.push(m.owner); }); owners.sort((x, y) => x - y);
-    const n = owners.length, sz = n >= 2 ? 'xs' : 'sm'; // 2+ kişi açtıysa taşlar küçülür: 4 kişinin perleri birlikte görünür
+    const n = owners.length, sz = n >= 2 || H.melds.some(m => m.kind === 'pair') ? 'xs' : 'sm'; // 2+ kişi açtıysa taşlar küçülür: 4 kişinin perleri birlikte görünür
     const name = (s) => (v.seats[s] ? v.seats[s].name : '') + (s === v.me ? ' (sen)' : '');
     const head = (s) => { const op = H.opened[s]; const val = op ? (op.route === 'pairs' ? `${op.value} çift` : String(op.value)) : '';
       return `<div class="omh" style="--sc:${SEATCOL[s]}"><b>${esc(name(s))}</b>${val ? `<span class="${op.route === 'pairs' ? 'pr' : ''}">${val}</span>` : ''}</div>`; };
     const meld = (m) => `<div class="omeld ${m.kind}" data-meld="${m.id}" style="--sc:${SEATCOL[m.owner]}">${m.tiles.map((t, i) => tileHtml(t.id, sz, `data-mi="${i}"`)).join('')}</div>`;
-    const blocks = owners.map(s => { const ms = H.melds.filter(m => m.owner === s).sort((x, y) => (x.kind === 'pair') - (y.kind === 'pair')); return `<div class="omgrp" style="--sc:${SEATCOL[s]}">${head(s)}<div class="omrow">${ms.map(meld).join('')}</div></div>`; }).join('');
-    setHtml(el, `<div class="omgrid n${Math.min(n, 4)}">${blocks}</div>`);
+    const runs = H.melds.filter(m => m.kind !== 'pair'), prs = H.melds.filter(m => m.kind === 'pair');
+    const ro = owners.filter(s => runs.some(m => m.owner === s)), po = owners.filter(s => prs.some(m => m.owner === s));
+    const grp = (s, list) => `<div class="omgrp" style="--sc:${SEATCOL[s]}">${head(s)}<div class="omrow">${list.filter(m => m.owner === s).map(meld).join('')}</div></div>`;
+    const rn = Math.min(ro.length, 4), sz2 = ro.length >= 2 ? 'xs' : 'sm';
+    const left = ro.length ? `<div class="omgrid n${rn}" data-sz="${sz2}">${ro.map(s => grp(s, runs)).join('')}</div>` : '';
+    const right = po.length ? `<div class="ompairs">${po.map(s => grp(s, prs)).join('')}</div>` : '';
+    setHtml(el, `<div class="omwrap ${right ? 'hasp' : ''}">${left}${right}</div>`);
     el.classList.remove('haspairs');
   }
   function renderCol() {
