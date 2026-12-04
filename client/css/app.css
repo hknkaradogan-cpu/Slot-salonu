@@ -2334,3 +2334,6 @@ html,body{background:radial-gradient(120% 90% at 50% 30%,#12236f 0%,#07103a 60%,
 #main .hsig{position:absolute;right:1.2%;bottom:.6%;font:800 1.9cqh/1 Arial,sans-serif;letter-spacing:.3cqh;color:rgba(255,224,150,.8);text-shadow:0 .2cqh .4cqh #000;pointer-events:none}
 #main .hsk-val{left:26%;width:46%;justify-content:center}
 #main .hsk-name{left:41%;top:18%}#main .hsk-lvl{left:41%;top:52%}
+/* ana sayfa: ekranı tamamen doldur (kenar boşluğu yok) */
+#main .skinbox.hallsk{width:100cqw!important;height:100cqh!important}
+#main .skinbox.hallsk>.skinbg{width:100%!important;height:100%!important;object-fit:fill!important}
