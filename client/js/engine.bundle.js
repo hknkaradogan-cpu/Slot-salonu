@@ -2,176 +2,176 @@
 (function () {
   var CAL = {
   "zeus": {
-    "scale": 2.1763747,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:15:37.287Z",
+    "scale": 1.2944284,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:49:48.476Z",
     "buy": {
-      "fs": 51,
-      "super": 91.1
+      "fs": 19.8,
+      "super": 81.9
     },
     "vol": {
       "dusuk": {
-        "scale": 2.7562296,
+        "scale": 1.6316415,
         "buy": {
-          "fs": 41.3,
-          "super": 74.4
+          "fs": 15.3,
+          "super": 64.4
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:39:44.512Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T08:58:45.470Z"
       },
       "yuksek": {
-        "scale": 1.6487146,
+        "scale": 0.97500015,
         "buy": {
-          "fs": 55.2,
-          "super": 91.9
+          "fs": 23.4,
+          "super": 86.6
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:04.437Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:01:53.321Z"
       }
     }
   },
   "misir": {
-    "scale": 1.0585241,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:16:14.221Z",
+    "scale": 0.75729534,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:00.601Z",
     "buy": {
-      "fs": 49.4
+      "fs": 35.3
     },
     "vol": {
       "dusuk": {
-        "scale": 1.4435705,
+        "scale": 0.98540575,
         "buy": {
-          "fs": 64.7
+          "fs": 44.2
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:21.447Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:02:38.824Z"
       },
       "yuksek": {
-        "scale": 0.76081986,
+        "scale": 0.56813822,
         "buy": {
-          "fs": 37.8
+          "fs": 28.2
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:40.015Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:03:22.073Z"
       }
     }
   },
   "vegas": {
-    "scale": 2.4920074,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:16:37.527Z",
+    "scale": 0.88856337,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:15.147Z",
     "vol": {
       "dusuk": {
-        "scale": 2.6366741,
+        "scale": 0.95048201,
         "buy": {},
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:41.938Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:03:34.331Z"
       },
       "yuksek": {
-        "scale": 2.263119,
+        "scale": 0.7988879,
         "buy": {},
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:43.850Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:03:44.841Z"
       }
     }
   },
   "peri": {
-    "scale": 1.7563051,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:17:53.139Z",
+    "scale": 1.2320722,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:41.600Z",
     "buy": {
-      "fs": 71.2,
-      "super": 97.8
+      "fs": 16.4,
+      "super": 75.7
     },
     "vol": {
       "dusuk": {
-        "scale": 2.2929545,
+        "scale": 1.5681909,
         "buy": {
-          "fs": 76.6,
-          "super": 99.6
+          "fs": 13.5,
+          "super": 59.9
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:43:08.561Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:06:34.030Z"
       },
       "yuksek": {
-        "scale": 1.3099565,
+        "scale": 0.932477,
         "buy": {
-          "fs": 63.8,
-          "super": 88.1
+          "fs": 19.3,
+          "super": 81.6
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:44:32.261Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:09:26.023Z"
       }
     }
   },
   "ejderha": {
-    "scale": 3.8761457,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:18:36.467Z",
+    "scale": 3.0420121,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:53.226Z",
     "buy": {
-      "fs": 44.8
+      "fs": 35.1
     },
     "vol": {
       "dusuk": {
-        "scale": 4.9288791,
+        "scale": 3.9071633,
         "buy": {
-          "fs": 51
+          "fs": 40.3
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:44:50.192Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:10:02.772Z"
       },
       "yuksek": {
-        "scale": 2.6395924,
+        "scale": 2.0796149,
         "buy": {
-          "fs": 37.4
+          "fs": 29.5
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:45:09.929Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:10:43.708Z"
       }
     }
   },
   "korsan": {
-    "scale": 2.0382027,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:19:15.337Z",
+    "scale": 1.156434,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:51:08.805Z",
     "buy": {
-      "fs": 113.8
+      "fs": 64.5
     },
     "vol": {
       "dusuk": {
-        "scale": 2.2301384,
+        "scale": 1.2871208,
         "buy": {
-          "fs": 124.5
+          "fs": 71.9
         },
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:50:34.501Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:02.410Z"
       },
       "yuksek": {
-        "scale": 1.7991816,
+        "scale": 1.0075099,
         "buy": {
-          "fs": 100.5
+          "fs": 56.2
         },
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:52:19.066Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:20.826Z"
       }
     }
   },
   "altin": {
-    "scale": 1.1044674,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:19:58.590Z",
+    "scale": 0.94706494,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:51:20.277Z",
     "vol": {
       "dusuk": {
-        "scale": 1.26725,
+        "scale": 1.0882499,
         "buy": {},
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:53:05.093Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:27.995Z"
       },
       "yuksek": {
-        "scale": 0.91553302,
+        "scale": 0.7828704,
         "buy": {},
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:53:52.177Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:35.153Z"
       }
     }
   }
@@ -218,12 +218,17 @@ const LINES3x3 = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
  *  Kristal Peri FS'de ayrıca her zincirleme kazanç +1 çarpan ekler.
  *  Hücre kodları: 0..n-1 normal, n = scatter, 1000+v = çarpan (v x)
  * =================================================================== */
+const DEFAULT_SUPER_MULTS = [[10, 40], [12, 26], [25, 16], [50, 9], [100, 5], [250, 2.5], [500, 1.2], [1000, 0.6]];
 function tumbleGame(def, S) {
   const C = def.cols, R = def.rows, N = C * R, nS = def.syms.length, SC = nS;
   const base = picker([...def.syms.map(s => s.w), def.scW]);
   const free = picker([...def.syms.map(s => s.w), def.scWfs]);
   const mp = picker(def.mults.map(m => m[1]));
   const mv = def.mults.map(m => m[0]);
+  // Süper Free Spin: ücretsiz dönüşlere başlangıç çarpanıyla girilir (x10 … x1000); yüksek çarpanlar çok nadir.
+  // Ağırlıklar yönetici tarafından ayarlanabilir (DEFAULT_SUPER_MULTS ya da ayar 'super_mults').
+  const smTab = (def.superMults && def.superMults.length ? def.superMults : DEFAULT_SUPER_MULTS).filter(m => m[0] > 0 && m[1] > 0);
+  const smPick = picker(smTab.map(m => m[1])), smVal = smTab.map(m => m[0]);
   const cell = (rng, fs, boost) => (rng.next() < (fs ? def.multPfs * (boost ? 2.2 : 1) : def.multP)) ? 1000 + mv[mp.pick(rng)] : (fs ? free : base).pick(rng);
   const payFor = (s, n) => { const p = def.syms[s].pay; return n >= 12 ? p[2] : n >= 10 ? p[1] : n >= 8 ? p[0] : 0; };
   const counts = new Int32Array(nS), winSym = new Uint8Array(nS);
@@ -270,23 +275,25 @@ function tumbleGame(def, S) {
     res.win = Math.min(total, MAX_WIN);
     return res;
   }
-  function fsRun(rng, rec, total, boost) {
-    let left = def.fsCount, acc = 0, fsTotal = 0, n = 0; const spins = rec ? [] : null;
+  function fsRun(rng, rec, total, boost, startMult) {
+    let left = def.fsCount, acc = startMult || 0, fsTotal = 0, n = 0; const spins = rec ? [] : null;
     while (left > 0 && n < 200) {
       left--; n++;
       const q = sequence(rng, true, rec, boost);
+      // Çarpan yalnızca ekranda çarpan (x) sembolü varken sayılır; zincirleme patlama tek başına çarpan eklemez, yandaki birikmiş toplam x'siz turda uygulanmaz
       let sw = q.win, added = 0;
-      if (sw > 0) { added = q.multSum + (def.progressive ? q.cascades : 0); acc += added; if (acc > 0) sw *= acc; }
+      if (sw > 0 && q.multSum > 0) { added = q.multSum; acc += added; sw *= acc; }
       let retrig = 0; if (q.scat >= 3) { left += def.fsRetrig; retrig = def.fsRetrig; }
       fsTotal += sw;
       if (rec) spins.push({ ...q, seqWin: sw, acc, added, retrig, left });
       if (total + fsTotal >= MAX_WIN) break;
     }
-    return { count: def.fsCount, spins, total: fsTotal, boost: !!boost };
+    return { count: def.fsCount, spins, total: fsTotal, boost: !!boost, startMult: startMult || 0 };
   }
   // Bonus satın alma: doğrudan ücretsiz dönüş (super: FS'de çarpanlar 2,2 kat daha sık)
   function buy(rng, rec, kind) {
-    const f = fsRun(rng, rec, 0, kind === 'super');
+    const sm = kind === 'super' ? smVal[smPick.pick(rng)] : 0;
+    const f = fsRun(rng, rec, 0, false, sm);
     return { kind: 'tumble', bought: kind, base: null, fs: rec ? f : true, win: Math.min(f.total, MAX_WIN) };
   }
   return { play, buy, buyKinds: ['fs', 'super'], info: { cols: C, rows: R, syms: def.syms.map((s, i) => ({ id: i, key: s.key, pay: s.pay.map(p => +(p * S).toFixed(2)) })), scPay: Object.fromEntries(Object.entries(def.scPay).map(([k, v]) => [k, +(v * S).toFixed(2)])), fsCount: def.fsCount } };
@@ -594,6 +601,8 @@ const ORDER = ['zeus', 'misir', 'vegas', 'peri', 'ejderha', 'korsan', 'altin'];
 // Varsayılan teorik RTP profilleri (yönetici panelinden oyun bazında değiştirilebilir, %85–%98)
 const DEFAULT_RTP = { zeus: 0.965, misir: 0.96, vegas: 0.97, peri: 0.965, ejderha: 0.96, korsan: 0.965, altin: 0.97 };
 const RTP_MIN = 0.85, RTP_MAX = 0.98;
+/** Üst üste bu kadar kazançsız spinden sonraki spin kazançlı olur (3 elde bir kazanç) */
+const LOSS_GUARD = 2;
 const BASE_RTP = 0.95; // calibration.json katsayıları %95 içindir; ödeme tablosu RTP ile doğrusal ölçeklenir
 
 /* ---------- VOLATİLİTE ----------
@@ -621,7 +630,7 @@ function volDef(id, def, lvl) {
 }
 
 /** cal: calibration.json; rtp: { oyun: hedefRTP }; vol: { oyun: 'dusuk'|'orta'|'yuksek' } */
-function buildGames(cal = {}, rtp = {}, vol = {}) {
+function buildGames(cal = {}, rtp = {}, vol = {}, opts = {}) {
   const games = {};
   for (const id of ORDER) {
     const target = rtp[id] != null ? Number(rtp[id]) : DEFAULT_RTP[id];
@@ -629,11 +638,15 @@ function buildGames(cal = {}, rtp = {}, vol = {}) {
     const c = cal[id] || {}; let cv = lvl === 'orta' ? c : (c.vol && c.vol[lvl]);
     if (!cv || !cv.scale) { lvl = 'orta'; cv = c; } // kalibrasyonu olmayan seviye kullanılmaz
     const d = DEFS[id]; const S = (cv.scale || 1) * (target / BASE_RTP);
-    const g = d.make(volDef(id, d.def, lvl), S);
+    const dd = volDef(id, d.def, lvl);
+    const sm = opts.superMults && (opts.superMults[id] || opts.superMults.all);
+    const g = d.make(sm && d.family === 'tumble' ? { ...dd, superMults: sm } : dd, S);
     const buyCost = {}; for (const k of (g.buyKinds || [])) { const b = cv.buy && cv.buy[k]; if (b) buyCost[k] = b; }
     // Bonus satın alma fiyatı RTP'den bağımsız sabit kalır: beklenen kazanç RTP ile birlikte ölçeklendiği için satın alma RTP'si de hedef RTP olur
     const vname = VOL_NAMES[lvl];
-    games[id] = { id, name: d.name, family: d.family, rtp: target, vol: lvl, volatility: vname, scale: S, play: g.play, buy: g.buy, buyKinds: g.buyKinds || [], buyCost, info: { ...g.info, buyCost, rtp: target, volatility: vname, vol: lvl }, cal: cal[id] || null };
+    /* Kayıp serisi koruması: guard=true ise sonuç kazançlı çıkana kadar aynı rastgele akıştan yeniden çekilir (en çok 3 elde bir kazanç) */
+    const playG = (rng, rec, guard) => { let r = g.play(rng, rec); if (guard) for (let i = 0; i < 400 && !(r.win > 0); i++) r = g.play(rng, rec); return r; };
+    games[id] = { id, name: d.name, family: d.family, rtp: target, vol: lvl, volatility: vname, scale: S, play: playG, buy: g.buy, buyKinds: g.buyKinds || [], buyCost, info: { ...g.info, buyCost, rtp: target, volatility: vname, vol: lvl }, cal: cal[id] || null };
   }
   return games;
 }

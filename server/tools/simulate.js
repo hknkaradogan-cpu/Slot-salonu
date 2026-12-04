@@ -11,7 +11,7 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildGames, ORDER, DEFS } from '../src/games/engine.js';
+import { buildGames, ORDER, DEFS, LOSS_GUARD } from '../src/games/engine.js';
 import { FastRng } from '../src/games/rng.js';
 const __filename = fileURLToPath(import.meta.url);
 const CAL_FILE = path.join(path.dirname(__filename), '../src/games/calibration.json');
@@ -24,9 +24,11 @@ if (!isMainThread) {
   let sum = 0, sumSq = 0, hits = 0, feat = 0, max = 0, featWin = 0;
   const buckets = new Float64Array(9); // 0, <1, 1-2, 2-5, 5-20, 20-100, 100-500, 500-1000, 1000+
   const edges = [1e-12, 1, 2, 5, 20, 100, 500, 1000];
+  let streak = 0;
   for (let i = 0; i < spins; i++) {
-    const r = buyKind ? g.buy(rng, false, buyKind) : g.play(rng, false);
+    const r = buyKind ? g.buy(rng, false, buyKind) : g.play(rng, false, streak >= LOSS_GUARD);
     const w = r.win;
+    if (!buyKind) streak = w > 0 ? 0 : streak + 1;
     sum += w; sumSq += w * w;
     if (w > 0) hits++;
     if (r.fs || r.hold || r.wheel) { feat++; featWin += w; }

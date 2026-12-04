@@ -70,7 +70,8 @@
       const bk = b.buy || null; if (bk && !g.buyCost[bk]) err(400, 'no_buy', 'Bu oyunda bu bonus satın alınamaz.');
       const cost = bk ? BUY_PRICE[bk][BETS.indexOf(bet)] : bet, unit = bk ? cost / g.buyCost[bk] : bet;
       if (u.balance < cost) err(402, 'insufficient_funds', 'Yetersiz jeton. Mağazadan jeton alabilir veya 6 saatlik bonusunu toplayabilirsin.');
-      const result = bk ? g.buy(new Rng(), true, bk) : g.play(new Rng(), true), win = Math.round(result.win * unit), old = lvl(u.xp);
+      const lg = (u.lossRun && u.lossRun[b.game]) || 0; const result = bk ? g.buy(new Rng(), true, bk) : g.play(new Rng(), true, lg >= 2), win = Math.round(result.win * unit), old = lvl(u.xp);
+      if (!bk) { u.lossRun = u.lossRun || {}; u.lossRun[b.game] = win > 0 ? 0 : (u.lossRun[b.game] || 0) + 1; }
       u.balance += win - cost; const acc = u.rem + cost; u.xp = Math.min(XPMAX, u.xp + Math.floor(acc / 100)); u.rem = acc % 100; u.spins++; u.wagered += cost; u.won += win; u.big = Math.max(u.big, win);
       const q = qp(u); q.p[1] = (q.p[1] || 0) + 1; q.p[2] = (q.p[2] || 0) + cost; if (!bk && win >= bet * 20) q.p[3] = (q.p[3] || 0) + 1; if (!q.g.includes(b.game)) q.g.push(b.game); q.p[4] = q.g.length;
       const L = lvl(u.xp), mx = L >= MAXL; db.spins.unshift({ id: Date.now(), game: b.game, bet, win, nonce: u.spins, created_at: Date.now(), server_seed_hash: 'yerel' }); db.spins.length = Math.min(db.spins.length, 50); save();

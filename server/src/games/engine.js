@@ -102,8 +102,9 @@ function tumbleGame(def, S) {
     while (left > 0 && n < 200) {
       left--; n++;
       const q = sequence(rng, true, rec, boost);
+      // Çarpan yalnızca ekranda çarpan (x) sembolü varken sayılır; zincirleme patlama tek başına çarpan eklemez, yandaki birikmiş toplam x'siz turda uygulanmaz
       let sw = q.win, added = 0;
-      if (sw > 0) { added = q.multSum + (def.progressive ? q.cascades : 0); acc += added; if (acc > 0) sw *= acc; }
+      if (sw > 0 && q.multSum > 0) { added = q.multSum; acc += added; sw *= acc; }
       let retrig = 0; if (q.scat >= 3) { left += def.fsRetrig; retrig = def.fsRetrig; }
       fsTotal += sw;
       if (rec) spins.push({ ...q, seqWin: sw, acc, added, retrig, left });
@@ -422,6 +423,8 @@ export const ORDER = ['zeus', 'misir', 'vegas', 'peri', 'ejderha', 'korsan', 'al
 // Varsayılan teorik RTP profilleri (yönetici panelinden oyun bazında değiştirilebilir, %85–%98)
 export const DEFAULT_RTP = { zeus: 0.965, misir: 0.96, vegas: 0.97, peri: 0.965, ejderha: 0.96, korsan: 0.965, altin: 0.97 };
 export const RTP_MIN = 0.85, RTP_MAX = 0.98;
+/** Üst üste bu kadar kazançsız spinden sonraki spin kazançlı olur (3 elde bir kazanç) */
+export const LOSS_GUARD = 2;
 export const BASE_RTP = 0.95; // calibration.json katsayıları %95 içindir; ödeme tablosu RTP ile doğrusal ölçeklenir
 
 /* ---------- VOLATİLİTE ----------
@@ -463,7 +466,9 @@ export function buildGames(cal = {}, rtp = {}, vol = {}, opts = {}) {
     const buyCost = {}; for (const k of (g.buyKinds || [])) { const b = cv.buy && cv.buy[k]; if (b) buyCost[k] = b; }
     // Bonus satın alma fiyatı RTP'den bağımsız sabit kalır: beklenen kazanç RTP ile birlikte ölçeklendiği için satın alma RTP'si de hedef RTP olur
     const vname = VOL_NAMES[lvl];
-    games[id] = { id, name: d.name, family: d.family, rtp: target, vol: lvl, volatility: vname, scale: S, play: g.play, buy: g.buy, buyKinds: g.buyKinds || [], buyCost, info: { ...g.info, buyCost, rtp: target, volatility: vname, vol: lvl }, cal: cal[id] || null };
+    /* Kayıp serisi koruması: guard=true ise sonuç kazançlı çıkana kadar aynı rastgele akıştan yeniden çekilir (en çok 3 elde bir kazanç) */
+    const playG = (rng, rec, guard) => { let r = g.play(rng, rec); if (guard) for (let i = 0; i < 400 && !(r.win > 0); i++) r = g.play(rng, rec); return r; };
+    games[id] = { id, name: d.name, family: d.family, rtp: target, vol: lvl, volatility: vname, scale: S, play: playG, buy: g.buy, buyKinds: g.buyKinds || [], buyCost, info: { ...g.info, buyCost, rtp: target, volatility: vname, vol: lvl }, cal: cal[id] || null };
   }
   return games;
 }

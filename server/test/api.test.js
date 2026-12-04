@@ -236,6 +236,31 @@ test('uygulama sürümü: CI kimliği olmadan sürüm yüklenemez', async () => 
   assert.equal((await api('GET', '/api/release/signing')).status, 403);
 });
 
+test('Google ile giriş: yapılandırma, doğrulama, hesap oluşturma/bağlama, yanlış istemci reddi', async () => {
+  await freshAdmin();
+  assert.equal((await api('POST', '/api/auth/google', { idToken: 'x' })).status, 503); // istemci kimliği yokken kapalı
+  assert.equal((await api('PUT', '/api/admin/config/general', { googleClientId: 'web-client-123.apps.googleusercontent.com' }, adminTok)).status, 200);
+  assert.equal((await api('GET', '/api/auth/google-config')).body.clientId, 'web-client-123.apps.googleusercontent.com');
+  const realFetch = globalThis.fetch; const tokens = {
+    ok1: { aud: 'web-client-123.apps.googleusercontent.com', iss: 'https://accounts.google.com', sub: 'g-111', email: 'Yeni.Oyuncu@gmail.com', email_verified: 'true', exp: String(Math.floor(clock / 1000) + 3600) },
+    bad: { aud: 'baska-uygulama', iss: 'https://accounts.google.com', sub: 'g-222', email: 'a@gmail.com', email_verified: 'true', exp: String(Math.floor(clock / 1000) + 3600) },
+    unver: { aud: 'web-client-123.apps.googleusercontent.com', iss: 'accounts.google.com', sub: 'g-333', email: 'b@gmail.com', email_verified: 'false', exp: String(Math.floor(clock / 1000) + 3600) },
+  };
+  globalThis.fetch = async (u, o) => { if (String(u).startsWith('https://oauth2.googleapis.com/tokeninfo')) { const t = tokens[new URL(u).searchParams.get('id_token')]; return t ? new Response(JSON.stringify(t), { status: 200 }) : new Response('{}', { status: 400 }); } return realFetch(u, o); };
+  try {
+    const a = await api('POST', '/api/auth/google', { idToken: 'ok1' }); assert.equal(a.status, 200, JSON.stringify(a.body));
+    assert.ok(a.body.token && a.body.user.balance > 0); assert.match(a.body.user.username, /^[A-Za-z0-9_]{3,16}$/);
+    const me = await api('GET', '/api/me', null, a.body.token); assert.equal(me.status, 200);
+    const b = await api('POST', '/api/auth/google', { idToken: 'ok1' }); assert.equal(b.status, 200); assert.equal(b.body.user.id, a.body.user.id); // aynı hesap
+    assert.equal((await api('POST', '/api/auth/google', { idToken: 'bad' })).status, 401);
+    assert.equal((await api('POST', '/api/auth/google', { idToken: 'unver' })).status, 401);
+    assert.equal((await api('POST', '/api/auth/google', { idToken: 'yok' })).status, 401);
+    // aynı e-postayla önceden kayıtlı hesap Google'a bağlanır, bakiye korunur
+    const old = await register('eskioyuncu'); tokens.link = { ...tokens.ok1, sub: 'g-444', email: 'eskioyuncu@ornek.com' };
+    const l = await api('POST', '/api/auth/google', { idToken: 'link' }); assert.equal(l.status, 200); assert.equal(l.body.user.id, old.user.id);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test('kalıcılık: sunucu kapatılıp açıldığında bakiye, seviye ve oturum korunur', async () => {
   await srv.close();
   const dir = fs.mkdtempSync('/tmp/slotpersist-');

@@ -83,6 +83,8 @@ CREATE INDEX IF NOT EXISTS users_seen ON slot.users(last_seen_at);
 ALTER TABLE slot.users ADD COLUMN IF NOT EXISTS tickets BIGINT NOT NULL DEFAULT 5;
 ALTER TABLE slot.users ADD COLUMN IF NOT EXISTS muted_until BIGINT;
 ALTER TABLE slot.users ADD COLUMN IF NOT EXISTS referred_by BIGINT;
+ALTER TABLE slot.users ADD COLUMN IF NOT EXISTS google_sub TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_u ON slot.users (google_sub) WHERE google_sub IS NOT NULL;
 CREATE TABLE IF NOT EXISTS slot.notifications (id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES slot.users(id) ON DELETE CASCADE, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT, data TEXT, created_at BIGINT NOT NULL, read_at BIGINT);
 CREATE INDEX IF NOT EXISTS notifications_user ON slot.notifications(user_id, id);
 CREATE TABLE IF NOT EXISTS slot.achievement_claims (user_id BIGINT NOT NULL REFERENCES slot.users(id) ON DELETE CASCADE, achievement TEXT NOT NULL, created_at BIGINT NOT NULL, PRIMARY KEY (user_id, achievement));

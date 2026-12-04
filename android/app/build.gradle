@@ -4,7 +4,7 @@ plugins { id 'com.android.application' }
 // Her müşteri için: -PappId=com.musteri.slot -PappName="Müşteri Slot" -PslotApiBase=https://... ile derleyin.
 def apiBase = (project.findProperty('slotApiBase') ?: '').toString()          // boşsa "yerel mod"
 def appIdProp = (project.findProperty('appId') ?: 'com.slotsalonu.app').toString()
-def appNameProp = (project.findProperty('appName') ?: 'SPINOVA 101 OKEY').toString()
+def appNameProp = (project.findProperty('appName') ?: 'BY-HKN 101 OKEY').toString()
 def vCode = (project.findProperty('versionCode') ?: '6').toString().toInteger()
 def vName = (project.findProperty('versionName') ?: '3.0.0').toString()
 def selfUpdate = (project.findProperty('selfUpdate') ?: 'true').toString().toBoolean() // Play Store sürümünde false
@@ -70,6 +70,7 @@ dependencies {
     implementation 'com.android.billingclient:billing:8.0.0'
     implementation 'androidx.webkit:webkit:1.14.0'
     implementation 'androidx.core:core:1.16.0'
+    implementation 'com.google.android.gms:play-services-auth:21.3.0' // Google ile giriş (hesap seçici)
     // kotlin-stdlib 1.8+ jdk7/jdk8 sınıflarını içerir; eski ayrı paketlerle çakışmayı önler
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
 }

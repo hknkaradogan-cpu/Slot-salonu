@@ -90,4 +90,4 @@ jobs:
           NOTES=$(git log -1 --pretty=%s | head -c 300 | jq -sRr @uri)
           curl -fsS -X POST -H "Authorization: Bearer $OIDC" -H "Content-Type: application/vnd.android.package-archive" --data-binary @Spinova101Okey.apk "$SLOT_API/api/release?code=$((100 + ${{ github.run_number }}))&name=5.0.${{ github.run_number }}&notes=$NOTES"
           echo
-          gh release create "build-${{ github.run_number }}" Spinova101Okey.apk --title "SPINOVA 101 OKEY 5.0.${{ github.run_number }}" --notes "$(git log -1 --pretty=%B)" --latest
+          gh release create "build-${{ github.run_number }}" Spinova101Okey.apk --title "BY-HKN 101 OKEY 5.0.${{ github.run_number }}" --notes "$(git log -1 --pretty=%B)" --latest

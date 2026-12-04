@@ -23,6 +23,7 @@ import androidx.webkit.WebViewAssetLoader;
  * jeton bakiyesi ve tüm hesap verileri sunucudadır.
  */
 public class MainActivity extends Activity {
+    private GoogleBridge google;
     private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
     private WebView webView;
     private BillingBridge billing;
@@ -76,6 +77,8 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(billing, "AndroidBilling");
         webView.addJavascriptInterface(new UpdateBridge(this, webView), "AndroidUpdate");
         webView.addJavascriptInterface(new AppBridge(this), "AndroidApp");
+        google = new GoogleBridge(this, webView);
+        webView.addJavascriptInterface(google, "AndroidGoogle");
         setContentView(webView);
 
         // Android 13+ (ve targetSdk 36 ile zorunlu) geri hareketi
@@ -85,6 +88,12 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl(START_URL);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (google != null) google.handle(requestCode, resultCode, data);
     }
 
     @Override

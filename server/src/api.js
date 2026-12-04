@@ -7,7 +7,7 @@ import { registerAviator } from './aviator/routes.js';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import * as C from './core.js';
-import { buildGames, DEFAULT_SUPER_MULTS, ORDER, DEFAULT_RTP, DEFAULT_VOL, VOL_LEVELS, VOL_NAMES, RTP_MIN, RTP_MAX } from './games/engine.js';
+import { buildGames, DEFAULT_SUPER_MULTS, ORDER, DEFAULT_RTP, DEFAULT_VOL, VOL_LEVELS, VOL_NAMES, RTP_MIN, RTP_MAX, LOSS_GUARD } from './games/engine.js';
 import { FairRng, newServerSeed, hashSeed } from './games/rng.js';
 import { createVerifier } from './billing.js';
 import { createMailer } from './mailer.js';
@@ -28,6 +28,7 @@ const THEME = {
 };
 const DEFAULT_SETTINGS = {
   starting_coins: 50000,
+  google_client_id: '', // Google ile giriş: Web OAuth istemci kimliği (boşsa devre dışı)
   // Bonus: 6 saatte bir, seviyeye göre 5.000 jetondan başlar
   daily_anchors: [[1, 5000], [10, 7500], [20, 10000], [30, 15000], [40, 20000], [50, 25000], [60, 30000], [70, 40000], [80, 50000], [90, 60000], [100, 75000]],
   daily_after: { perLevel: 250, max: 250000 },
@@ -231,6 +232,45 @@ export async function createApi(cfg) {
     return u;
   }
   r('POST', '/api/auth/login', async (ctx) => { const u = await checkLogin(ctx); return { token: await createSession(u), user: pub(u) }; });
+  /* ---- Google ile giriş (Android: hesap seçici → kimlik belirteci → burada doğrulanır) ---- */
+  const gfetch = cfg.fetch || ((...a) => fetch(...a));
+  async function googleVerify(idToken, clientId) {
+    if (cfg.googleVerify) return cfg.googleVerify(idToken, clientId); // testler için
+    const res = await gfetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+    if (!res.ok) throw err(401, 'bad_google_token', 'Google oturumu doğrulanamadı. Tekrar dene.');
+    const t = await res.json();
+    if (t.aud !== clientId || !/^(https:\/\/)?accounts\.google\.com$/.test(String(t.iss || ''))) throw err(401, 'bad_google_token', 'Google oturumu bu uygulama için geçerli değil.');
+    if (Number(t.exp) * 1000 < now()) throw err(401, 'bad_google_token', 'Google oturumunun süresi dolmuş. Tekrar dene.');
+    return t;
+  }
+  r('GET', '/api/auth/google-config', async () => ({ clientId: (await setting('google_client_id')) || '' }));
+  r('POST', '/api/auth/google', async (ctx) => {
+    limit(ctx, 'google', 20, 60e3);
+    const clientId = await setting('google_client_id');
+    if (!clientId) throw err(503, 'google_off', 'Google ile giriş henüz etkinleştirilmedi.');
+    const t = await googleVerify(str(ctx.body.idToken, 'idToken', 4096), clientId);
+    const sub = String(t.sub || ''), email = String(t.email || '').toLowerCase();
+    if (!sub || !email || String(t.email_verified) !== 'true') throw err(401, 'google_email', 'Google hesabının e-postası doğrulanmamış.');
+    let user = await one(Q, 'SELECT * FROM slot.users WHERE google_sub=$1', [sub]) || await one(Q, 'SELECT * FROM slot.users WHERE lower(email)=$1', [email]);
+    if (user && user.banned) throw err(403, 'banned', 'Hesabınız askıya alınmış. Destek ile iletişime geçin.');
+    if (user && user.role === 'admin') throw err(403, 'admin_google', 'Yönetici hesapları Google ile giriş yapamaz.');
+    if (user) { if (!user.google_sub) await Q('UPDATE slot.users SET google_sub=$1 WHERE id=$2', [sub, user.id]); }
+    else {
+      const start = await setting('starting_coins');
+      const base = (email.split('@')[0].replace(/[^A-Za-z0-9_]/g, '').slice(0, 11) || 'oyuncu').padEnd(3, '0');
+      user = await db.tx(async (q) => {
+        let name = base;
+        for (let i = 0; i < 30; i++) {
+          if (!(await one(q, 'SELECT 1 x FROM slot.users WHERE lower(username)=lower($1)', [name]))) break;
+          name = base + String(Math.floor(Math.random() * 90000) + 1000).slice(0, 16 - base.length > 0 ? Math.min(5, 16 - base.length) : 1);
+        }
+        const u = await one(q, 'INSERT INTO slot.users(email,username,pass_hash,balance,created_at,google_sub) VALUES($1,$2,$3,0,$4,$5) RETURNING id', [email, name, C.hashPassword(crypto.randomUUID() + crypto.randomUUID()), now(), sub]);
+        if (start > 0) await applyCoins(q, u.id, start, 'welcome', null);
+        return getUser(u.id, q);
+      });
+    }
+    return { token: await createSession(user), user: pub(user), created: !user.last_login_at };
+  });
   r('POST', '/api/auth/admin-login', async (ctx) => {
     limit(ctx, 'adminlogin', 6, 15 * 60e3);
     const u = await checkLogin(ctx);
@@ -378,7 +418,10 @@ export async function createApi(cfg) {
       await applyCoins(q, u.id, -cost, buyKind ? 'buy_' + buyKind : 'bet', gid);
       // Sonuç yalnızca tohum + nonce'tan üretilir; oyuncu geçmişi/bakiyesi olasılığı etkilemez
       const rng = new FairRng(s.server_seed, s.client_seed, s.nonce);
-      const result = buyKind ? game.buy(rng, true, buyKind) : game.play(rng, true);
+      // Kayıp serisi koruması: aynı oyunda üst üste LOSS_GUARD spin kazançsızsa bu spin kazançlı çıkana kadar aynı akıştan çekilir (3 elde bir kazanç)
+      let guard = false;
+      if (!buyKind) { const last = await q('SELECT win FROM slot.spins WHERE user_id=$1 AND game=$2 ORDER BY id DESC LIMIT $3', [u.id, gid, LOSS_GUARD]); guard = last.length >= LOSS_GUARD && last.every(x => Number(x.win) === 0); }
+      const result = buyKind ? game.buy(rng, true, buyKind) : game.play(rng, true, guard);
       const win = Math.round(result.win * unit);
       let bal = u.unlimited ? u.balance : u.balance - cost;
       if (win > 0) bal = (await applyCoins(q, u.id, win, 'win', gid)).balance;
@@ -396,7 +439,7 @@ export async function createApi(cfg) {
       const li = C.levelInfo(xp);
       const resp = { game: gid, bet, cost, unit, buy: buyKind, win, winX: result.win, result, balance: bal,
         xp: { gained, capped: raw > gained, xp, level, into: li.into, need: li.need, max: li.max, levelUp: level > oldLevel ? level : null },
-        fair: { serverSeedHash: s.server_seed_hash, clientSeed: s.client_seed, nonce: s.nonce } };
+        fair: { serverSeedHash: s.server_seed_hash, clientSeed: s.client_seed, nonce: s.nonce, guard } };
       await q('INSERT INTO slot.spins(user_id,game,bet,win,client_key,server_seed_hash,client_seed,nonce,rtp,vol,response,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)', [u.id, gid, cost, win, key, s.server_seed_hash, s.client_seed, s.nonce, game.rtp, game.vol, JSON.stringify(resp), now()]);
       maintenance();
       return resp;
@@ -674,7 +717,7 @@ export async function createApi(cfg) {
     devices: await Q('SELECT device, ROUND(AVG(fps),1) avg_fps, COUNT(*)::int n FROM slot.client_perf WHERE created_at > $1 GROUP BY device ORDER BY n DESC LIMIT 20', [now() - 7 * C.DAY_MS]),
     errors: await Q('SELECT e.message, e.screen, e.app_version, e.device, COUNT(*)::int n, MAX(e.created_at) last_at, MIN(e.stack) stack FROM slot.client_errors e WHERE e.created_at > $1 GROUP BY 1,2,3,4 ORDER BY last_at DESC LIMIT 50', [now() - 7 * C.DAY_MS]),
   }));
-  r('GET', '/api/admin/config', admin, async () => ({ daily: await setting('daily_anchors'), dailyAfter: await setting('daily_after'), dailyIntervalHours: await setting('daily_interval_hours'), levelRewards: await setting('level_rewards'), startingCoins: await setting('starting_coins'), giftAmounts: await setting('gift_amounts'), giftDailyLimit: await setting('gift_daily_limit'), mailConfigured: mailer.configured }));
+  r('GET', '/api/admin/config', admin, async () => ({ daily: await setting('daily_anchors'), dailyAfter: await setting('daily_after'), dailyIntervalHours: await setting('daily_interval_hours'), levelRewards: await setting('level_rewards'), startingCoins: await setting('starting_coins'), googleClientId: await setting('google_client_id'), giftAmounts: await setting('gift_amounts'), giftDailyLimit: await setting('gift_daily_limit'), mailConfigured: mailer.configured }));
   r('PUT', '/api/admin/config/daily', admin, async (ctx) => {
     const a = ctx.body.anchors; if (!Array.isArray(a) || !a.length || !a.every(x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 1 && x[0] <= C.MAX_LEVEL && Number.isInteger(x[1]) && x[1] >= 0)) throw err(400, 'bad_anchors', 'Geçersiz tablo.');
     await setSetting('daily_anchors', a);
@@ -689,6 +732,7 @@ export async function createApi(cfg) {
   });
   r('PUT', '/api/admin/config/general', admin, async (ctx) => {
     if (ctx.body.startingCoins != null) await setSetting('starting_coins', int(ctx.body.startingCoins, 'startingCoins', 0, 1e12));
+    if (ctx.body.googleClientId != null) await setSetting('google_client_id', String(ctx.body.googleClientId).trim().slice(0, 200));
     if (ctx.body.giftDailyLimit != null) await setSetting('gift_daily_limit', int(ctx.body.giftDailyLimit, 'limit', 0, 100));
     await audit(Q, ctx, 'config_general', null, ctx.body); return { ok: true };
   });

@@ -1,175 +1,175 @@
 {
   "zeus": {
-    "scale": 2.1763747,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:15:37.287Z",
+    "scale": 1.2944284,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:49:48.476Z",
     "buy": {
-      "fs": 51,
-      "super": 323.2
+      "fs": 19.8,
+      "super": 81.9
     },
     "vol": {
       "dusuk": {
-        "scale": 2.7562296,
+        "scale": 1.6316415,
         "buy": {
-          "fs": 41.3,
-          "super": 382.9
+          "fs": 15.3,
+          "super": 64.4
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:39:44.512Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T08:58:45.470Z"
       },
       "yuksek": {
-        "scale": 1.6487146,
+        "scale": 0.97500015,
         "buy": {
-          "fs": 55.2,
-          "super": 259.4
+          "fs": 23.4,
+          "super": 86.6
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:04.437Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:01:53.321Z"
       }
     }
   },
   "misir": {
-    "scale": 1.0585241,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:16:14.221Z",
+    "scale": 0.75729534,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:00.601Z",
     "buy": {
-      "fs": 49.4
+      "fs": 35.3
     },
     "vol": {
       "dusuk": {
-        "scale": 1.4435705,
+        "scale": 0.98540575,
         "buy": {
-          "fs": 64.7
+          "fs": 44.2
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:21.447Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:02:38.824Z"
       },
       "yuksek": {
-        "scale": 0.76081986,
+        "scale": 0.56813822,
         "buy": {
-          "fs": 37.8
+          "fs": 28.2
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:40.015Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:03:22.073Z"
       }
     }
   },
   "vegas": {
-    "scale": 2.4920074,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:16:37.527Z",
+    "scale": 0.88856337,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:15.147Z",
     "vol": {
       "dusuk": {
-        "scale": 2.6366741,
+        "scale": 0.95048201,
         "buy": {},
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:41.938Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:03:34.331Z"
       },
       "yuksek": {
-        "scale": 2.263119,
+        "scale": 0.7988879,
         "buy": {},
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:41:43.850Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:03:44.841Z"
       }
     }
   },
   "peri": {
-    "scale": 1.7563051,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:17:53.139Z",
+    "scale": 1.2320722,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:41.600Z",
     "buy": {
-      "fs": 71.2,
-      "super": 331.2
+      "fs": 16.4,
+      "super": 75.7
     },
     "vol": {
       "dusuk": {
-        "scale": 2.2929545,
+        "scale": 1.5681909,
         "buy": {
-          "fs": 76.6,
-          "super": 411
+          "fs": 13.5,
+          "super": 59.9
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:43:08.561Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:06:34.030Z"
       },
       "yuksek": {
-        "scale": 1.3099565,
+        "scale": 0.932477,
         "buy": {
-          "fs": 63.8,
-          "super": 256.5
+          "fs": 19.3,
+          "super": 81.6
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:44:32.261Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:09:26.023Z"
       }
     }
   },
   "ejderha": {
-    "scale": 3.8761457,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:18:36.467Z",
+    "scale": 3.0420121,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:50:53.226Z",
     "buy": {
-      "fs": 44.8
+      "fs": 35.1
     },
     "vol": {
       "dusuk": {
-        "scale": 4.9288791,
+        "scale": 3.9071633,
         "buy": {
-          "fs": 51
+          "fs": 40.3
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:44:50.192Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:10:02.772Z"
       },
       "yuksek": {
-        "scale": 2.6395924,
+        "scale": 2.0796149,
         "buy": {
-          "fs": 37.4
+          "fs": 29.5
         },
-        "calibratedWithSpins": 8000000,
-        "date": "2026-11-26T11:45:09.929Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:10:43.708Z"
       }
     }
   },
   "korsan": {
-    "scale": 2.0382027,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:19:15.337Z",
+    "scale": 1.156434,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:51:08.805Z",
     "buy": {
-      "fs": 113.8
+      "fs": 64.5
     },
     "vol": {
       "dusuk": {
-        "scale": 2.2301384,
+        "scale": 1.2871208,
         "buy": {
-          "fs": 124.5
+          "fs": 71.9
         },
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:50:34.501Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:02.410Z"
       },
       "yuksek": {
-        "scale": 1.7991816,
+        "scale": 1.0075099,
         "buy": {
-          "fs": 100.5
+          "fs": 56.2
         },
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:52:19.066Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:20.826Z"
       }
     }
   },
   "altin": {
-    "scale": 1.1044674,
-    "calibratedWithSpins": 120000000,
-    "date": "2026-11-25T23:19:58.590Z",
+    "scale": 0.94706494,
+    "calibratedWithSpins": 24000000,
+    "date": "2026-12-04T08:51:20.277Z",
     "vol": {
       "dusuk": {
-        "scale": 1.26725,
+        "scale": 1.0882499,
         "buy": {},
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:53:05.093Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:27.995Z"
       },
       "yuksek": {
-        "scale": 0.91553302,
+        "scale": 0.7828704,
         "buy": {},
-        "calibratedWithSpins": 120000000,
-        "date": "2026-11-26T11:53:52.177Z"
+        "calibratedWithSpins": 16000000,
+        "date": "2026-12-04T09:11:35.153Z"
       }
     }
   }
