@@ -190,7 +190,7 @@
         <button class="okbuy" id="okBuy">$ SATIN AL</button>
         <button class="okic" id="okMenu" title="Menü">▾</button>
       </div>
-      <div class="okarea"><img class="oklogo" src="assets/spinova_logo.webp" alt=""><div class="okinfo" id="okInfo"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
+      <div class="okarea"><img class="oklogo" src="assets/spinova_logo.webp" alt=""><div class="okinfo" id="okInfo"></div><div class="okevt" id="okEvt"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
       <div class="okturnbar" id="okTurnBar"><i></i><span></span></div><div class="okchips" id="okChips"></div>
       <div class="okseat side" data-pos="3"></div><div class="okseat side right" data-pos="1"></div>
       <div class="okdisc" data-dpos="2"></div><div class="okdisc" data-dpos="1"></div><div class="okdisc" data-dpos="3" data-zone="take"></div><div class="okdisc mine" data-dpos="0" data-zone="discard"></div>
@@ -552,6 +552,7 @@
     if (v.status === 'waiting' && v.fillAt && !v.cfg.private) { const f = $('#okFill'); if (f) f.innerHTML = `<b>${Math.max(0, Math.ceil((v.fillAt - t) / 1000))}</b> saniye içinde oyun başlayacak…`; }
   }
 
+  function evt(t) { const el = $('#okEvt'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(O.evtT); O.evtT = setTimeout(() => el.classList.remove('on'), 7000); }
   /* ---------- olaylar (ses, animasyon, sohbet) ---------- */
   function events(prev, v) {
     const H = v.hand; if (!H) return;
@@ -559,7 +560,7 @@
       if (e.t === 'discard' && e.s !== v.me) { Sound.play('tileDrop'); flyFrom(e.s, e.tile); if (e.pen) toast(`${v.seats[e.s].name}: +${e.pen} ceza`); }
       if (e.t === 'take' && e.s !== v.me) Sound.play('tileDraw');
       if (e.t === 'open' && e.s !== v.me) Sound.play('oppMove');
-      if (e.t === 'open') { Sound.play(e.route === 'pairs' ? 'pairs' : 'meld'); if (e.s !== v.me) toast(`${v.seats[e.s].name} ${e.route === 'pairs' ? e.value + ' çiftle' : e.value + ' ile'} açtı`); }
+      if (e.t === 'open') { evt(`${v.seats[e.s].name}, ${e.route === 'pairs' ? e.value + ' çiftle' : e.value + ' sayılık seri'} açtı.`); Sound.play(e.route === 'pairs' ? 'pairs' : 'meld'); if (e.s !== v.me) toast(`${v.seats[e.s].name} ${e.route === 'pairs' ? e.value + ' çiftle' : e.value + ' ile'} açtı`); }
       if (e.t === 'retrieve' && e.s !== v.me) toast(`${v.seats[e.s].name} masadan okey aldı!`);
       if (e.t === 'pile_empty') toast('Ortada çekilecek taş kalmadı — el bitti, puanlar hesaplanıyor.');
       if (e.t === 'round_end') Sound.play('bigwin');
