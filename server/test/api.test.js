@@ -261,6 +261,26 @@ test('Google ile giriş: yapılandırma, doğrulama, hesap oluşturma/bağlama, 
   } finally { globalThis.fetch = realFetch; }
 });
 
+test('Facebook ve ziyaretçi girişi', async () => {
+  await freshAdmin();
+  const g = await api('POST', '/api/auth/guest', {}); assert.equal(g.status, 200, JSON.stringify(g.body)); assert.match(g.body.user.username, /^Misafir/); assert.ok(g.body.user.balance > 0);
+  assert.equal((await api('GET', '/api/me', null, g.body.token)).status, 200);
+  const g2 = await api('POST', '/api/auth/guest', {}); assert.notEqual(g2.body.user.id, g.body.user.id); // her çağrı yeni hesap
+  assert.equal((await api('POST', '/api/auth/facebook', { accessToken: 'x' })).status, 503);
+  assert.equal((await api('PUT', '/api/admin/config/general', { facebookAppId: '1234567890' }, adminTok)).status, 200);
+  assert.equal((await api('GET', '/api/auth/facebook-config')).body.appId, '1234567890');
+  const realFetch = globalThis.fetch; const apps = { good: { id: '1234567890' }, other: { id: '999' } };
+  globalThis.fetch = async (u, o) => { u = String(u); if (u.startsWith('https://graph.facebook.com/app')) { const a = apps[new URL(u).searchParams.get('access_token')]; return a ? new Response(JSON.stringify(a), { status: 200 }) : new Response('{}', { status: 400 }); }
+    if (u.startsWith('https://graph.facebook.com/me')) return new Response(JSON.stringify({ id: 'fb-77', name: 'Ali Veli', email: 'alivelifb@ornek.com' }), { status: 200 });
+    return realFetch(u, o); };
+  try {
+    const a = await api('POST', '/api/auth/facebook', { accessToken: 'good' }); assert.equal(a.status, 200, JSON.stringify(a.body)); assert.ok(a.body.created);
+    const b = await api('POST', '/api/auth/facebook', { accessToken: 'good' }); assert.equal(b.body.user.id, a.body.user.id);
+    assert.equal((await api('POST', '/api/auth/facebook', { accessToken: 'other' })).status, 401); // başka uygulamanın belirteci
+    assert.equal((await api('POST', '/api/auth/facebook', { accessToken: 'yok' })).status, 401);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test('kalıcılık: sunucu kapatılıp açıldığında bakiye, seviye ve oturum korunur', async () => {
   await srv.close();
   const dir = fs.mkdtempSync('/tmp/slotpersist-');

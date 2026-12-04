@@ -24,6 +24,7 @@ import androidx.webkit.WebViewAssetLoader;
  */
 public class MainActivity extends Activity {
     private GoogleBridge google;
+    private FacebookBridge facebook;
     private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
     private WebView webView;
     private BillingBridge billing;
@@ -79,6 +80,8 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AppBridge(this), "AndroidApp");
         google = new GoogleBridge(this, webView);
         webView.addJavascriptInterface(google, "AndroidGoogle");
+        facebook = new FacebookBridge(this, webView);
+        webView.addJavascriptInterface(facebook, "AndroidFacebook");
         setContentView(webView);
 
         // Android 13+ (ve targetSdk 36 ile zorunlu) geri hareketi
@@ -93,7 +96,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (google != null) google.handle(requestCode, resultCode, data);
+        if (google != null && google.handle(requestCode, resultCode, data)) return;
+        if (facebook != null) facebook.handle(requestCode, resultCode, data);
     }
 
     @Override

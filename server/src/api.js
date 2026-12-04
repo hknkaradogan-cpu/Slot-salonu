@@ -28,6 +28,7 @@ const THEME = {
 };
 const DEFAULT_SETTINGS = {
   starting_coins: 50000,
+  facebook_app_id: '', facebook_client_token: '',
   google_client_id: '', // Google ile giriş: Web OAuth istemci kimliği (boşsa devre dışı)
   // Bonus: 6 saatte bir, seviyeye göre 5.000 jetondan başlar
   daily_anchors: [[1, 5000], [10, 7500], [20, 10000], [30, 15000], [40, 20000], [50, 25000], [60, 30000], [70, 40000], [80, 50000], [90, 60000], [100, 75000]],
@@ -251,25 +252,50 @@ export async function createApi(cfg) {
     const t = await googleVerify(str(ctx.body.idToken, 'idToken', 4096), clientId);
     const sub = String(t.sub || ''), email = String(t.email || '').toLowerCase();
     if (!sub || !email || String(t.email_verified) !== 'true') throw err(401, 'google_email', 'Google hesabının e-postası doğrulanmamış.');
-    let user = await one(Q, 'SELECT * FROM slot.users WHERE google_sub=$1', [sub]) || await one(Q, 'SELECT * FROM slot.users WHERE lower(email)=$1', [email]);
+    const { user, created } = await socialUser('google_sub', sub, email, email.split('@')[0]);
+    return { token: await createSession(user), user: pub(user), created };
+  });
+  /** Sosyal giriş (Google/Facebook/misafir) ortak akışı: kimliğe göre bul → doğrulanmış e-postaya göre bağla → yoksa oluştur */
+  async function socialUser(col, sub, email, nameHint) {
+    let user = (col ? await one(Q, `SELECT * FROM slot.users WHERE ${col}=$1`, [sub]) : null) || (email ? await one(Q, 'SELECT * FROM slot.users WHERE lower(email)=$1', [email]) : null);
     if (user && user.banned) throw err(403, 'banned', 'Hesabınız askıya alınmış. Destek ile iletişime geçin.');
-    if (user && user.role === 'admin') throw err(403, 'admin_google', 'Yönetici hesapları Google ile giriş yapamaz.');
-    if (user) { if (!user.google_sub) await Q('UPDATE slot.users SET google_sub=$1 WHERE id=$2', [sub, user.id]); }
-    else {
-      const start = await setting('starting_coins');
-      const base = (email.split('@')[0].replace(/[^A-Za-z0-9_]/g, '').slice(0, 11) || 'oyuncu').padEnd(3, '0');
-      user = await db.tx(async (q) => {
-        let name = base;
-        for (let i = 0; i < 30; i++) {
-          if (!(await one(q, 'SELECT 1 x FROM slot.users WHERE lower(username)=lower($1)', [name]))) break;
-          name = base + String(Math.floor(Math.random() * 90000) + 1000).slice(0, 16 - base.length > 0 ? Math.min(5, 16 - base.length) : 1);
-        }
-        const u = await one(q, 'INSERT INTO slot.users(email,username,pass_hash,balance,created_at,google_sub) VALUES($1,$2,$3,0,$4,$5) RETURNING id', [email, name, C.hashPassword(crypto.randomUUID() + crypto.randomUUID()), now(), sub]);
-        if (start > 0) await applyCoins(q, u.id, start, 'welcome', null);
-        return getUser(u.id, q);
-      });
-    }
-    return { token: await createSession(user), user: pub(user), created: !user.last_login_at };
+    if (user && user.role === 'admin') throw err(403, 'admin_social', 'Yönetici hesapları bu yöntemle giriş yapamaz.');
+    if (user) { if (col && !user[col]) await Q(`UPDATE slot.users SET ${col}=$1 WHERE id=$2`, [sub, user.id]); return { user, created: false }; }
+    const start = await setting('starting_coins');
+    const base = (String(nameHint || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 11) || 'oyuncu').padEnd(3, '0');
+    user = await db.tx(async (q) => {
+      let name = base;
+      for (let i = 0; i < 30; i++) {
+        if (!(await one(q, 'SELECT 1 x FROM slot.users WHERE lower(username)=lower($1)', [name]))) break;
+        name = base.slice(0, 11) + String(Math.floor(Math.random() * 90000) + 10000).slice(0, 5);
+      }
+      const u = await one(q, `INSERT INTO slot.users(email,username,pass_hash,balance,created_at${col ? ',' + col : ''}) VALUES($1,$2,$3,0,$4${col ? ',$5' : ''}) RETURNING id`, [email, name, C.hashPassword(crypto.randomUUID() + crypto.randomUUID()), now(), ...(col ? [sub] : [])]);
+      if (start > 0) await applyCoins(q, u.id, start, 'welcome', null);
+      return getUser(u.id, q);
+    });
+    return { user, created: true };
+  }
+  /* ---- Facebook ile giriş (Android Facebook SDK erişim belirteci → Graph API ile doğrulanır) ---- */
+  r('GET', '/api/auth/facebook-config', async () => ({ appId: (await setting('facebook_app_id')) || '', clientToken: (await setting('facebook_client_token')) || '' }));
+  r('POST', '/api/auth/facebook', async (ctx) => {
+    limit(ctx, 'facebook', 20, 60e3);
+    const appId = await setting('facebook_app_id');
+    if (!appId) throw err(503, 'facebook_off', 'Facebook ile giriş henüz etkinleştirilmedi.');
+    const tok = encodeURIComponent(str(ctx.body.accessToken, 'accessToken', 4096));
+    const get = async (u) => { const res = await gfetch(u); if (!res.ok) throw err(401, 'bad_facebook_token', 'Facebook oturumu doğrulanamadı. Tekrar dene.'); return res.json(); };
+    const app = cfg.facebookVerify ? await cfg.facebookVerify(tok, 'app') : await get('https://graph.facebook.com/app?access_token=' + tok);
+    if (String(app.id) !== String(appId)) throw err(401, 'bad_facebook_token', 'Facebook oturumu bu uygulama için geçerli değil.');
+    const me = cfg.facebookVerify ? await cfg.facebookVerify(tok, 'me') : await get('https://graph.facebook.com/me?fields=id,name,email&access_token=' + tok);
+    const sub = String(me.id || ''); if (!sub) throw err(401, 'bad_facebook_token', 'Facebook oturumu doğrulanamadı.');
+    const email = (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(me.email || '')) ? String(me.email).toLowerCase() : 'fb' + sub + '@facebook.invalid');
+    const { user, created } = await socialUser('facebook_id', sub, email, String(me.name || '').replace(/\s+/g, '') || 'fb' + sub.slice(-6));
+    return { token: await createSession(user), user: pub(user), created };
+  });
+  /* ---- Ziyaretçi girişi: cihaz başına geçici hesap (oturum 60 gün; sonra Google/Facebook/e-posta ile bağlanabilir) ---- */
+  r('POST', '/api/auth/guest', async (ctx) => {
+    limit(ctx, 'guest', 6, 10 * 60e3);
+    const { user, created } = await socialUser(null, null, 'misafir-' + crypto.randomUUID().slice(0, 12) + '@guest.invalid', 'Misafir');
+    return { token: await createSession(user), user: pub(user), created };
   });
   r('POST', '/api/auth/admin-login', async (ctx) => {
     limit(ctx, 'adminlogin', 6, 15 * 60e3);
@@ -717,7 +743,7 @@ export async function createApi(cfg) {
     devices: await Q('SELECT device, ROUND(AVG(fps),1) avg_fps, COUNT(*)::int n FROM slot.client_perf WHERE created_at > $1 GROUP BY device ORDER BY n DESC LIMIT 20', [now() - 7 * C.DAY_MS]),
     errors: await Q('SELECT e.message, e.screen, e.app_version, e.device, COUNT(*)::int n, MAX(e.created_at) last_at, MIN(e.stack) stack FROM slot.client_errors e WHERE e.created_at > $1 GROUP BY 1,2,3,4 ORDER BY last_at DESC LIMIT 50', [now() - 7 * C.DAY_MS]),
   }));
-  r('GET', '/api/admin/config', admin, async () => ({ daily: await setting('daily_anchors'), dailyAfter: await setting('daily_after'), dailyIntervalHours: await setting('daily_interval_hours'), levelRewards: await setting('level_rewards'), startingCoins: await setting('starting_coins'), googleClientId: await setting('google_client_id'), giftAmounts: await setting('gift_amounts'), giftDailyLimit: await setting('gift_daily_limit'), mailConfigured: mailer.configured }));
+  r('GET', '/api/admin/config', admin, async () => ({ daily: await setting('daily_anchors'), dailyAfter: await setting('daily_after'), dailyIntervalHours: await setting('daily_interval_hours'), levelRewards: await setting('level_rewards'), startingCoins: await setting('starting_coins'), googleClientId: await setting('google_client_id'), facebookAppId: await setting('facebook_app_id'), facebookClientToken: await setting('facebook_client_token'), giftAmounts: await setting('gift_amounts'), giftDailyLimit: await setting('gift_daily_limit'), mailConfigured: mailer.configured }));
   r('PUT', '/api/admin/config/daily', admin, async (ctx) => {
     const a = ctx.body.anchors; if (!Array.isArray(a) || !a.length || !a.every(x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 1 && x[0] <= C.MAX_LEVEL && Number.isInteger(x[1]) && x[1] >= 0)) throw err(400, 'bad_anchors', 'Geçersiz tablo.');
     await setSetting('daily_anchors', a);
@@ -732,6 +758,8 @@ export async function createApi(cfg) {
   });
   r('PUT', '/api/admin/config/general', admin, async (ctx) => {
     if (ctx.body.startingCoins != null) await setSetting('starting_coins', int(ctx.body.startingCoins, 'startingCoins', 0, 1e12));
+    if (ctx.body.facebookAppId != null) await setSetting('facebook_app_id', String(ctx.body.facebookAppId).trim().slice(0, 40));
+    if (ctx.body.facebookClientToken != null) await setSetting('facebook_client_token', String(ctx.body.facebookClientToken).trim().slice(0, 80));
     if (ctx.body.googleClientId != null) await setSetting('google_client_id', String(ctx.body.googleClientId).trim().slice(0, 200));
     if (ctx.body.giftDailyLimit != null) await setSetting('gift_daily_limit', int(ctx.body.giftDailyLimit, 'limit', 0, 100));
     await audit(Q, ctx, 'config_general', null, ctx.body); return { ok: true };

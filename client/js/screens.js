@@ -29,6 +29,28 @@
     };
     AndroidGoogle.signIn(cfg.clientId);
   }
+  // Facebook ile giriş: Facebook SDK erişim belirteci → sunucu Graph API ile doğrular
+  async function facebookLogin(errSel) {
+    const err = (m) => { const e = $(errSel); if (e) e.textContent = m; };
+    if (!window.AndroidFacebook) return err('Facebook ile giriş yalnızca BY-HKN uygulamasında çalışır.');
+    let cfg; try { cfg = await Api.get('/api/auth/facebook-config'); } catch (e) { return err(e.message); }
+    if (!cfg.appId) return err('Facebook ile giriş henüz etkinleştirilmedi.');
+    const b = $('#fLogin'); if (b) b.disabled = true; err('');
+    window.__facebookResult = async (r) => {
+      try {
+        if (r.error) { if (r.error !== 'cancel') err('Facebook girişi tamamlanamadı' + (r.message ? ': ' + r.message : '.')); return; }
+        const s = await Api.post('/api/auth/facebook', { accessToken: r.accessToken }); Api.setToken(s.token); await enter(); if (s.created) toast('Hoş geldin! Başlangıç jetonların hesabına yüklendi.');
+      } catch (e) { err(e.message); Sound.play('error'); } finally { if (b) b.disabled = false; }
+    };
+    AndroidFacebook.signIn(cfg.appId, cfg.clientToken || '');
+  }
+  // Ziyaretçi girişi: bu cihaza özel geçici hesap (oturum açık kaldığı sürece devam eder)
+  async function guestLogin(errSel) {
+    const err = (m) => { const e = $(errSel); if (e) e.textContent = m; };
+    const b = $('#guLogin'); if (b) b.disabled = true; err('');
+    try { const s = await Api.post('/api/auth/guest', {}); Api.setToken(s.token); await enter(); toast('Ziyaretçi olarak giriş yaptın. İstediğin zaman e-posta, Google veya Facebook hesabına geçebilirsin.'); }
+    catch (e) { err(e.message); Sound.play('error'); } finally { if (b) b.disabled = false; }
+  }
   // Giriş ekranı: üstte kullanıcı adı + şifre (Giriş Yap / Kayıt Ol), altta e-posta ile giriş ve Şifremi Unuttum
   function login() {
     screen('auth', authShell(`
@@ -40,9 +62,10 @@
         <div class="row"><button class="abtn white grow" type="submit">▶ GİRİŞ YAP</button><button class="abtn blue grow" type="button" id="toReg">KAYIT OL</button></div>
       </form>
       <button class="gbtn" type="button" id="gLogin"><svg class="gico" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google ile Giriş</span></button>
+      <div class="row sbtns"><button class="gbtn fb" type="button" id="fLogin"><svg class="gico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#1877F2" d="M13.3 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.3 1.4-1.3h1.5V4.6c-.3 0-1.1-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2H8v2.8h2.3v7z"/></svg><span>Facebook</span></button><button class="gbtn gu" type="button" id="guLogin"><svg class="gico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="#fff"/><path fill="#fff" d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><span>Ziyaretçi</span></button></div>
       <div class="row" style="justify-content:space-between;margin-top:8px"><button class="link" id="toForgot">Şifremi Unuttum</button><button class="link" id="toAdmin">🛡️ Yönetici Girişi</button></div>`));
     show('auth');
-    $('#gLogin').onclick = () => googleLogin('#uErr');
+    $('#gLogin').onclick = () => googleLogin('#uErr'); $('#fLogin').onclick = () => facebookLogin('#uErr'); $('#guLogin').onclick = () => guestLogin('#uErr');
     const bind = (formId, errId) => { $(formId).onsubmit = async (e) => {
       e.preventDefault(); const f = e.target; const b = f.querySelector('button[type=submit]'); $(errId).textContent = ''; b.disabled = true;
       try { const r = await Api.post('/api/auth/login', { identifier: f.identifier.value.trim(), password: f.password.value }); Api.setToken(r.token); await enter(); }

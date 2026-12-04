@@ -70,6 +70,7 @@ dependencies {
     implementation 'com.android.billingclient:billing:8.0.0'
     implementation 'androidx.webkit:webkit:1.14.0'
     implementation 'androidx.core:core:1.16.0'
+    implementation 'com.facebook.android:facebook-login:17.0.2' // Facebook ile giriş
     implementation 'com.google.android.gms:play-services-auth:21.3.0' // Google ile giriş (hesap seçici)
     // kotlin-stdlib 1.8+ jdk7/jdk8 sınıflarını içerir; eski ayrı paketlerle çakışmayı önler
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')

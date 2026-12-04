@@ -2347,3 +2347,13 @@ html,body{background:radial-gradient(120% 90% at 50% 30%,#12236f 0%,#07103a 60%,
 .gbtn .gico{width:3.2cqh;height:3.2cqh;flex:none}
 .gbtn{margin-top:.9cqh;padding:1cqh 2cqh;font-size:2.3cqh}
 #auth .card,#auth .authcard{padding-bottom:1.2cqh}
+
+.sbtns{display:flex;gap:1.2cqh}.sbtns .gbtn{flex:1;width:auto;margin-top:.9cqh}
+.gbtn.fb{background:#1877f2;color:#fff;box-shadow:0 .4cqh 0 #0e4fa8,0 .8cqh 1.6cqh rgba(0,0,0,.35)}
+.gbtn.gu{background:linear-gradient(#ffb04a,#ff8a1f);color:#fff;box-shadow:0 .4cqh 0 #b85d0a,0 .8cqh 1.6cqh rgba(0,0,0,.35)}
+@media (max-height:620px){
+.authglass .field input{padding:7px 12px;font-size:15px;border-radius:10px}.authglass .field{margin-bottom:5px}.authglass .field span{font-size:13px}
+.authglass .abtn{height:38px;font-size:15px}.authh img{width:64px}.authh{margin-bottom:4px}
+.gbtn{padding:0;height:34px;font-size:14px;margin-top:6px;border-radius:10px;gap:10px}.sbtns .gbtn{margin-top:6px}.gbtn .gico{width:20px;height:20px}
+.authglass .err{min-height:0}
+}
