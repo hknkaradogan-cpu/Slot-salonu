@@ -8,13 +8,15 @@
   const st = { sound: true, music: true, vibrate: true, sfxVol: 0.8, musVol: 0.5 };
   try { Object.assign(st, JSON.parse(localStorage.getItem('slot_audio') || '{}')); } catch (e) { /* */ }
   function save() { try { localStorage.setItem('slot_audio', JSON.stringify(st)); } catch (e) { /* */ } }
+  /** Aç/kapa + seviye: kanal kazançlarına doğrudan uygulanır (kapalıyken hiçbir ses çıkmaz) */
+  function applyBus() { if (!ctx) return; const t = ctx.currentTime; if (sfxBus) sfxBus.gain.setTargetAtTime(st.sound ? 0.55 * (st.sfxVol ?? 0.8) : 0, t, 0.03); if (musBus) musBus.gain.setTargetAtTime(st.music ? 0.32 * (st.musVol ?? 0.5) : 0, t, 0.05); }
   function ac() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ctx = new AC(); comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
       master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
       sfxBus = ctx.createGain(); sfxBus.gain.value = 0.55 * st.sfxVol; sfxBus.connect(master);
-      musBus = ctx.createGain(); musBus.gain.value = 0.32 * st.musVol; musBus.connect(master);
+      musBus = ctx.createGain(); musBus.gain.value = 0.32 * st.musVol; musBus.connect(master); applyBus();
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
@@ -199,9 +201,9 @@
     play, stinger, vibrate, startMusic, stopMusic, intro, theme: setTheme, loopStart, loopSet, loopStop, currentTheme: () => theme, get: () => ({ ...st }),
     set(k, v) {
       st[k] = v; save();
-      if (k === 'music') v ? startMusic() : stopMusic();
-      if (k === 'sfxVol' && sfxBus) sfxBus.gain.value = 0.55 * v;
-      if (k === 'musVol' && musBus) musBus.gain.value = 0.32 * v;
+      if (k === 'music') { v ? startMusic() : stopMusic(); }
+      if (k === 'sound' && !v) Object.keys(loops).forEach(loopStop);
+      if (k === 'sound' || k === 'music' || k === 'sfxVol' || k === 'musVol') applyBus();
     },
   };
 })();
