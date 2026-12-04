@@ -1,0 +1,37 @@
+/* Yeni okey masası teması (referans tasarım): turkuaz desen, lacivert kareli tahta, mavi düğmeler, turuncu ıstaka. Düz Okey'e dokunmaz. */
+#okeyRoot{background:#0a5f93}
+#okeyRoot .okstage:not(.duz) .okbg{background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(2,22,60,.5) 100%),radial-gradient(ellipse at 50% 38%,rgba(40,180,220,.35),transparent 70%),url(../assets/okey_teal.svg) 0 0/130px 130px!important}
+#okeyRoot .okstage:not(.duz) .okbg::after{display:none!important;animation:none!important}
+#okeyRoot .okstage:not(.duz) .okarea{border-radius:14px!important;border:3px solid #4f8fd6!important;background:linear-gradient(rgba(80,150,230,.22) 1px,transparent 1px) 0 0/25px 25px,linear-gradient(90deg,rgba(80,150,230,.22) 1px,transparent 1px) 0 0/25px 25px,radial-gradient(ellipse at 50% 45%,#10386f 0%,#082147 85%)!important;box-shadow:inset 0 0 30px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.45)!important}
+#okeyRoot .okstage:not(.duz) .okarea .oklogo{opacity:.1!important;filter:none!important;width:190px}
+#okeyRoot .okstage:not(.duz) .okseat.top,#okeyRoot .okstage:not(.duz) .okseat.me,#okeyRoot .okstage:not(.duz) .okseat.side{background:linear-gradient(180deg,#0f3a74,#0a2757 60%,#081d44)!important;border:0!important;box-shadow:inset 0 0 0 2px rgba(110,180,255,.5),0 4px 10px rgba(0,0,0,.4)!important}
+#okeyRoot .okstage:not(.duz) .okseat.top,#okeyRoot .okstage:not(.duz) .okseat.me{border-radius:20px!important}
+#okeyRoot .okstage:not(.duz) .okseat.side{border-radius:16px!important}
+#okeyRoot .okstage:not(.duz) .okseat.turn{box-shadow:inset 0 0 0 2px #7dff6b,0 0 12px rgba(125,255,107,.6)!important}
+#okeyRoot .okstage:not(.duz) .okseat .okav,#okeyRoot .okstage:not(.duz) .okseat img{border-color:#cfe6ff!important}
+#okeyRoot .okstage:not(.duz) .okscore,#okeyRoot .okstage:not(.duz) .okop,#okeyRoot .okstage:not(.duz) .okcnt2{background:rgba(5,20,50,.8);border:1.5px solid rgba(120,190,255,.55);color:#e8f3ff}
+#okeyRoot .okstage:not(.duz) .okpill{background:linear-gradient(180deg,#0b2f63,#071e44);border:0;box-shadow:inset 0 0 0 2px rgba(120,190,255,.3);border-radius:15px}
+#okeyRoot .okstage:not(.duz) .okic{background:linear-gradient(180deg,#2b8bff,#0b55c9);border:0;box-shadow:inset 0 0 0 2px #9fd0ff}
+#okeyRoot .okstage:not(.duz) .okexit{background:linear-gradient(180deg,#2b8bff,#0b55c9);border:0;box-shadow:inset 0 0 0 2px #9fd0ff}
+#okeyRoot .okstage:not(.duz) .okcb:not(.act):not(.off){background:linear-gradient(180deg,#2c8dff,#0a55cf 60%,#0846a8)!important;border:0!important;box-shadow:inset 0 0 0 2px #a5d3ff,0 3px 5px rgba(0,0,0,.4)!important}
+#okeyRoot .okstage:not(.duz) .okcb.off{background:linear-gradient(180deg,#1f4a86,#123163)!important;border:0!important;box-shadow:inset 0 0 0 2px rgba(150,200,255,.3)!important}
+#okeyRoot .okstage:not(.duz) #okRuns,#okeyRoot .okstage:not(.duz) #okPairs{background:linear-gradient(180deg,#2c8dff,#0a55cf 60%,#0846a8)!important;border:0!important;box-shadow:inset 0 0 0 3px #a5d3ff,inset 0 -6px 10px rgba(0,30,110,.45),0 4px 8px rgba(0,0,0,.45)!important;border-radius:13px!important}
+#okeyRoot .okstage:not(.duz) .okrack{background:linear-gradient(180deg,#f0a43c 0%,#e68a1c 14%,#d97c14 46%,#c96a0a 48%,#e69a30 52%,#dd8820 78%,#b8620c 100%)!important;border-radius:5px 5px 12px 12px!important;box-shadow:0 0 0 3px #b8c3ce,0 7px 12px rgba(0,0,0,.5),inset 0 3px 0 #ffc771,inset 0 -5px 0 #b05a08!important}
+#okeyRoot .okstage:not(.duz) .okrack::before{background:repeating-linear-gradient(90deg,rgba(120,50,0,.06) 0 3px,rgba(255,220,150,.05) 3px 9px,transparent 9px 17px)!important}
+#okeyRoot .okstage:not(.duz) .okrack::after{background:linear-gradient(180deg,#ffd08a,#e08c20)!important;height:4px!important;top:57px!important}
+#okeyRoot .okstage:not(.duz) .okdisc{border-color:rgba(150,210,255,.3)!important;background:rgba(0,20,60,.25)!important}
+#okeyRoot .okstage:not(.duz) .okturnbar{box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px rgba(120,190,255,.4)}
+/* bekleme: "oyun masası hazırlanıyor" */
+#okeyRoot .okstage:not(.duz) .okwait{left:150px!important;top:40px!important;width:520px!important;height:236px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;z-index:7}
+.okw2{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.okwtea{height:76px}.okwtea .prtea{position:static;display:block;width:62px;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
+.okwmsg{font-size:23px;font-weight:700;color:#ffd56a;text-shadow:0 2px 4px rgba(0,0,0,.7);white-space:nowrap}
+.okwmsg .d{display:inline-block;animation:prDot 1.4s ease-in-out infinite}.okwmsg .d:nth-child(3){animation-delay:.2s}.okwmsg .d:nth-child(4){animation-delay:.4s}
+.okwdiv{display:block;width:270px;height:2px;margin:3px 0;background:linear-gradient(90deg,transparent,#ffd56a,transparent);position:relative}
+.okwdiv:after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;background:#ffd56a;transform:rotate(45deg)}
+.okwmode{font-size:16px;font-weight:700;letter-spacing:.4px}
+.okwinfo{margin:4px 0 0!important;font-size:11px;color:#bcd9ff}
+.okwcode{font-size:12px;margin-top:2px}
+.okwbtns{display:flex;gap:6px;margin-top:6px}
+#okeyRoot .okstage:not(.duz) .okinfo{display:none}
+#okeyRoot .okstage.waiting .okturnbar,#okeyRoot .okstage.waiting .okstatus{display:none}

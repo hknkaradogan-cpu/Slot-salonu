@@ -221,9 +221,9 @@
   /** Yoklama döngüsü: değişiklik yoksa seyrekleşir, bağlantı koparsa artan aralıkla dener (oyun donmaz). */
   function loop() {
     clearTimeout(O.timer); if (O.screen !== 'table') return;
-    let ms = 1000;
+    let ms = 600;
     if (O.fail) ms = Math.min(8000, 1000 * Math.pow(2, O.fail));
-    else if (O.v && O.v.status === 'playing' && !myTurn() && O.sameN > 6) ms = 1600;
+    else if (O.v && O.v.status === 'playing' && !myTurn() && O.sameN > 12) ms = 1200;
     else if (O.v && O.v.status === 'finished') ms = 5000;
     O.timer = setTimeout(async () => { if (!document.hidden) await poll(false); loop(); }, ms);
   }
@@ -510,18 +510,24 @@
   }
   function renderWait() {
     const v = O.v, el = $('#okWait');
+    const stg = $('#okStage'); stg && stg.classList.toggle('waiting', v.status === 'waiting');
     if (v.status !== 'waiting') { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
     const humans = v.seats.filter(x => x && x.human).length, left = v.fillAt ? Math.max(0, Math.ceil((v.fillAt - (Date.now() - O.skew)) / 1000)) : null;
     const filled = v.seats.filter(Boolean).length, duz = isDuzV();
     const count = left != null && !v.cfg.private && v.cfg.bots ? `<b>${left}</b> saniye içinde oyun başlayacak…` : filled === 4 ? 'Oyun başlıyor!' : 'Diğer oyuncuların katılması bekleniyor…';
-    el.innerHTML = `<button class="okleave" id="okLeave2">MASADAN<br>AYRIL</button>
-      <div class="okwstake"><i class="okcoin"></i><b>${v.cfg.stake ? fmt(v.cfg.stake) : 'ÜCRETSİZ'}</b></div>
-      <div class="okwchips"><span>${v.cfg.mode === 'esli' ? 'EŞLİ' : 'TEK'}</span><span>${v.cfg.rounds} EL</span><span class="on">${duz ? 'DÜZ OKEY' : '101 OKEY'}</span><span>${duz ? 'AÇMA YOK' : v.cfg.katlamali ? 'KATLAMALI' : 'KATLAMASIZ'}</span></div>
-      <p class="okwinfo">${v.cfg.private ? `Özel masa · ${humans} gerçek oyuncu · doluluk ${filled}/4` : `${humans} gerçek oyuncu masada · doluluk ${filled}/4 · ${v.cfg.stake ? 'havuz ' + fmt(v.cfg.stake * 4) + ' jeton' : 'jeton harcanmaz'}`}</p>
-      <div class="okwcount" id="okFill">${count}</div>
-      ${v.code ? `<div class="okwcode">Masa kodu <b class="okcode">${v.code}</b>${v.locked ? ' 🔒' : ''}<button class="okbtn2 sm" id="okCopy">📋 Kopyala</button><button class="okbtn2 sm wa" id="okWa">WhatsApp</button></div>` : ''}
-      <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="okbtn2 sm" id="okInvite">👥 Davet Et</button>${(v.cfg.private && !v.owner) || v.cfg.bots === false ? '' : '<button class="okbtn2 sm go" id="okStart">🤖 Botlarla Başlat</button>'}</div>`;
+    const modeTxt = duz ? 'DÜZ OKEY' : (v.cfg.katlamali ? 'STANDART KATLAMALI' : 'STANDART KATLAMASIZ');
+    const html = `<div class="okw2"><div class="okwtea">${window.OkeyPrep ? OkeyPrep.tea : ''}</div>
+      <div class="okwmsg">Sizin için oyun masası hazırlanıyor<span class="d">.</span><span class="d">.</span><span class="d">.</span></div>
+      <i class="okwdiv"></i><div class="okwmode">${modeTxt}${v.cfg.stake ? ' · ' + fmt(v.cfg.stake) + ' jeton' : ''}</div>
+      <p class="okwinfo">${v.cfg.private ? `Özel masa · doluluk ${filled}/4` : `${humans} gerçek oyuncu · doluluk ${filled}/4`} · <span id="okFill"></span></p>
+      ${v.code ? `<div class="okwcode">Masa kodu <b class="okcode">${v.code}</b>${v.locked ? ' 🔒' : ''}<button class="okbtn2 sm" id="okCopy">📋</button><button class="okbtn2 sm wa" id="okWa">WhatsApp</button></div>` : ''}
+      <div class="okwbtns"><button class="okbtn2 sm" id="okLeave2">⟵ Ayrıl</button><button class="okbtn2 sm" id="okInvite">👥 Davet Et</button>${(v.cfg.private && !v.owner) || v.cfg.bots === false ? '' : '<button class="okbtn2 sm go" id="okStart">🤖 Botlarla Başlat</button>'}</div></div>`;
+    if (el.__h !== html) { el.__h = html; el.innerHTML = html; bindWait(v); }
+    const cf = $('#okFill'); if (cf) cf.innerHTML = count;
+    return;
+  }
+  function bindWait(v) {
     $('#okLeave2').onclick = leaveTable;
     const inv = () => `101 Okey masama gel! BY-HKN 101 OKEY'de "Kodla Katıl"a ${v.code} yaz.${v.locked ? ' (Şifreyi ayrıca söyleyeceğim.)' : ''} Jetonlar sanaldır.`;
     $('#okCopy') && ($('#okCopy').onclick = () => Platform.copy(v.code)); $('#okWa') && ($('#okWa').onclick = () => Platform.share(inv()));

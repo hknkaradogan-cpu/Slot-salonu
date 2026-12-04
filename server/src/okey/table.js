@@ -4,7 +4,7 @@ import * as R from './rules.js';
 import { botTurn, botDiscard } from './bot.js';
 import * as D from './duz.js';
 
-export const TURN_MS = 30000, BOT_MIN_MS = 700, BOT_MAX_MS = 1600, ROUND_PAUSE_MS = 9000, FILL_BOTS_MS = 20000;
+export const TURN_MS = 30000, BOT_MIN_MS = 450, BOT_MAX_MS = 950, ROUND_PAUSE_MS = 9000, FILL_BOTS_MS = 20000;
 export const BOT_NAMES = ['Ayşe', 'Mehmet', 'Zeynep', 'Emre', 'Elif', 'Burak', 'Selin', 'Hakan', 'Derya', 'Kerem', 'Merve', 'Oğuz', 'Gizem', 'Serkan', 'Ece', 'Tolga', 'Pınar', 'Cem', 'Ebru', 'Murat'];
 
 // 4 kişilik masada sıra saat yönünde; 2 kişilik masada oyuncular karşılıklı (0 ve 2) oturur

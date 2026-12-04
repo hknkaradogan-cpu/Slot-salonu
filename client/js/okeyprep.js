@@ -101,6 +101,6 @@
   }
   function close() { removeEventListener('resize', fit); P.open = false; if (P.root) { P.root.classList.remove('show'); P.root.innerHTML = ''; } }
 
-  window.OkeyPrep = { open, close, fit, toast, get isOpen() { return P.open; } };
+  window.OkeyPrep = { tea, open, close, fit, toast, get isOpen() { return P.open; } };
   if (/[?&#]prep(=1)?\b/.test(location.search + location.hash)) addEventListener('load', () => setTimeout(() => open({ avatar: 3 }), 300));
 })();
