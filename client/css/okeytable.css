@@ -145,3 +145,11 @@
 #okeyRoot .okstage.waiting #okOpenRun,#okeyRoot .okstage.waiting #okOpenPair,#okeyRoot .okstage.waiting #okCommit,#okeyRoot .okstage.waiting #okUndo,#okeyRoot .okstage.waiting #okFinish{display:none!important}
 #okeyRoot .okstage.duz .okpairbox{display:none}
 .oklogo small{display:block;text-align:center;font:italic 800 20px/1 Georgia,serif;letter-spacing:6px;margin-top:4px;color:inherit}
+/* spin sonu toplam kazanç */
+.totwin{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:140;text-align:center;padding:14px 38px 16px;border-radius:22px;background:linear-gradient(180deg,rgba(40,16,90,.94),rgba(12,6,40,.96));box-shadow:0 0 0 3px #ffd34d,0 0 30px rgba(255,211,77,.55),0 12px 30px rgba(0,0,0,.6);animation:twIn .28s cubic-bezier(.2,1.6,.4,1)}
+.totwin.out{opacity:0;transform:translate(-50%,-50%) scale(.9);transition:.2s}
+.totwin .tw1{font:800 15px/1 "SpCond",Arial,sans-serif;letter-spacing:3px;color:#ffe9a6}
+.totwin .tw2{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.totwin .tw2 b{font:900 44px/1 "SpCond6","SpCond",Impact,sans-serif;color:#ffd34d;text-shadow:0 3px 0 #7a4a00,0 0 18px rgba(255,200,60,.6)}
+.totwin .coin{width:34px;height:34px}
+@keyframes twIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}

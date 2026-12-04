@@ -297,7 +297,7 @@ test('kalıcılık: sunucu kapatılıp açıldığında bakiye, seviye ve oturum
 test('süper free spin: başlangıç çarpanı x10–x1000, fiyat yuvarlak tablodan', async () => {
   const g = buildGames(cal).zeus; const { FastRng } = await import('../src/games/rng.js'); const rng = new FastRng('t');
   const seen = new Set(); for (let i = 0; i < 400; i++) { const r = g.buy(rng, true, 'super'); seen.add(r.fs.startMult); assert.ok(r.win <= 5000); }
-  assert.ok([...seen].every(m => [10, 12, 25, 50, 100, 250, 500, 1000].includes(m)) && seen.has(10));
+  assert.ok([...seen].every(m => [10, 12, 20, 25, 50, 100, 1000].includes(m)) && seen.has(10));
   const { BUY_PRICE, BETS } = await import('../src/api.js');
   assert.equal(BUY_PRICE.fs[0], 20000); assert.equal(BUY_PRICE.fs[BETS.length - 1], 50000000);
   assert.equal(BUY_PRICE.super[0], 60000); assert.equal(BUY_PRICE.super[BETS.length - 1], 600000000);

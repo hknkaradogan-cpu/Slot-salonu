@@ -86,6 +86,20 @@ function runGame(id, scales, buyKind, rtpMap, vol) {
       }
       continue;
     }
+    if (flag('buy-vol')) {
+      // yalnızca bonus satın alma fiyatlarını (orta + düşük/yüksek volatilite) yeniden hesaplar; makara ölçeklerine dokunmaz
+      const { VOL_LEVELS } = await import('../src/games/engine.js');
+      if (!buildGames(cal)[id].buyKinds.includes('super')) continue;
+      const rm = await runGame(id, cal, 'super'); cal[id].buy = cal[id].buy || {}; const before = cal[id].buy.super; cal[id].buy.super = Math.round(rm.rtp / 0.95 * 10) / 10;
+      console.log(`${id} orta: süper satın alma ${before} -> ${cal[id].buy.super}x bahis (ham ${rm.rtp.toFixed(2)} ±${rm.ci95.toFixed(2)})`);
+      for (const lvl of VOL_LEVELS.filter(l => l !== 'orta')) {
+        if (!(cal[id].vol && cal[id].vol[lvl])) continue;
+        const r = await runGame(id, cal, 'super', null, lvl); const b0 = (cal[id].vol[lvl].buy || {}).super;
+        cal[id].vol[lvl].buy = { ...(cal[id].vol[lvl].buy || {}), super: Math.round(r.rtp / 0.95 * 10) / 10 };
+        console.log(`${id} ${lvl}: süper satın alma ${b0} -> ${cal[id].vol[lvl].buy.super}x bahis`);
+      }
+      continue;
+    }
     if (flag('buy')) {
       const G = buildGames(cal)[id];
       for (const k of G.buyKinds) {
@@ -112,7 +126,7 @@ function runGame(id, scales, buyKind, rtpMap, vol) {
       console.log(`${r.name.padEnd(18)} ${String(r.vol).padEnd(6)} hedef ${(r.target * 100).toFixed(1)}% · RTP ${(r.rtp * 100).toFixed(3)}% ±${(r.ci95 * 100).toFixed(3)}  hit ${(r.hitRate * 100).toFixed(1)}%  SD ${r.sd.toFixed(2)}  feature 1/${(1 / r.featureRate).toFixed(0)}  max ${r.maxWin.toFixed(0)}x  (${((Date.now() - t1) / 1000).toFixed(0)} s)`);
     }
   }
-  if (calibrate || flag('calibrate-vol') || (flag('buy') && flag('set'))) fs.writeFileSync(CAL_FILE, JSON.stringify(cal, null, 2));
+  if (calibrate || flag('calibrate-vol') || flag('buy-vol') || (flag('buy') && flag('set'))) fs.writeFileSync(CAL_FILE, JSON.stringify(cal, null, 2));
   else {
     const out = opt('out', null);
     if (out) fs.writeFileSync(out, JSON.stringify({ date: new Date().toISOString(), seed: baseSeed, spinsPerGame: spins, results }, null, 2));

@@ -174,12 +174,21 @@
       c.restore(); return true;
     });
   }
+
+  // Boşta: karakter kendiliğinden asasını/elini kaldırır, yıldırım / büyü kıvılcımı çakar (canlı görünüm)
+  function idleRaise() {
+    const s = R.st, t0 = performance.now(); R.busyUntil = t0 + 1300; s.raiseT = 1; s.chargeT = 1;
+    if (R.id === 'zeus') setTimeout(() => { if (!R) return; s.flash = 0.8; for (let i = 0; i < 2; i++) setTimeout(() => R && R.fx.push({ kind: 'skybolt', t0: performance.now(), dur: 360, to: [R.cfg.hand[0] - 70 - Math.random() * 240, Math.random() * 90] }), i * 120); }, 150);
+    else { s.flapT = 2; s.ringT = 0.9; setTimeout(() => R && R.fx.push({ kind: 'aura', t0: performance.now(), dur: 800, at: R.cfg.aura, r: R.cfg.auraR * 0.8 }), 120); }
+    setTimeout(() => { if (!R || performance.now() < R.busyUntil - 40) return; s.raiseT = 0; s.chargeT = 0.15; s.flapT = 1; s.ringT = 0; }, 950);
+  }
   function loop() {
     if (!R || !R.alive) return;
     R.raf = requestAnimationFrame((now) => {
       if (!R) return; const dt = now - (R.last || now); R.last = now; if (!R.k) { resize(); if (!R.k) return loop(); }
       // düşük performans: ilk 90 karede ortalama kare süresi 40 ms'i aşarsa dilim efekti ve yüksek çözünürlük kapanır
       if (R.frames < 90) { R.frames++; R.ft += dt; if (R.frames === 90 && R.ft / 90 > 40) { R.slow = 1; resize(); } }
+      if (now > (R.idleAt || 0)) { R.idleAt = now + 3600 + Math.random() * 3000; if (!document.hidden && now > (R.busyUntil || 0)) idleRaise(); }
       const s = R.st; s.raise = lerp(s.raise, s.raiseT, 0.14); s.charge = lerp(s.charge, s.chargeT + 0.05 * Math.sin(now / 300), 0.12); s.tilt = lerp(s.tilt, s.tiltT, 0.1); s.joy *= 0.95; s.flash *= 0.93; s.ring = lerp(s.ring, s.ringT || 0, 0.06); s.flap = lerp(s.flap, s.flapT || 1, 0.08);
       try {
         const c = R.c, k = R.k, t = now - R.t0, P = pose(t);
@@ -203,18 +212,18 @@
   // ---------- oyun olayları ----------
   async function strike(targets, sp = 1) { // targets: [{x,y,r}] ekran pikseli; sonuç: ilk vuruşta çözülür
     if (!R || !targets.length) return; const s = R.st;
-    s.raiseT = 1; s.chargeT = 1; await wait(380 * sp); s.flash = R.id === 'zeus' ? 1 : 0.6; if (R.id === 'peri') s.ringT = 0.7;
+    R.busyUntil = performance.now() + 2200; s.raiseT = 1; s.chargeT = 1; await wait(170 * sp); s.flash = R.id === 'zeus' ? 1 : 0.6; if (R.id === 'peri') s.ringT = 0.7;
     let first; const hitP = new Promise(r => { first = r; setTimeout(r, 1500 * sp); }); // güvenlik: oyun akışı efekt yüzünden asla takılmaz
     targets.slice(0, 4).forEach((p, i) => {
       const to = fromScreen(p.x, p.y), r = (p.r || 40) * W / R.box.getBoundingClientRect().width;
       setTimeout(() => { if (!R) return first(); const src = sourcePoint();
-        R.fx.push(R.id === 'zeus' ? { kind: 'bolt', t0: performance.now(), dur: 620 * sp, from: src.g, to, r, onHit: i === 0 ? first : null }
-          : { kind: 'magic', t0: performance.now(), dur: 900 * sp, to, r, trail: [], arc: 40 * i, seed: Math.random() * 6, onHit: i === 0 ? first : null }); }, i * 110 * sp);
+        R.fx.push(R.id === 'zeus' ? { kind: 'bolt', t0: performance.now(), dur: 380 * sp, from: src.g, to, r, onHit: i === 0 ? first : null }
+          : { kind: 'magic', t0: performance.now(), dur: 560 * sp, to, r, trail: [], arc: 40 * i, seed: Math.random() * 6, onHit: i === 0 ? first : null }); }, i * 70 * sp);
     });
-    await hitP; setTimeout(() => { if (!R) return; s.raiseT = 0; s.chargeT = 0.15; s.flapT = 1; s.tiltT = 0; s.ringT = 0; }, 420 * sp);
+    await hitP; setTimeout(() => { if (!R) return; s.raiseT = 0; s.chargeT = 0.15; s.flapT = 1; s.tiltT = 0; s.ringT = 0; }, 240 * sp);
   }
   function react(kind) {
-    if (!R) return; const s = R.st, big = kind === 'big';
+    if (!R) return; const s = R.st, big = kind === 'big'; R.busyUntil = performance.now() + (big ? 2000 : 1300);
     s.joy = big ? 2 : 1; s.tiltT = R.id === 'zeus' ? -0.02 : 0.05; setTimeout(() => R && (R.st.tiltT = 0), 700);
     if (R.id === 'zeus') { s.raiseT = 1; s.chargeT = 1; s.flash = big ? 1.3 : 1;
       const n = big ? 4 : 2; for (let i = 0; i < n; i++) setTimeout(() => { if (!R) return; R.st.flash = Math.max(R.st.flash, 0.9); R.fx.push({ kind: 'skybolt', t0: performance.now(), dur: 520, to: [R.cfg.hand[0] - 120 - Math.random() * 200, Math.random() * 60] }); }, 180 + i * 260);

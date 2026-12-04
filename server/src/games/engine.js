@@ -40,7 +40,7 @@ const LINES3x3 = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
  *  Kristal Peri FS'de ayrıca her zincirleme kazanç +1 çarpan ekler.
  *  Hücre kodları: 0..n-1 normal, n = scatter, 1000+v = çarpan (v x)
  * =================================================================== */
-export const DEFAULT_SUPER_MULTS = [[10, 40], [12, 26], [25, 16], [50, 9], [100, 5], [250, 2.5], [500, 1.2], [1000, 0.6]];
+export const DEFAULT_SUPER_MULTS = [[10, 24], [12, 18], [20, 18], [25, 15], [50, 13], [100, 8], [1000, 1.2]];
 function tumbleGame(def, S) {
   const C = def.cols, R = def.rows, N = C * R, nS = def.syms.length, SC = nS;
   const base = picker([...def.syms.map(s => s.w), def.scW]);

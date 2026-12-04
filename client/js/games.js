@@ -88,6 +88,12 @@
     sp.addEventListener('pointerdown', () => { longFired = false; pressT = setTimeout(() => { longFired = true; if (!G.spinning) autoMenu(); }, 650); });
     sp.addEventListener('pointerup', () => clearTimeout(pressT)); sp.addEventListener('pointerleave', () => clearTimeout(pressT));
     sp.onclick = () => { if (longFired) return; if (G.auto) { G.auto = 0; renderAuto(); } else if (G.spinning) { G.skip = true; G.speed = 0.35; } else spin(); };
+    // Ekrana (makara, karakter, arka plan) dokunmak SPIN'e basmakla aynıdır; düğmeler ve üst/alt çubuk etkilenmez
+    s.addEventListener('click', (e) => {
+      if (!G.open || e.target.closest('button,input,a,select,.gtopbar,.gbottom,.gleftcol,.modal,.bigwin,.story,#gExit')) return;
+      const n = Date.now(); if (n - (G.tapT || 0) < 350) return; G.tapT = n;
+      if (G.auto) { G.auto = 0; renderAuto(); } else if (G.spinning) { G.skip = true; G.speed = 0.35; } else spin();
+    });
     $('#bMax').onclick = () => { if (!G.spinning) { G.betIdx = App.bets.length - 1; while (G.betIdx > 0 && !App.me.unlimited && App.bets[G.betIdx] > App.me.balance) G.betIdx--; renderBet(); Sound.play('click'); } };
     if ($('#buyFs')) $('#buyFs').onclick = () => buyBonus('fs');
     if ($('#buySuper')) $('#buySuper').onclick = () => buyBonus('super');
@@ -231,13 +237,27 @@
     setWin(r.win, r.win >= bet * 10 ? 'TOPLAM KAZANÇ' : 'KAZANÇ');
     if (r.win > 0) heroReact(r.win >= bet * 10 ? 'big' : 'win');
     if (r.win >= (r.cost || bet) * 10 || (r.buy && r.win >= r.cost * 3)) { G.amb && G.amb.event('big'); await bigWin(r.win, r.win / (r.cost || bet)); }
-    else if (r.win > 0) { G.amb && G.amb.event('win'); Sound.play('win'); const c = $('#reels').getBoundingClientRect(); UI.coinBurst(c.left + c.width / 2, c.top + c.height / 2, Math.min(18, 4 + r.win / bet * 2)); }
+    else if (r.win > 0) { G.amb && G.amb.event('win'); Sound.play('win'); const c = $('#reels').getBoundingClientRect(); UI.coinBurst(c.left + c.width / 2, c.top + c.height / 2, Math.min(18, 4 + r.win / bet * 2)); await totalPopup(r.win); }
     finish(r);
     const feature = !!(r.result.fs || r.result.hold || r.result.wheel);
     if (G.auto && G.open) {
       if (feature) { G.auto = 0; renderAuto(); }
       else { if (G.auto < 900) G.auto--; renderAuto(); setTimeout(() => { if (G.auto && G.open) spin(); }, r.win > 0 ? 900 * G.speed : 350 * G.speed); }
     }
+  }
+  // Her spin / bonus bittiğinde toplam kazanç ekranda gösterilir (dokununca kapanır)
+  function totalPopup(win) {
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'totwin';
+      d.innerHTML = `<div class="tw1">TOPLAM KAZANÇ</div><div class="tw2"><i class="coin"></i><b id="twN">0</b></div>`;
+      document.body.appendChild(d); const gen = G.gen; let done = false;
+      const end = () => { if (done) return; done = true; d.classList.add('out'); setTimeout(() => { d.remove(); res(); }, 220); };
+      d.onclick = end; const t0 = performance.now(), dur = 650;
+      const step = (now) => { const n = $('#twN'); if (!n || done) return; const k = Math.min(1, (now - t0) / dur); n.textContent = fmt(Math.round(win * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); Sound.play('coin');
+      setTimeout(end, G.auto ? 900 : 1700);
+      const chk = setInterval(() => { if (gen !== G.gen || !G.open) { clearInterval(chk); end(); } else if (done) clearInterval(chk); }, 300);
+    });
   }
   function finishQuiet(r) { // ekran kapandıysa yalnızca bakiye/XP güncellenir
     const me = App.me; if (!me) return; me.balance = r.balance; Object.assign(me, { xp: r.xp.xp, level: r.xp.level, xpInto: r.xp.into, xpNeed: r.xp.need, maxLevel: r.xp.max }); Screens.renderTop();
@@ -361,7 +381,7 @@
   const pathD = (pts) => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
   function heroPoint() { if (window.Rig && Rig.active()) { const p = Rig.source(); if (p) return p; } const h = $('.gchar .heroimg'); if (!h) return { x: innerWidth / 2, y: 60 }; const r = h.getBoundingClientRect(); return { x: r.left + r.width * 0.62, y: r.top + r.height * 0.42 }; }
   async function zeusStrike(i, onImpact) {
-    if (window.Rig && Rig.active()) { const c = center(i); await Rig.strike([{ ...c, r: G.cell / 2 }], G.speed); onImpact && onImpact(); Sound.play('thunder'); await sleep(220 * G.speed); return; }
+    if (window.Rig && Rig.active()) { const c = center(i); await Rig.strike([{ ...c, r: G.cell / 2 }], G.speed); onImpact && onImpact(); Sound.play('thunder'); await sleep(90 * G.speed); return; }
     const to = center(i), from = heroPoint(), sp = G.speed;
     // 1) yüklenme
     const orb = document.createElement('div'); orb.className = 'zcharge'; orb.style.cssText = `left:${from.x}px;top:${from.y}px`; document.body.appendChild(orb);
@@ -391,7 +411,7 @@
   // KRİSTAL PERİ: 1) asa kalkar ve yıldız parlar 2) kristal parçaları asadan süzülür 3) hedef sembol ışıldar
   // 4) kristal patlaması 5) çarpan (X) ancak patlamadan SONRA açılır — Zeus şimşeğinden tamamen farklı akış
   async function periStrike(i, onReveal) {
-    if (window.Rig && Rig.active()) { const c = center(i); await Rig.strike([{ ...c, r: G.cell / 2 }], G.speed); onReveal && onReveal(); await sleep(220 * G.speed); return; }
+    if (window.Rig && Rig.active()) { const c = center(i); await Rig.strike([{ ...c, r: G.cell / 2 }], G.speed); onReveal && onReveal(); await sleep(90 * G.speed); return; }
     const to = center(i), from = heroPoint(), sp = G.speed, k = SC();
     const hero = $('.gchar .hero'); hero && hero.classList.add('pwand');
     Sound.play('orb'); await sleep(260 * sp);
@@ -421,7 +441,7 @@
     const d = document.createElement('div'); d.className = 'flymult'; d.textContent = 'x' + v; d.style.cssText = `left:${a.x}px;top:${a.y}px`;
     document.body.appendChild(d); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     d.style.transform = `translate(${b.left + b.width / 2 - a.x}px,${b.top + b.height / 2 - a.y}px) scale(.55)`; d.style.opacity = '.2';
-    await sleep(420); d.remove(); target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
+    await sleep(320); d.remove(); target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
   }
   function bolt(to) { /* eski basit şimşek (geri uyumluluk) */ UI.burst(to.x, to.y, 10, ['#fff', '#9fe8ff']); }
   function badge(text, color = '#ffd34d') {
@@ -532,14 +552,14 @@
     let seqWin = running;
     if (running > 0 && mpos.length) {
       const box = $('#mL'); const base0 = fsAcc != null ? Math.max(0, fsAcc - seq.multSum) : 0; let shownSum = base0;
-      setWin(Math.round(running), 'KAZANÇ'); await sleep(G.skip ? 60 : 350);
+      setWin(Math.round(running), 'KAZANÇ'); await sleep(G.skip ? 40 : 180);
       for (const i of mpos) {
         const v = prev[i] - 1000;
         const reveal = () => { if (!G.boxes[i]) return; G.boxes[i].innerHTML = Sym.symHtml(G.id, 1000 + v, 'open mreveal'); };
         if (G.id === 'zeus') await zeusStrike(i, reveal);
         else if (G.id === 'peri') await periStrike(i, reveal);
         else { const c = center(i); fxs('fx_purple', c.x, c.y, G.cell * 2.2, 0.8, { s: 1.7 }); Sound.play('orb'); reveal(); await sleep(300); }
-        await sleep(G.skip ? 60 : 260); // X değeri sembolün üstünde net görünsün
+        await sleep(G.skip ? 40 : 130); // X değeri sembolün üstünde net görünsün
         if (box) await flyMult(i, v, box);
         shownSum += v; box && sideL('TOPLAM ÇARPAN', 'x' + shownSum);
       }

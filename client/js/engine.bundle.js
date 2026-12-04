@@ -7,14 +7,14 @@
     "date": "2026-12-04T08:49:48.476Z",
     "buy": {
       "fs": 19.8,
-      "super": 81.9
+      "super": 87.7
     },
     "vol": {
       "dusuk": {
         "scale": 1.6316415,
         "buy": {
           "fs": 15.3,
-          "super": 64.4
+          "super": 64.9
         },
         "calibratedWithSpins": 16000000,
         "date": "2026-12-04T08:58:45.470Z"
@@ -23,7 +23,7 @@
         "scale": 0.97500015,
         "buy": {
           "fs": 23.4,
-          "super": 86.6
+          "super": 87.3
         },
         "calibratedWithSpins": 16000000,
         "date": "2026-12-04T09:01:53.321Z"
@@ -81,14 +81,14 @@
     "date": "2026-12-04T08:50:41.600Z",
     "buy": {
       "fs": 16.4,
-      "super": 75.7
+      "super": 76.8
     },
     "vol": {
       "dusuk": {
         "scale": 1.5681909,
         "buy": {
           "fs": 13.5,
-          "super": 59.9
+          "super": 60.6
         },
         "calibratedWithSpins": 16000000,
         "date": "2026-12-04T09:06:34.030Z"
@@ -97,7 +97,7 @@
         "scale": 0.932477,
         "buy": {
           "fs": 19.3,
-          "super": 81.6
+          "super": 82.3
         },
         "calibratedWithSpins": 16000000,
         "date": "2026-12-04T09:09:26.023Z"
@@ -218,7 +218,7 @@ const LINES3x3 = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
  *  Kristal Peri FS'de ayrıca her zincirleme kazanç +1 çarpan ekler.
  *  Hücre kodları: 0..n-1 normal, n = scatter, 1000+v = çarpan (v x)
  * =================================================================== */
-const DEFAULT_SUPER_MULTS = [[10, 40], [12, 26], [25, 16], [50, 9], [100, 5], [250, 2.5], [500, 1.2], [1000, 0.6]];
+const DEFAULT_SUPER_MULTS = [[10, 24], [12, 18], [20, 18], [25, 15], [50, 13], [100, 8], [1000, 1.2]];
 function tumbleGame(def, S) {
   const C = def.cols, R = def.rows, N = C * R, nS = def.syms.length, SC = nS;
   const base = picker([...def.syms.map(s => s.w), def.scW]);
