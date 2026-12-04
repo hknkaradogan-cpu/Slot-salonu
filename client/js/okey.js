@@ -191,7 +191,7 @@
         <button class="okic" id="okMenu" title="Menü">▾</button>
       </div>
       <div class="okarea"><div class="oklogo">SPINOVA</div><div class="okinfo" id="okInfo"></div><div class="okevt" id="okEvt"></div><div class="okmelds" id="okMelds"></div><div class="okstatus" id="okStatus"></div></div>
-      <div class="okturnbar" id="okTurnBar"><i></i><span></span></div><div class="okchips" id="okChips"></div>
+      <div class="okpairbox" id="okPairBox"></div><div class="okturnbar" id="okTurnBar"><i></i><span></span></div><div class="okchips" id="okChips"></div>
       <div class="okseat side" data-pos="3"></div><div class="okseat side right" data-pos="1"></div>
       <div class="okdisc" data-dpos="2"></div><div class="okdisc" data-dpos="1"></div><div class="okdisc" data-dpos="3" data-zone="take"></div><div class="okdisc mine" data-dpos="0" data-zone="discard"></div>
       <div class="okcol" id="okCol">
@@ -221,7 +221,7 @@
   /** Yoklama döngüsü: değişiklik yoksa seyrekleşir, bağlantı koparsa artan aralıkla dener (oyun donmaz). */
   function loop() {
     clearTimeout(O.timer); if (O.screen !== 'table') return;
-    let ms = 600;
+    let ms = 400;
     if (O.fail) ms = Math.min(8000, 1000 * Math.pow(2, O.fail));
     else if (O.v && O.v.status === 'playing' && !myTurn() && O.sameN > 12) ms = 1200;
     else if (O.v && O.v.status === 'finished') ms = 5000;
@@ -454,20 +454,18 @@
   }
   // Masadaki perler: seriler/aynı sayılar SOLDA, çiftler SAĞDA yukarıdan aşağı; her grubun başında kim, neyle ve kaç ile açtı
   function renderMelds() {
-    const v = O.v, H = v.hand, el = $('#okMelds'); if (!H || !H.melds.length) { setHtml(el, ''); return; }
+    const v = O.v, H = v.hand, el = $('#okMelds'); if (!H || !H.melds.length) { setHtml(el, ''); const pb0 = $('#okPairBox'); pb0 && setHtml(pb0, ''); return; }
     const owners = []; H.melds.forEach(m => { if (!owners.includes(m.owner)) owners.push(m.owner); }); owners.sort((x, y) => x - y);
     const n = owners.length, sz = n >= 2 || H.melds.some(m => m.kind === 'pair') ? 'xs' : 'sm'; // 2+ kişi açtıysa taşlar küçülür: 4 kişinin perleri birlikte görünür
     const name = (s) => (v.seats[s] ? v.seats[s].name : '') + (s === v.me ? ' (sen)' : '');
     const head = (s) => { const op = H.opened[s]; const val = op ? (op.route === 'pairs' ? `${op.value} çift` : String(op.value)) : '';
       return `<div class="omh" style="--sc:${SEATCOL[s]}"><b>${esc(name(s))}</b>${val ? `<span class="${op.route === 'pairs' ? 'pr' : ''}">${val}</span>` : ''}</div>`; };
     const meld = (m) => `<div class="omeld ${m.kind}" data-meld="${m.id}" style="--sc:${SEATCOL[m.owner]}">${m.tiles.map((t, i) => tileHtml(t.id, sz, `data-mi="${i}"`)).join('')}</div>`;
+    // Referans düzen: seriler/aynı sayılar büyük tahtada (açış sırasıyla, satır satır), çiftler sağdaki dar panelde
     const runs = H.melds.filter(m => m.kind !== 'pair'), prs = H.melds.filter(m => m.kind === 'pair');
-    const ro = owners.filter(s => runs.some(m => m.owner === s)), po = owners.filter(s => prs.some(m => m.owner === s));
-    const grp = (s, list) => `<div class="omgrp" style="--sc:${SEATCOL[s]}">${head(s)}<div class="omrow">${list.filter(m => m.owner === s).map(meld).join('')}</div></div>`;
-    const rn = Math.min(ro.length, 4), sz2 = ro.length >= 2 ? 'xs' : 'sm';
-    const left = ro.length ? `<div class="omgrid n${rn}" data-sz="${sz2}">${ro.map(s => grp(s, runs)).join('')}</div>` : '';
-    const right = po.length ? `<div class="ompairs">${po.map(s => grp(s, prs)).join('')}</div>` : '';
-    setHtml(el, `<div class="omwrap ${right ? 'hasp' : ''}">${left}${right}</div>`);
+    const mk = (m, z) => `<div class="omeld ${m.kind}" data-meld="${m.id}" style="--sc:${SEATCOL[m.owner]}">${m.tiles.map((t, i) => tileHtml(t.id, z, `data-mi="${i}"`)).join('')}</div>`;
+    setHtml(el, `<div class="omflow">${runs.map(m => mk(m, 'sm')).join('')}</div>`);
+    const pb = $('#okPairBox'); pb && setHtml(pb, prs.length ? `<div class="omflow p">${prs.map(m => mk(m, 'xs')).join('')}</div>` : '');
     el.classList.remove('haspairs');
   }
   function renderCol() {
