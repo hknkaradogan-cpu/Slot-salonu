@@ -29,11 +29,11 @@
   const A = (k, lbl) => ({ t: 'art', k, lbl }); // çizim sembol (symart.js)
   const THEMES = {
     zeus: { b1: '#1a0a3a', b2: '#5a2a9a', glow: '#8fe3ff', frame: '#f2c14e', emb: '⚡', heroImg: 'hero_zeus1000', heroAlpha: true, logo: true, skin: 2, bg: 'bg_zeus1000', card: 'card_zeus',
-      syms: [I('z2_blue'), I('z2_bluep'), I('z2_purple'), I('z2_green'), I('z2_red'), I('z2_cup2'), I('z2_cup'), I('z2_bolt'), I('z2_crown')],
-      scatter: I('z2_scatter'), names: ['Mavi Elmas', 'Mavi Mücevher', 'Mor Mücevher', 'Yeşil Mücevher', 'Kırmızı Mücevher', 'Altın Kupa', 'Mücevherli Kupa', 'Yıldırım', 'Altın Taç'] },
+      syms: [I('z2_blue'), I('z2_pink'), I('z2_purple'), I('z2_green'), I('z2_red'), I('z2_cupsilver'), I('z2_cup'), I('z2_bolt'), I('z2_crown')],
+      scatter: I('z2_scatter'), names: ['Mavi Elmas', 'Pembe Mücevher', 'Mor Mücevher', 'Yeşil Mücevher', 'Kırmızı Mücevher', 'Gümüş Kupa', 'Mücevherli Kupa', 'Yıldırım', 'Altın Taç'] },
     peri: { b1: '#2a0b4a', b2: '#b0459a', glow: '#ff9ae8', frame: '#f2c14e', emb: '💖', heroImg: 'hero_princess', heroAlpha: true, logo: true, skin: 2, multImg: 'p2_mult', bg: 'bg_princess', card: 'b_fairy', cardAlpha: true,
-      syms: [I('p2_green'), I('p2_blue'), I('p2_teal'), I('p2_magenta'), I('p2_sun'), I('p2_starblue'), I('p2_starred'), I('p2_wpink'), I('p2_wgold')],
-      scatter: I('p2_scatter'), names: ['Yeşil Mücevher', 'Mavi Mücevher', 'Turkuaz Küre', 'Pembe Kalp', 'Altın Güneş', 'Mavi Yıldız', 'Kırmızı Yıldız', 'Kanatlı Pembe Kalp', 'Kanatlı Altın Kalp'] },
+      syms: [I('p2_green'), I('p2_blue'), I('p2_teal'), I('p2_magenta'), I('p2_sun'), I('p2_starblue'), I('p2_starred'), I('p2_wviolet'), I('p2_wgold')],
+      scatter: I('p2_scatter'), names: ['Yeşil Mücevher', 'Mavi Mücevher', 'Turkuaz Küre', 'Pembe Kalp', 'Altın Güneş', 'Mavi Yıldız', 'Kırmızı Yıldız', 'Kanatlı Mor Kalp', 'Kanatlı Altın Kalp'] },
     misir: { b1: '#2a1206', b2: '#d9772a', glow: '#ffb347', frame: '#e8b04a', emb: '🏺', heroImg: 'hero_cleo', heroAlpha: true, heroWrap: [341, 620], bg: 'bg_misir2', card: 'card_egypt',
       syms: [I('s_m_ankh'), I('s_m_eye'), I('s_m_scarab2'), I('s_m_cat'), I('s_m_ruby'), I('s_m_amethyst'), I('s_m_blackcat'), I('s_m_pharaoh'), I('s_m_queen'), A('book', 'WILD')],
       names: ['Ankh', 'Horus Gözü', 'Skarabe', 'Altın Kedi', 'Yakut', 'Ametist', 'Bastet', 'Firavun Maskesi', 'Kraliçe', 'Kitap (Wild + Scatter)'] },
