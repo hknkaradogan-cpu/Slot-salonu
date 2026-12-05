@@ -424,10 +424,24 @@
   async function help() {
     const t = await Api.get('/api/support').catch(() => ({ tickets: [] }));
     const faq = [['Jetonları nakde çevirebilir miyim?', 'Hayır. Jetonlar yalnızca uygulama içinde eğlence amaçlıdır; nakde, paraya veya ödüle çevrilemez.'], ['Satın aldığım jetonlar gelmedi', 'Ödeme Google Play tarafından onay bekliyor olabilir (bekleyen ödeme). Onaylandığında jetonlar otomatik yüklenir. Sorun sürerse aşağıdan destek talebi aç.'], ['Bonus ne zaman yenilenir?', 'Son aldığın andan 6 saat sonra (sunucu saatine göre). Miktar seviyene göre 5.000 jetondan başlayıp artar.'], ['Seviye nasıl atlanır?', 'Her 100 jetonluk bahis 1 XP kazandırır. 2. seviye için 500 XP gerekir; sonraki her seviyede gereksinim 100 XP artar. 100. seviye son seviyedir.'], ['Oyunlar adil mi?', 'Her oyunun teorik RTP\'si %95\'tir ve sonuçlar denetlenebilir RNG ile belirlenir. Profil > Adil Oyun bölümünden doğrulayabilirsin.']];
-    modal(`<h3 class="gold">💬 Yardım ve Destek</h3><div class="list">${faq.map(([q, a]) => `<details class="li" style="display:block"><summary><b style="display:inline">${q}</b></summary><p class="small">${a}</p></details>`).join('')}</div>
+    modal(`<h3 class="gold">💬 Yardım ve Destek</h3>
+      <div class="aisup"><div class="section-t">🤖 Yapay Zeka Asistanı</div><div class="ailog" id="aiLog"><div class="aim b">Merhaba! Oyunla ilgili ne sormak istersin? (okey kuralları, slotlar, bonus, seviye…)</div></div>
+      <div class="row" style="gap:6px;margin-top:6px"><input id="aiIn" class="input" maxlength="500" placeholder="Sorunu yaz…" style="flex:1"><button class="btn green sm" id="aiGo">Sor</button></div></div>
+      <div class="section-t" style="margin-top:12px">Sık sorulanlar</div><div class="list">${faq.map(([q, a]) => `<details class="li" style="display:block"><summary><b style="display:inline">${q}</b></summary><p class="small">${a}</p></details>`).join('')}</div>
       <div class="section-t" style="margin-top:12px">Destek talebi oluştur</div><label class="field"><span>Konu</span><input id="tkS" maxlength="120"></label><label class="field"><span>Mesaj</span><textarea id="tkM" rows="4" maxlength="2000"></textarea></label><button class="btn green block" id="tkGo">Gönder</button>
       ${t.tickets.length ? `<div class="section-t" style="margin-top:12px">Taleplerim</div><div class="list">${t.tickets.map(x => `<div class="li" style="display:block"><b>${esc(x.subject)}</b> <span class="pill ${x.status === 'yanitlandi' ? 'ok' : 'warn'}">${x.status === 'yanitlandi' ? 'Yanıtlandı' : 'Açık'}</span><small style="display:block">${esc(x.message)}</small>${x.reply ? `<p class="small" style="color:var(--g2)">Destek: ${esc(x.reply)}</p>` : ''}</div>`).join('')}</div>` : ''}`, {
-      onOpen() { $('#tkGo').onclick = () => guard($('#tkGo'), async () => { await Api.post('/api/support', { subject: $('#tkS').value, message: $('#tkM').value }); toast('Talebin alındı. En kısa sürede yanıtlayacağız.'); closeModal(); }); },
+      onOpen() {
+        const log = $('#aiLog'), inp = $('#aiIn'), go = $('#aiGo'), hist = [];
+        const add = (cls, t) => { const d = document.createElement('div'); d.className = 'aim ' + cls; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+        const ask = async () => {
+          const q = inp.value.trim(); if (!q || go.disabled) return; inp.value = ''; add('u', q); hist.push({ role: 'user', content: q });
+          const w = add('b wait', 'Yazıyor…'); go.disabled = true;
+          try { const r = await Api.post('/api/support/ai', { messages: hist }); w.classList.remove('wait'); w.textContent = r.reply; hist.push({ role: 'assistant', content: r.reply }); }
+          catch (e) { w.classList.remove('wait'); w.textContent = e.message || 'Şu an cevap veremiyorum, biraz sonra tekrar dene.'; hist.pop(); }
+          go.disabled = false; log.scrollTop = log.scrollHeight;
+        };
+        go.onclick = ask; inp.onkeydown = (e) => { if (e.key === 'Enter') ask(); };
+        $('#tkGo').onclick = () => guard($('#tkGo'), async () => { await Api.post('/api/support', { subject: $('#tkS').value, message: $('#tkM').value }); toast('Talebin alındı. En kısa sürede yanıtlayacağız.'); closeModal(); }); },
     });
   }
   function legal(which) {

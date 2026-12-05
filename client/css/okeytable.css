@@ -193,3 +193,10 @@
 /* tumble slot: sunucu yanıtı beklenirken boş tahtada hafif parıltı (tekrar tekrar taş düşürmek yerine) */
 #reels.twait::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:250% 100%;animation:twait 0.9s linear infinite}
 @keyframes twait{from{background-position:120% 0}to{background-position:-120% 0}}
+/* destek: yapay zeka asistanı */
+.aisup{background:rgba(0,0,0,.22);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:8px}
+.ailog{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+.aim{max-width:88%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.35;white-space:pre-wrap}
+.aim.b{align-self:flex-start;background:linear-gradient(180deg,#2b1d63,#1c1145);border:1px solid rgba(143,227,255,.35);color:#eef}
+.aim.u{align-self:flex-end;background:linear-gradient(180deg,#1f8a3a,#146a2b);color:#fff}
+.aim.wait{opacity:.7;font-style:italic}

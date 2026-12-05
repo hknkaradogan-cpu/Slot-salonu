@@ -101,6 +101,7 @@
     'POST /api/friends/request': () => err(400, 'local', 'Arkadaş sistemi sunucu bağlantısı gerektirir.'),
     'GET /api/support': () => ({ tickets: [] }),
     'POST /api/support': () => err(400, 'local', 'Destek talebi sunucu bağlantısı gerektirir.'),
+    'POST /api/support/ai': () => ({ reply: 'Yapay zeka asistanı sunucu bağlantısı gerektirir.', ai: false }),
     'GET /api/health': () => ({ ok: true }),
   };
   async function handle(method, path, body) {

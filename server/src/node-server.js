@@ -23,6 +23,7 @@ export async function startNodeServer(opts = {}) {
   const apkDir = path.join(dataDir, 'apk');
   const api = await createApi({
     db, secret, calibration, clock: opts.clock, verifier: opts.verifier, logger: opts.logger,
+    aiKey: env.ANTHROPIC_API_KEY || undefined, aiModel: env.AI_MODEL || undefined,
     publicUrl: env.PUBLIC_URL || `http://localhost:${env.PORT || 8080}`,
     corsOrigin: env.CORS_ORIGIN || '*', tzOffsetMin: Number(env.TZ_OFFSET_MIN || 180),
     billingMode: env.BILLING_MODE || 'mock', packageName: env.ANDROID_PACKAGE || 'com.slotsalonu.app',

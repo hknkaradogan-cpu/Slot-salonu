@@ -1,5 +1,6 @@
 // SLOT SALONU API — Web standardı Request/Response. Aynı kod Node (node-server.js) ve
 // Supabase Edge Function (supabase/functions/slot-api) üzerinde çalışır.
+import { createAiSupport } from './aisupport.js';
 import { registerOkey } from './okey/routes.js';
 import { registerSocial } from './social.js';
 import { registerTavla } from './tavla/routes.js';
@@ -52,6 +53,7 @@ export async function createApi(cfg) {
   const tz = cfg.tzOffsetMin ?? 180;
   const verifier = cfg.verifier || createVerifier(cfg);
   const mailer = createMailer(db, cfg, log);
+  const aiSup = createAiSupport(cfg, log);
   const one = async (q, text, p) => (await q(text, p))[0];
   const Q = db.q;
 
@@ -618,6 +620,11 @@ export async function createApi(cfg) {
 
   /* ================= DESTEK / TELEMETRİ / SÜRÜM ================= */
   r('POST', '/api/support', auth, async (ctx) => { limit(ctx, 'ticket:' + ctx.user.id, 5, 3600e3); const t = await one(Q, 'INSERT INTO slot.tickets(user_id,subject,message,created_at,updated_at) VALUES($1,$2,$3,$4,$4) RETURNING id', [ctx.user.id, str(ctx.body.subject, 'subject', 120), str(ctx.body.message, 'message', 2000), now()]); return { id: t.id }; });
+  // yapay zeka destek asistanı (oyuncu başına dakikada 8, saatte 60 soru)
+  r('POST', '/api/support/ai', auth, async (ctx) => {
+    limit(ctx, 'ai:' + ctx.user.id, 8, 60e3); limit(ctx, 'aih:' + ctx.user.id, 60, 3600e3);
+    return aiSup.answer(ctx.body.messages);
+  });
   r('GET', '/api/support', auth, async (ctx) => ({ tickets: await Q('SELECT * FROM slot.tickets WHERE user_id=$1 ORDER BY id DESC', [ctx.user.id]) }));
   r('POST', '/api/telemetry', auth, async (ctx) => {
     limit(ctx, 'tele:' + ctx.user.id, 6, 60e3);
