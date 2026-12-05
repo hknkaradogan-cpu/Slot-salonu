@@ -290,11 +290,13 @@
       vis.run = (async () => {
         const wait = (ms) => new Promise(r => setTimeout(r, ms)); // süreler zaten hız çarpanıyla hesaplı
         await wait(exit());
-        while (vis.alive) { await wait(40); if (!vis.alive) break; fill(); Sound.play('tick'); await wait(520 * G.speed); if (!vis.alive) break; await wait(exit()); }
+        // Eskiden yanıt gecikince tahta rastgele taşlarla tekrar tekrar doldurulup boşaltılıyordu (art arda düşen taşlar).
+        // Artık tahta bir kez boşalır; yanıt beklenirken yalnızca hafif bir parıltı görünür, sonra gerçek taşlar BİR KEZ düşer.
+        if (vis.alive) $('#reels').classList.add('twait');
       })();
       // yanıt geldiğinde: yarım kalmış çıkış animasyonu bitsin (bir kısmı düşüp bir kısmı kalmasın), sonra gerçek semboller düşer
-      vis.settle = async () => { vis.alive = false; const w = vis.exitEnd - performance.now(); if (vis.phase === 'exit' && w > 0) await sleep(w); };
-      vis.cleanup = () => { vis.alive = false; };
+      vis.settle = async () => { vis.alive = false; $('#reels').classList.remove('twait'); const w = vis.exitEnd - performance.now(); if (vis.phase === 'exit' && w > 0) await sleep(w); };
+      vis.cleanup = () => { vis.alive = false; $('#reels').classList.remove('twait'); };
       return vis;
     }
     if (G.meta.family === 'tumble') { // eski semboller hafifçe aşağı kayar; yenileri sunucu yanıtıyla düşer
@@ -596,6 +598,8 @@
         meter('L', `TOPLAM ÇARPAN<b>x${sp.acc - (sp.seqWin ? sp.added : 0)}</b>`);
         meter('R', `KALAN FREE SPIN<b>${sp.left}</b>`);
         setWin(0);
+        // bedava spin: önce eski taşlar aşağı düşüp çıkar, sonra yeni taşlar bir kez düşer (art arda yağmur gibi görünmesin)
+        if (G.th.skin && n > 1) { const v = startVisual(); if (v.exitEnd) await sleep(Math.max(0, v.exitEnd - performance.now()) + 60); v.cleanup && v.cleanup(); }
         await playSequence(sp, bet, sp.seqWin ? sp.acc : null);
         meter('L', `TOPLAM ÇARPAN<b>x${sp.acc}</b>`);
         total += sp.seqWin * bet; fsBar(`BONUS KAZANÇ ${fmt(Math.round(total))}`);

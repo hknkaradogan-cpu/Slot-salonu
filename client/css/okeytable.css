@@ -190,3 +190,6 @@
 #okeyRoot .okstage .okpile .otile{box-shadow:0 2px 0 #d9c7a0,0 4px 0 #b39d72,0 6px 0 #d9c7a0,0 8px 0 #b39d72,0 10px 0 #8e7a52,0 14px 12px rgba(0,0,0,.5)!important}
 /* ıstaka: masanın önünde, hafif eğik ahşap */
 #okeyRoot .okstage .okrack{transform:perspective(900px) rotateX(9deg);transform-origin:299px 100%;z-index:5}
+/* tumble slot: sunucu yanıtı beklenirken boş tahtada hafif parıltı (tekrar tekrar taş düşürmek yerine) */
+#reels.twait::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:250% 100%;animation:twait 0.9s linear infinite}
+@keyframes twait{from{background-position:120% 0}to{background-position:-120% 0}}
