@@ -65,3 +65,15 @@ test('RNG düzgün dağılım (ki-kare, 10 kutu, 200.000 örnek)', () => {
   const e = n / 10; const chi = k.reduce((a, v) => a + (v - e) ** 2 / e, 0);
   assert.ok(chi < 27.88, 'ki-kare ' + chi); // sd=9, p=0.001
 });
+
+test('süper free spin: dönüşlerde düşen tüm çarpanlar en az x10', async () => {
+  const { buildGames } = await import('../src/games/engine.js');
+  const G = buildGames(JSON.parse((await import('node:fs')).readFileSync(new URL('../src/games/calibration.json', import.meta.url))));
+  let seen = 0;
+  for (const id of ['zeus', 'peri']) for (let k = 0; k < 300; k++) {
+    let x = k * 7919 + 13; const rng = { next: () => { x = (x * 48271) % 2147483647; return x / 2147483647; } };
+    const r = G[id].buy(rng, true, 'super');
+    for (const sp of r.fs.spins) for (const g of [sp.grid, ...sp.steps.map(s => s.grid)]) for (const v of g) if (v >= 1000) { seen++; assert.ok(v - 1000 >= 10, `${id} x${v - 1000}`); }
+  }
+  assert.ok(seen > 0);
+});

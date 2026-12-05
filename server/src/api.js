@@ -19,7 +19,8 @@ export const BETS = [200, 400, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 20
 // Bonus satın alma fiyatları: bahis kademesine göre sabit, yuvarlak tutarlar (en sondaki MAX bahis)
 export const BUY_PRICE = {
   fs: [20000, 40000, 100000, 200000, 300000, 500000, 1000000, 2000000, 3000000, 5000000, 50000000],
-  super: [60000, 150000, 400000, 900000, 1500000, 3000000, 7000000, 15000000, 25000000, 50000000, 600000000],
+  // süper = normal free spin fiyatının 3 katı (çarpanlar x10+ olduğu için birim bahis küçüktür; RTP aynı kalır)
+  super: [60000, 120000, 300000, 600000, 900000, 1500000, 3000000, 6000000, 9000000, 15000000, 150000000],
 };
 // Satın alınan turun "birim bahsi": fiyat / (oyunun satın alma katsayısı). RTP sabit kalır, fiyat yuvarlak olur.
 export const buyUnit = (game, kind, bet) => BUY_PRICE[kind][BETS.indexOf(bet)] / game.buyCost[kind];

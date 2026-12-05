@@ -300,5 +300,6 @@ test('süper free spin: başlangıç çarpanı x10–x1000, fiyat yuvarlak tablo
   assert.ok([...seen].every(m => [10, 12, 20, 25, 50, 100, 1000].includes(m)) && seen.has(10));
   const { BUY_PRICE, BETS } = await import('../src/api.js');
   assert.equal(BUY_PRICE.fs[0], 20000); assert.equal(BUY_PRICE.fs[BETS.length - 1], 50000000);
-  assert.equal(BUY_PRICE.super[0], 60000); assert.equal(BUY_PRICE.super[BETS.length - 1], 600000000);
+  assert.equal(BUY_PRICE.super[0], 60000); assert.equal(BUY_PRICE.super[BETS.length - 1], 150000000);
+  assert.ok(BUY_PRICE.super.every((p, i) => p === BUY_PRICE.fs[i] * 3)); // süper = free spin x3
 });

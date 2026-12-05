@@ -41,6 +41,8 @@ const LINES3x3 = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
  *  Hücre kodları: 0..n-1 normal, n = scatter, 1000+v = çarpan (v x)
  * =================================================================== */
 export const DEFAULT_SUPER_MULTS = [[10, 24], [12, 18], [20, 18], [25, 15], [50, 13], [100, 8], [1000, 1.2]];
+// Süper free spin sırasında düşen çarpan (x) sembolleri: en az x10 (normal free spinde x2'den başlar)
+export const SUPER_FS_MULTS = [[10, 40], [12, 24], [15, 16], [20, 10], [25, 6], [50, 3], [100, 1.2], [250, 0.4], [500, 0.15]];
 function tumbleGame(def, S) {
   const C = def.cols, R = def.rows, N = C * R, nS = def.syms.length, SC = nS;
   const base = picker([...def.syms.map(s => s.w), def.scW]);
@@ -51,7 +53,9 @@ function tumbleGame(def, S) {
   // Ağırlıklar yönetici tarafından ayarlanabilir (DEFAULT_SUPER_MULTS ya da ayar 'super_mults').
   const smTab = (def.superMults && def.superMults.length ? def.superMults : DEFAULT_SUPER_MULTS).filter(m => m[0] > 0 && m[1] > 0);
   const smPick = picker(smTab.map(m => m[1])), smVal = smTab.map(m => m[0]);
-  const cell = (rng, fs, boost) => (rng.next() < (fs ? def.multPfs * (boost ? 2.2 : 1) : def.multP)) ? 1000 + mv[mp.pick(rng)] : (fs ? free : base).pick(rng);
+  const sfm = picker(SUPER_FS_MULTS.map(m => m[1])), sfv = SUPER_FS_MULTS.map(m => m[0]);
+  // boost === 'super': süper free spin → çarpan sembolleri yalnız x10 ve üstü
+  const cell = (rng, fs, boost) => (rng.next() < (fs ? def.multPfs * (boost === true ? 2.2 : 1) : def.multP)) ? 1000 + (boost === 'super' ? sfv[sfm.pick(rng)] : mv[mp.pick(rng)]) : (fs ? free : base).pick(rng);
   const payFor = (s, n) => { const p = def.syms[s].pay; return n >= 12 ? p[2] : n >= 10 ? p[1] : n >= 8 ? p[0] : 0; };
   const counts = new Int32Array(nS), winSym = new Uint8Array(nS);
 
@@ -115,7 +119,7 @@ function tumbleGame(def, S) {
   // Bonus satın alma: doğrudan ücretsiz dönüş (super: FS'de çarpanlar 2,2 kat daha sık)
   function buy(rng, rec, kind) {
     const sm = kind === 'super' ? smVal[smPick.pick(rng)] : 0;
-    const f = fsRun(rng, rec, 0, false, sm);
+    const f = fsRun(rng, rec, 0, kind === 'super' ? 'super' : false, sm);
     return { kind: 'tumble', bought: kind, base: null, fs: rec ? f : true, win: Math.min(f.total, MAX_WIN) };
   }
   return { play, buy, buyKinds: ['fs', 'super'], info: { cols: C, rows: R, syms: def.syms.map((s, i) => ({ id: i, key: s.key, pay: s.pay.map(p => +(p * S).toFixed(2)) })), scPay: Object.fromEntries(Object.entries(def.scPay).map(([k, v]) => [k, +(v * S).toFixed(2)])), fsCount: def.fsCount } };

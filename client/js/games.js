@@ -7,7 +7,7 @@
   const ABORT = new Error('aborted');
   const sleep = (ms) => { const gen = G.gen; return new Promise((r, j) => setTimeout(() => (gen === G.gen ? r() : j(ABORT)), ms * G.speed)); };
   const G = { gen: 0, demo: [], open: false, id: null, meta: null, th: null, betIdx: 0, spinning: false, auto: 0, turbo: false, speed: 1, boxes: [], cols: 0, rows: 0, step: 0, skip: false };
-  const SPEEDS = { 1: 1.6, 2: 1.15, 3: 0.85, 4: 0.6 }; // 1 = çok yavaş … 4 = en hızlı
+  const SPEEDS = { 1: 1.6, 2: 1.25, 3: 1.0, 4: 0.82 }; // 1 = çok yavaş … 4 = en hızlı (4 artık daha sakin: taş düşüşü karışmasın)
   const FAM = { tumble: [6, 5], egypt: [5, 3], gold: [5, 3], pirate: [5, 3], ways: [5, 3], vegas: [3, 3] };
   const RULES = {
     zeus: 'Aynı sembolden 8 veya daha fazlası ekranın herhangi bir yerinde kazandırır. Kazanan semboller patlar, yenileri düşer (zincirleme kazanç). Yıldırım çarpanları (x2–x500) dizinin sonunda toplanır ve toplam kazancı çarpar. 4+ ⚡ scatter = 15 ücretsiz dönüş; ücretsiz dönüşlerde çarpanlar birikir, 3+ scatter +5 dönüş verir.',
@@ -130,7 +130,7 @@
     if (G.spinning) return;
     const bet = App.bets[G.betIdx], cost = buyPrice(kind);
     const art = G.id === 'zeus' ? 'b_scatter' : G.id === 'peri' ? 'a_scatter' : G.id === 'korsan' ? 'a_chest' : G.id === 'misir' ? 'a_bonus' : 'a_bonus';
-    const desc = kind === 'super' ? 'Süper free spin: 15 dönüşe x10 ile x1000 arasında bir başlangıç çarpanıyla girersin. Yüksek çarpanlar çok nadirdir.' : G.meta.family === 'pirate' ? '6 altın sikkeyle Sandık Altını bonusu başlar.' : G.meta.family === 'ways' ? '10 ücretsiz dönüş, her kazançta çarpan +1.' : `${G.meta.info.fsCount || 10} ücretsiz dönüş hemen başlar.`;
+    const desc = kind === 'super' ? 'Süper free spin: 15 dönüşe x10 ile x1000 arasında bir başlangıç çarpanıyla girersin ve dönüşlerde düşen tüm çarpanlar en az x10 olur (x10–x500). Yüksek çarpanlar nadirdir.' : G.meta.family === 'pirate' ? '6 altın sikkeyle Sandık Altını bonusu başlar.' : G.meta.family === 'ways' ? '10 ücretsiz dönüş, her kazançta çarpan +1.' : `${G.meta.info.fsCount || 10} ücretsiz dönüş hemen başlar.`;
     const ok = await modal(`<h3 class="gold">${kind === 'super' ? 'SÜPER FREE SPIN' : 'FREE SPIN'} SATIN AL</h3><div class="center"><img src="assets/${art}.webp" style="width:170px;filter:drop-shadow(0 0 16px #ffd34d)" alt=""></div>
       <div class="center gold" style="font-size:44px;font-weight:900">${fmt(cost)}</div><p class="center small">${desc}<br>Fiyat: ${trShort(cost)} jeton</p>
       <div class="row"><button class="btn red grow" data-close="0">✕</button><button class="btn green grow" data-close="1">✓ SATIN AL</button></div>`);
