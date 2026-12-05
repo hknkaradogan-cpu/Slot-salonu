@@ -17,7 +17,7 @@ async function reg(name, ref) { const r = await api('POST', '/api/auth/register'
 const me = async (t) => (await api('GET', '/api/me', null, t)).body;
 test.before(async () => {
   srv = await startNodeServer({ env: { DATA_DIR: fs.mkdtempSync('/tmp/soctest-'), SETUP_TOKEN: 'x-kurulum-123456' }, db: await createPgliteDb(), clock: () => clock, verifier: new MockVerifier(), logger: quiet, quiet: true,
-    limitOverrides: { register: 1000, login: 1000, okq: 1000, oka: 1000, okj: 1000, okp: 1000, oki: 1000, spin: 1000 } });
+    limitOverrides: { register: 1000, login: 1000, okq: 1000, oka: 1000, okj: 1000, okp: 1000, oki: 1000, spin: 1000, wheel: 1000 } });
   await new Promise(r => srv.server.listen(0, r)); base = `http://127.0.0.1:${srv.server.address().port}`;
 });
 test.after(() => srv.close());
@@ -140,4 +140,25 @@ test('101 Okey: şifresiz özel masa listede görünmez, kimlikle girilemez; kod
   assert.ok(!list.some(x => x.id === p.body.tableId), 'şifresiz özel masa listede olmamalı');
   assert.equal((await api('POST', '/api/okey/join', { tableId: p.body.tableId }, b.token)).body.error, 'private_table');
   assert.equal((await api('POST', '/api/okey/join', { code: p.body.code.toLowerCase() }, b.token)).status, 200);
+});
+
+test('Çark: reklam (günde 3), bilet 1→3→5 ve x2/x4/x8; bilet satın alma; 7 günlük giriş', async () => {
+  const a = await reg('carkci7');
+  let w = (await api('GET', '/api/wheel', null, a.token)).body; assert.equal(w.adLeft, 3); assert.equal(w.ticketCost, 1); assert.equal(w.ticketMult, 2);
+  assert.equal((await api('POST', '/api/wheel/spin', { mode: 'free' }, a.token)).status, 200);
+  for (let i = 0; i < 3; i++) { const r = await api('POST', '/api/wheel/spin', { mode: 'ad' }, a.token); assert.equal(r.status, 200); assert.equal(r.body.mult, 1); }
+  assert.equal((await api('POST', '/api/wheel/spin', { mode: 'ad' }, a.token)).body.error, 'no_ads');
+  assert.equal((await api('POST', '/api/tickets/buy', { pack: 'yok' }, a.token)).status, 400);
+  const b = await api('POST', '/api/tickets/buy', { pack: 't5' }, a.token); assert.equal(b.status, 200, JSON.stringify(b.body));
+  const t0 = b.body.tickets;
+  const s1 = await api('POST', '/api/wheel/spin', { mode: 'ticket' }, a.token); assert.equal(s1.body.mult, 2);
+  const s2 = await api('POST', '/api/wheel/spin', { mode: 'ticket' }, a.token); assert.equal(s2.body.mult, 4);
+  assert.equal(s2.body.state.ticketCost, 5); assert.equal(s2.body.state.ticketMult, 8);
+  const won = [s1, s2].reduce((x, r) => x + r.body.prize.tickets, 0); assert.equal(s2.body.tickets, t0 - 4 + won);
+  // giriş takvimi
+  let L = (await api('GET', '/api/login7', null, a.token)).body; assert.equal(L.available, true, JSON.stringify(L)); assert.equal(L.nextDay, 1);
+  const c1 = await api('POST', '/api/login7/claim', {}, a.token); assert.equal(c1.body.coins, 10000);
+  assert.equal((await api('POST', '/api/login7/claim', {}, a.token)).body.error, 'not_yet');
+  clock += 24 * 3600e3; w = (await api('GET', '/api/wheel', null, a.token)).body; assert.equal(w.adLeft, 3); assert.equal(w.ticketCost, 1);
+  const c2 = await api('POST', '/api/login7/claim', {}, a.token); const nd = clock >= L.weekEndsAt ? 1 : 2; assert.equal(c2.body.day, nd); assert.equal(c2.body.coins, nd * 10000); // pazartesi sıfırlanır
 });

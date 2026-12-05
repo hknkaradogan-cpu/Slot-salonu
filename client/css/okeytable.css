@@ -200,3 +200,30 @@
 .aim.b{align-self:flex-start;background:linear-gradient(180deg,#2b1d63,#1c1145);border:1px solid rgba(143,227,255,.35);color:#eef}
 .aim.u{align-self:flex-end;background:linear-gradient(180deg,#1f8a3a,#146a2b);color:#fff}
 .aim.wait{opacity:.7;font-style:italic}
+/* Şans çarkı: reklam / bilet modları */
+.whgo.ad{background:linear-gradient(180deg,#4aa3ff,#1f6fd1 55%,#0c3f86);height:40px;font-size:16px}
+.whgo.tk{background:linear-gradient(180deg,#ffcf4d,#e08a0c 55%,#9a5200);height:40px;font-size:16px;color:#2a1600}
+.whgo small{font-size:11px;opacity:.9;margin-left:4px}
+.whsteps{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}.whsteps span{padding:2px 7px;border-radius:999px;background:rgba(8,16,60,.8);border:1px solid #4a5a9a;color:#cfe0ff;font-weight:800}
+.whsteps span.on{border-color:#ffd34d;color:#ffe28a;box-shadow:0 0 8px rgba(255,211,77,.5)}.whsteps span.done{opacity:.45;text-decoration:line-through}
+.whsteps small{flex-basis:100%;color:#9fb3e6;font-size:10.5px}
+.whmult{position:absolute;left:50%;top:50%;transform:translate(-50%,-160%);font:900 26px "SpCond",Impact,sans-serif;color:#ffd34d;text-shadow:0 2px 0 #7a4a00,0 0 14px rgba(255,200,60,.8);opacity:0;pointer-events:none;transition:.3s}
+.whmult.on{opacity:1}
+.tkpacks{display:flex;gap:8px;justify-content:center}.tkpack{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:14px;border:2px solid #ffd34d;background:linear-gradient(180deg,#2b1d63,#160c3f);color:#fff}
+.tkpack b{font-size:20px}.tkpack span{display:flex;align-items:center;gap:4px;font-weight:800;color:#ffe28a}.tkpack small{color:#9fb3e6;font-size:10.5px}
+/* 7 günlük giriş */
+.l7grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0}
+.l7d{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;background:linear-gradient(180deg,#24357a,#121c4c);border:1.5px solid #3e56a8;font-size:12px}
+.l7d small{font-weight:800;color:#9fb3e6;font-size:10px}.l7d b{color:#ffe28a;font-size:13px}.l7d em{font-style:normal;color:#8fe3ff;font-weight:800;font-size:11px}
+.l7d .l7i{height:26px;display:flex;align-items:center;font-size:22px}.l7d .l7i .hcoin{width:24px;height:24px}
+.l7d.today{border-color:#ffd34d;box-shadow:0 0 0 2px rgba(255,211,77,.4),0 0 16px rgba(255,211,77,.5);animation:l7p 1.2s ease-in-out infinite}
+.l7d.big{background:linear-gradient(180deg,#7a3ad0,#3a1590)}.l7d.got{opacity:.55}
+.l7ok{position:absolute;right:4px;top:3px;color:#45e06a;font-weight:900}
+@keyframes l7p{50%{transform:translateY(-2px)}}
+/* ödüllü reklam (yer tutucu tanıtım) */
+.adov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}
+.adbox{position:relative;width:min(520px,92vw);padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#1b1350,#0b0828);border:2px solid #ffd34d;text-align:center}
+.adtop{display:flex;justify-content:space-between;font-size:12px;color:#9fb3e6;margin-bottom:6px}.adtop b{color:#ffd34d}
+.adimgs{display:flex;gap:6px;justify-content:center}.adimgs img{width:22%;border-radius:10px}
+.adclose{position:absolute;right:-10px;top:-10px;width:28px;height:28px;border-radius:50%;border:0;background:#c4161c;color:#fff;font-weight:900}
+.whside h3{display:none}.whside .whprz{display:none}.whside{gap:6px}

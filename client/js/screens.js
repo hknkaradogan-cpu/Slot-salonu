@@ -461,6 +461,41 @@
     modal(which === 'privacy' ? P : T);
   }
 
-  window.Screens = { login, register, enter, refresh, renderTop, renderBadges, setBalance, go, logout, adminLogin, levelRewardsModal, dailyModal, celebrate100, eventsModal, settings, help, state: () => S,
+
+  /* ---------- 7 günlük giriş ödülü (her pazartesi sıfırlanır) ---------- */
+  async function login7Modal() {
+    const st = await Api.get('/api/login7');
+    const card = (d, i) => { const n = i + 1, got = n <= st.claimed, today = st.available && n === st.nextDay, big = n === 7;
+      return `<div class="l7d${got ? ' got' : ''}${today ? ' today' : ''}${big ? ' big' : ''}"><small>${n}. GÜN</small><div class="l7i">${big ? '🎁' : '<i class="hcoin"></i>'}</div><b>${fmt(d.coins)}</b>${d.tickets ? `<em>+${d.tickets} 🎟</em>` : ''}${got ? '<span class="l7ok">✔</span>' : ''}</div>`; };
+    modal(`<h3 class="gold center">📅 GÜNLÜK GİRİŞ ÖDÜLÜ</h3><div class="l7grid">${st.days.map(card).join('')}</div>
+      <p class="small muted center">Her gün gir, ödülünü topla. 7. gün 70.000 jeton + 4 bilet! Takvim her pazartesi yeniden başlar.</p>
+      <button class="pgo" id="l7Go" ${st.available ? '' : 'disabled'}>${st.available ? `${st.nextDay}. GÜN ÖDÜLÜNÜ TOPLA` : st.claimed >= 7 ? 'Bu hafta tamamlandı 🎉' : 'Yarın yine gel'}</button>
+      <button class="btn ghost block sm" id="l7B" style="margin-top:6px">🎁 ${S.daily && S.daily.intervalHours || 6} saatlik seviye bonusu</button>`, { cls: 'l7m',
+      onOpen() {
+        $('#l7B').onclick = () => { closeModal(); dailyModal(); };
+        $('#l7Go').onclick = () => guard($('#l7Go'), async () => {
+          const r = await Api.post('/api/login7/claim', {}); setBalance(r.balance, true); if (r.ticketBalance != null) S.me.tickets = r.ticketBalance;
+          Sound.play('gift'); setTimeout(() => Sound.play('goldGain'), 500); UI.coinShower(r.day === 7 ? 90 : 50);
+          toast(`+${fmt(r.coins)} jeton${r.tickets ? ` + ${r.tickets} bilet` : ''}!`); closeModal(); renderBadges();
+        });
+      },
+    });
+  }
+  /** Ödüllü reklam. Android tarafında reklam SDK'sı (AndroidAds.showRewarded) varsa onu kullanır; yoksa 15 sn'lik oyun tanıtımı gösterilir. */
+  function showRewardedAd() {
+    if (window.AndroidAds && AndroidAds.showRewarded) return new Promise(res => { window.__adDone = (ok) => res(!!ok); try { AndroidAds.showRewarded(); } catch (e) { res(false); } });
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'adov';
+      const cards = ['card_zeus', 'card_okey101', 'menu_fairy', 'card_egypt'];
+      d.innerHTML = `<div class="adbox"><div class="adtop"><span>Sponsorlu · SPINOVA</span><b id="adT">15</b></div><div class="adimgs">${cards.map(c => `<img src="assets/${c}.webp" alt="">`).join('')}</div>
+        <h3 class="gold">SPINOVA'da yeni masalar seni bekliyor!</h3><p class="small">101 Okey, Düz Okey, Tavla ve 7 slot oyunu. Arkadaşlarını davet et, her davet için 10.000 jeton + 2 bilet kazan.</p>
+        <button class="btn ghost block" id="adX" disabled>Ödülü almak için izle…</button></div>`;
+      document.body.appendChild(d); let t = 15, done = false;
+      const iv = setInterval(() => { t--; const e = d.querySelector('#adT'); if (e) e.textContent = Math.max(0, t); if (t <= 0) { clearInterval(iv); done = true; const x = d.querySelector('#adX'); x.disabled = false; x.className = 'btn green block'; x.textContent = '✔ Ödülü al ve çevir'; } }, 1000);
+      d.querySelector('#adX').onclick = () => { d.remove(); res(done); };
+      const close = document.createElement('button'); close.className = 'adclose'; close.textContent = '✕'; close.onclick = () => { clearInterval(iv); d.remove(); res(false); }; d.querySelector('.adbox').appendChild(close);
+    });
+  }
+  window.Screens = { login, register, enter, refresh, renderTop, renderBadges, setBalance, go, logout, adminLogin, levelRewardsModal, dailyModal, login7Modal, showRewardedAd, celebrate100, eventsModal, settings, help, state: () => S,
     shop: (b) => (b ? shop(b) : go('shop')), quests: (b) => quests(b), friends: (b) => friends(b), profile: (b) => profile(b) };
 })();

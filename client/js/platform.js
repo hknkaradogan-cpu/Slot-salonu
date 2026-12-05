@@ -129,7 +129,7 @@
       ${gc('okey101', 372, 221, 182, 430)}${gc('duz', 571, 221, 182, 214)}${gc('tavla', 571, 441, 182, 210)}${gc('peri', 770, 221, 182, 430)}
       ${gc('zeus', 968, 221, 182, 214)}${gc('korsan', 1167, 221, 182, 214)}${gc('misir', 968, 441, 182, 210)}${gc('ejderha', 1167, 441, 182, 210)}
       ${hs('korsan', 985, 110, 360, 100, '<b class="hsk-jp" id="hJp"></b>', 'Büyük jackpot')}
-      ${hs('wheel', 22, 690, 192, 68, '', 'Free Coins')}${hs('quests', 296, 694, 76, 70, '', 'Görev')}${hs('daily', 384, 694, 104, 70, '<b class="hsk-timer" id="bDailyT"></b>', 'Günlük Giriş')}
+      ${hs('wheel', 22, 690, 192, 68, '', 'Free Coins')}${hs('quests', 296, 694, 76, 70, '', 'Görev')}${hs('login7', 384, 694, 104, 70, '<b class="hsk-timer" id="bDailyT"></b>', 'Günlük Giriş')}
       ${hs('leaders', 512, 694, 92, 70, '', 'Altın Lig')}${hs('friends', 612, 694, 116, 70, '<span id="bMsg" class="hsk-badge"></span>', 'Arkadaşlar')}${hs('gifts', 732, 694, 84, 70, '', 'Hediye')}
       ${hs('stats', 846, 694, 98, 70, '', 'Sıralama')}${hs('tournaments', 956, 694, 96, 70, '', 'Etkinlik')}${hs('quick', 1093, 682, 264, 78, '', 'Hemen oyna')}
       <div class="hsig">BY-HKN</div>
@@ -227,6 +227,7 @@
       case 'quick': return quick();
       case 'zeus': case 'peri': case 'misir': case 'korsan': case 'vegas': case 'ejderha': case 'altin': return Games.open(id);
       case 'daily': Sound.theme('gunluk'); { const w = setInterval(() => { if (!document.querySelector('#overlay .modal')) { clearInterval(w); if (P.panel === 'home') Sound.theme('hall'); } }, 700); } return Screens.dailyModal();
+      case 'login7': return Screens.login7Modal();
       case 'settings': return Screens.settings();
       case 'support': return Screens.help();
       case 'logout': return UI.confirm('Hesabından çıkış yapılsın mı?', 'Çıkış').then(ok => ok && Screens.logout());
@@ -406,15 +407,30 @@
       <circle cx="150" cy="150" r="131" fill="none" stroke="#ffe28a" stroke-width="2"/>${bulbs}
       <circle cx="150" cy="150" r="30" fill="url(#whhub)" stroke="#fff3c4" stroke-width="2"/></svg>`;
     const prizes = w.segments.map(sg => `<span>${/bilet/i.test(sg.label) ? '🎟 ' : '<i class="hcoin"></i>'}${esc(String(sg.label).replace(/\s*bilet/i, ''))}</span>`).join('');
-    const free = () => w.freeAvailable;
-    body.innerHTML = `<div class="whw"><div class="whwrap">${svg}<svg class="whptr" viewBox="0 0 40 52"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#a80f16"/></linearGradient></defs><path d="M20 50 2 14A19 19 0 1 1 38 14Z" fill="url(#pg)" stroke="#ffe28a" stroke-width="3"/><circle cx="20" cy="17" r="6" fill="#fff3c4"/></svg><button class="whhubb" id="whHub" aria-label="Çevir">ÇEVİR</button></div>
+    body.innerHTML = `<div class="whw"><div class="whwrap">${svg}<svg class="whptr" viewBox="0 0 40 52"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#a80f16"/></linearGradient></defs><path d="M20 50 2 14A19 19 0 1 1 38 14Z" fill="url(#pg)" stroke="#ffe28a" stroke-width="3"/><circle cx="20" cy="17" r="6" fill="#fff3c4"/></svg><button class="whhubb" id="whHub" aria-label="Çevir">ÇEVİR</button><b class="whmult" id="whMult"></b></div>
       <div class="whside"><h3 class="gold">ŞANS ÇARKI</h3>
-        <div class="whinfo">${free() ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w.nextFreeAt - Date.now())}</b> sonra`}</div>
-        <div class="whtick">🎟 Biletin: <b id="whTk">${fmt(S().me.tickets || 0)}</b></div>
-        <button class="whgo" id="whGo">${free() ? '▶ ÜCRETSİZ ÇEVİR' : '▶ ÇEVİR · 1 🎟'}</button>
+        <div class="whinfo" id="whInfo"></div>
+        <div class="row" style="gap:6px;align-items:center"><div class="whtick">🎟 Biletin: <b id="whTk">${fmt(S().me.tickets || 0)}</b></div><button class="btn gold sm" id="whBuy">🎟 Bilet Al</button></div>
+        <button class="whgo" id="whGo"></button>
+        <button class="whgo ad" id="whAd"></button>
+        <button class="whgo tk" id="whTkGo"></button>
+        <div class="whsteps" id="whSteps"></div>
         <div class="whprz">${prizes}</div><div id="whRes"></div></div></div>`;
-    const spin = (e) => { e && e.stopPropagation(); guard($('#whGo'), async () => {
-      const r = await Api.post('/api/wheel/spin', { useTicket: !free() }); Sound.play('spin');
+    const draw = () => {
+      const fr = w.freeAvailable;
+      $('#whInfo').innerHTML = fr ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w.nextFreeAt - Date.now())}</b> sonra`;
+      const g = $('#whGo'); g.style.display = fr ? '' : 'none'; g.textContent = '▶ ÜCRETSİZ ÇEVİR';
+      const ad = $('#whAd'); ad.disabled = w.adLeft <= 0; ad.innerHTML = w.adLeft > 0 ? `📺 REKLAM İZLE · ÇEVİR <small>(${w.adLeft}/${w.adLimit})</small>` : '📺 Reklam hakkın yarın yenilenir';
+      $('#whTkGo').innerHTML = `🎟 ${w.ticketCost} BİLETLE ÇEVİR <small>ödüller x${w.ticketMult}</small>`;
+      $('#whSteps').innerHTML = (w.steps || []).map((st, k) => `<span class="${k === w.ticketStep ? 'on' : k < w.ticketStep ? 'done' : ''}">${st.cost}🎟 → x${st.mult}</span>`).join('') + '<small>Biletle her çevirme pahalanır, ödüller 2 kat artar. Her gün sıfırlanır.</small>';
+      $('#whTk').textContent = fmt(S().me.tickets || 0);
+    };
+    draw();
+    const refresh = async () => { try { Object.assign(w, await Api.get('/api/wheel')); } catch (e) { /* */ } draw(); };
+    const run = async (btn, mode) => guard(btn, async () => {
+      if (mode === 'ad') { const ok = await Screens.showRewardedAd(); if (!ok) return toast('Reklam tamamlanmadı, çevirme verilmedi.', true); }
+      const r = await Api.post('/api/wheel/spin', { mode }); Sound.play('spin');
+      const mEl = $('#whMult'); mEl.textContent = r.mult > 1 ? 'x' + r.mult : ''; mEl.classList.toggle('on', r.mult > 1);
       const el = $('#whrot'); const target = 360 * 7 + (360 - (r.index * seg + seg / 2));
       $$('.whs', body).forEach(x => x.classList.remove('win')); $('#whRes').innerHTML = ''; $('.whw').classList.add('spinning');
       el.style.transition = 'none'; el.style.transform = 'rotate(0deg)'; void el.getBoundingClientRect();
@@ -422,12 +438,19 @@
       await new Promise(res => setTimeout(res, 5300));
       $('.whw').classList.remove('spinning');
       const ws = body.querySelector(`.whs[data-i="${r.index}"]`); ws && ws.classList.add('win');
-      Sound.play('bigwin'); UI.coinShower(30);
-      $('#whRes').innerHTML = `<div class="whwin"><small>TEBRİKLER</small><b>🎉 ${esc(r.prize.label)}${r.prize.coins ? ' jeton' : ''}</b></div>`;
-      Screens.setBalance(r.balance, true); await Screens.refresh(); renderBadges();
-      try { const w2 = await Api.get('/api/wheel'); w.freeAvailable = w2.freeAvailable; const inf = $('.whinfo'); if (inf) inf.innerHTML = w2.freeAvailable ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w2.nextFreeAt - Date.now())}</b> sonra`; } catch (e) { w.freeAvailable = false; } $('#whGo').textContent = free() ? '▶ ÜCRETSİZ ÇEVİR' : '▶ ÇEVİR · 1 🎟'; const tk = $('#whTk'); if (tk) tk.textContent = fmt(S().me.tickets || 0);
-    }); };
-    $('#whGo').onclick = spin; $('#whHub').onclick = spin;
+      Sound.play('bigwin'); UI.coinShower(r.mult > 1 ? 50 : 30);
+      $('#whRes').innerHTML = `<div class="whwin"><small>TEBRİKLER${r.mult > 1 ? ' · x' + r.mult : ''}</small><b>🎉 ${esc(r.prize.label)}${r.prize.coins ? ' jeton' : ' bilet'}</b></div>`;
+      Screens.setBalance(r.balance, true); S().me.tickets = r.tickets; Object.assign(w, r.state); draw(); await Screens.refresh(); renderBadges();
+    });
+    $('#whGo').onclick = (e) => { e.stopPropagation(); run($('#whGo'), 'free'); };
+    $('#whAd').onclick = (e) => { e.stopPropagation(); run($('#whAd'), 'ad'); };
+    $('#whTkGo').onclick = (e) => { e.stopPropagation(); if ((S().me.tickets || 0) < w.ticketCost) return buyTickets(); run($('#whTkGo'), 'ticket'); };
+    $('#whHub').onclick = (e) => { e.stopPropagation(); run($('#whHub'), w.freeAvailable ? 'free' : w.adLeft > 0 ? 'ad' : 'ticket'); };
+    const buyTickets = () => modal(`<h3 class="gold">🎟 Bilet Al</h3><p class="small muted center">Biletler Şans Çarkı (x2–x8 ödüllü çevirme) ve turnuvalarda kullanılır. Jetonla alınır.</p>
+      <div class="tkpacks">${(w.packs || []).map(pk => `<button class="tkpack" data-pk="${pk.id}"><b>${pk.n} 🎟</b><span><i class="hcoin"></i>${fmt(pk.price)}</span>${pk.n > 1 ? `<small>${fmt(Math.round(pk.price / pk.n))} / bilet</small>` : '<small>&nbsp;</small>'}</button>`).join('')}</div>`, {
+      onOpen(m) { $$('[data-pk]', m).forEach(b => b.onclick = () => guard(b, async () => { const r = await Api.post('/api/tickets/buy', { pack: b.dataset.pk }); Screens.setBalance(r.balance, true); S().me.tickets = r.tickets; Sound.play('coin'); toast(`+${r.bought} bilet 🎟`); closeModal(); draw(); await Screens.refresh(); })); },
+    });
+    $('#whBuy').onclick = (e) => { e.stopPropagation(); buyTickets(); };
   }
   async function puzzle(body, size) {
     size = size || 3;

@@ -840,7 +840,7 @@ export async function createApi(cfg) {
   }
 
   await migrate();
-  const S = { r, auth, admin, db, Q, one, applyCoins, err, int, str, now, limit, C, audit, hooks };
+  const S = { r, auth, admin, db, Q, one, applyCoins, err, int, str, now, limit, C, audit, hooks, tzOffsetMin: tz };
   registerSocial(S); notify = S.notify; addTickets = S.addTickets; ensureTournaments = S.ensureTournaments;
   registerOkey({ r, auth, authLite, db, Q, one, applyCoins, err, int, str, now, limit, C, setting, setSetting, audit, admin, hooks, notify: S.notify });
   const G2 = { r, auth, authLite, db, Q, one, applyCoins, err, int, str, now, limit, C, setting, setSetting, audit, admin, hooks, notify: S.notify };

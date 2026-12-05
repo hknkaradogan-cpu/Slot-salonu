@@ -35,6 +35,14 @@ export const WHEEL = [
   { label: '3 Bilet', tickets: 3, w: 4 }, { label: '25.000', coins: 25000, w: 3 }, { label: '2.000', coins: 2000, w: 16 },
   { label: '50.000', coins: 50000, w: 1 },
 ];
+// Çark modları: günlük 1 ücretsiz; reklam izleyerek günde 3 ek çevirme (normal ödüller);
+// biletle çevirme her gün 1 → 3 → 5 bilet olarak artar, ödüller sırasıyla x2 / x4 / x8 (bilet ödülleri çarpılmaz).
+export const WHEEL_AD_LIMIT = 3;
+export const WHEEL_TICKET_STEPS = [{ cost: 1, mult: 2 }, { cost: 3, mult: 4 }, { cost: 5, mult: 8 }];
+// Bilet satın alma (jetonla). Bilet başına beklenen çark değeri en çok ~5.500 jeton → fiyatlar bunun üstünde, oyuncuyu kasmaz.
+export const TICKET_PACKS = [{ id: 't1', n: 1, price: 8000 }, { id: 't5', n: 5, price: 36000 }, { id: 't10', n: 10, price: 65000 }];
+// 7 günlük giriş takvimi (her pazartesi sıfırlanır, Türkiye saati)
+export const LOGIN7 = [{ coins: 10000 }, { coins: 20000 }, { coins: 30000 }, { coins: 40000 }, { coins: 50000 }, { coins: 60000 }, { coins: 70000, tickets: 4 }];
 
 /* ---------------- Bulmaca (kaydırmalı) ---------------- */
 const PUZZLE_REWARD = { 3: 2000, 4: 6000 }, PUZZLE_DAILY = 5;
@@ -104,23 +112,58 @@ export function registerSocial(A) {
   /* ---------- Şans Çarkı ---------- */
   async function wheelState(uid, q = Q) {
     const last = await one(q, 'SELECT MAX(created_at) t FROM slot.wheel_spins WHERE user_id=$1 AND free', [uid]);
-    const next = last && last.t ? Number(last.t) + DAY : 0;
-    return { segments: WHEEL.map(s => ({ label: s.label, coins: s.coins || 0, tickets: s.tickets || 0 })), freeAvailable: now() >= next, nextFreeAt: next, ticketCost: 1 };
+    const next = last && last.t ? Number(last.t) + DAY : 0, d0 = dayStart(now());
+    const c = await one(q, "SELECT COUNT(*) FILTER (WHERE mode='ad')::int ad, COUNT(*) FILTER (WHERE mode LIKE 't%')::int tk FROM slot.wheel_spins WHERE user_id=$1 AND created_at>=$2", [uid, d0]);
+    const step = WHEEL_TICKET_STEPS[Math.min(c.tk, WHEEL_TICKET_STEPS.length - 1)];
+    return { segments: WHEEL.map(s => ({ label: s.label, coins: s.coins || 0, tickets: s.tickets || 0 })), freeAvailable: now() >= next, nextFreeAt: next,
+      adLeft: Math.max(0, WHEEL_AD_LIMIT - c.ad), adLimit: WHEEL_AD_LIMIT, ticketCost: step.cost, ticketMult: step.mult, ticketStep: Math.min(c.tk, WHEEL_TICKET_STEPS.length - 1),
+      steps: WHEEL_TICKET_STEPS, dayEndsAt: d0 + DAY, packs: TICKET_PACKS };
   }
   r('GET', '/api/wheel', auth, async (ctx) => wheelState(ctx.user.id));
   r('POST', '/api/wheel/spin', auth, (ctx) => db.tx(async (q) => {
     limit(ctx, 'wheel:' + ctx.user.id, 3, 3000);
     await one(q, 'SELECT id FROM slot.users WHERE id=$1 FOR UPDATE', [ctx.user.id]);
-    const st = await wheelState(ctx.user.id, q); const useTicket = !st.freeAvailable;
-    if (useTicket && !ctx.body.useTicket) throw err(409, 'not_free', 'Günlük ücretsiz çevirmeni kullandın. 1 biletle çevirebilirsin.');
-    if (useTicket) await addTickets(q, ctx.user.id, -1, 'wheel');
+    const st = await wheelState(ctx.user.id, q);
+    let mode = ctx.body.mode || (st.freeAvailable ? 'free' : ctx.body.useTicket ? 'ticket' : 'free');
+    if (!['free', 'ad', 'ticket'].includes(mode)) throw err(400, 'bad_mode');
+    if (mode === 'free' && !st.freeAvailable) throw err(409, 'not_free', `Günlük ücretsiz çevirmeni kullandın. Reklam izleyerek ya da ${st.ticketCost} biletle çevirebilirsin.`);
+    if (mode === 'ad' && st.adLeft <= 0) throw err(409, 'no_ads', 'Bugünkü reklam çevirmelerin bitti.');
+    let mult = 1, tag = mode === 'ad' ? 'ad' : null;
+    if (mode === 'ticket') { await addTickets(q, ctx.user.id, -st.ticketCost, 'wheel'); mult = st.ticketMult; tag = 't' + st.ticketCost; }
     const total = WHEEL.reduce((a, s) => a + s.w, 0); let x = randomInt(total), idx = 0; while (x >= WHEEL[idx].w) { x -= WHEEL[idx].w; idx++; }
-    const p = WHEEL[idx]; let bal = null, tk = null;
-    if (p.coins) bal = (await applyCoins(q, ctx.user.id, p.coins, 'wheel', idx)).balance;
-    if (p.tickets) tk = await addTickets(q, ctx.user.id, p.tickets, 'wheel');
-    await q('INSERT INTO slot.wheel_spins(user_id,free,prize_index,coins,tickets,created_at) VALUES($1,$2,$3,$4,$5,$6)', [ctx.user.id, !useTicket, idx, p.coins || 0, p.tickets || 0, now()]);
+    const p = WHEEL[idx], coins = (p.coins || 0) * mult;
+    if (coins) await applyCoins(q, ctx.user.id, coins, 'wheel', idx);
+    if (p.tickets) await addTickets(q, ctx.user.id, p.tickets, 'wheel');
+    await q('INSERT INTO slot.wheel_spins(user_id,free,prize_index,coins,tickets,created_at,mode) VALUES($1,$2,$3,$4,$5,$6,$7)', [ctx.user.id, mode === 'free', idx, coins, p.tickets || 0, now(), tag]);
     const u = await one(q, 'SELECT balance, tickets FROM slot.users WHERE id=$1', [ctx.user.id]);
-    return { index: idx, prize: { label: p.label, coins: p.coins || 0, tickets: p.tickets || 0 }, balance: u.balance, tickets: Number(u.tickets), paidWithTicket: useTicket, state: await wheelState(ctx.user.id, q) };
+    const label = coins ? coins.toLocaleString('tr-TR') : p.label;
+    return { index: idx, mult, mode, prize: { label, coins, tickets: p.tickets || 0 }, balance: u.balance, tickets: Number(u.tickets), paidWithTicket: mode === 'ticket', state: await wheelState(ctx.user.id, q) };
+  }));
+  r('POST', '/api/tickets/buy', auth, (ctx) => db.tx(async (q) => {
+    limit(ctx, 'tkbuy:' + ctx.user.id, 10, 60e3);
+    const pk = TICKET_PACKS.find(x => x.id === ctx.body.pack); if (!pk) throw err(400, 'bad_pack', 'Paket bulunamadı.');
+    const w = await applyCoins(q, ctx.user.id, -pk.price, 'ticket_buy', pk.id);
+    const t = await addTickets(q, ctx.user.id, pk.n, 'buy');
+    return { balance: w.balance, tickets: t, bought: pk.n };
+  }));
+
+  /* ---------- 7 günlük giriş ödülü ---------- */
+  async function login7State(uid, q = Q) {
+    const ws = weekStart(now()), d0 = dayStart(now());
+    const rows = await q('SELECT day_no, day_start FROM slot.login_claims WHERE user_id=$1 AND day_start>=$2 ORDER BY day_start', [uid, ws]);
+    const today = rows.some(x => Number(x.day_start) === d0);
+    return { days: LOGIN7, claimed: rows.length, available: !today && rows.length < 7, nextDay: Math.min(7, rows.length + 1), weekEndsAt: ws + 7 * DAY, nextAt: today ? d0 + DAY : 0 };
+  }
+  r('GET', '/api/login7', auth, async (ctx) => login7State(ctx.user.id));
+  r('POST', '/api/login7/claim', auth, (ctx) => db.tx(async (q) => {
+    await one(q, 'SELECT id FROM slot.users WHERE id=$1 FOR UPDATE', [ctx.user.id]);
+    const st = await login7State(ctx.user.id, q);
+    if (!st.available) throw err(409, 'not_yet', st.claimed >= 7 ? 'Bu haftanın ödüllerinin hepsini aldın. Pazartesi yeniden başlar.' : 'Bugünkü ödülünü aldın. Yarın yine gel!');
+    const day = st.nextDay, rw = LOGIN7[day - 1];
+    await q('INSERT INTO slot.login_claims(user_id,day_start,day_no,coins,tickets,created_at) VALUES($1,$2,$3,$4,$5,$6)', [ctx.user.id, dayStart(now()), day, rw.coins, rw.tickets || 0, now()]);
+    const w = await applyCoins(q, ctx.user.id, rw.coins, 'login7', String(day));
+    const t = rw.tickets ? await addTickets(q, ctx.user.id, rw.tickets, 'login7') : undefined;
+    return { day, coins: rw.coins, tickets: rw.tickets || 0, balance: w.balance, ticketBalance: t, state: await login7State(ctx.user.id, q) };
   }));
 
   /* ---------- Bulmaca ---------- */

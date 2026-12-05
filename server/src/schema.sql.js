@@ -92,6 +92,8 @@ CREATE INDEX IF NOT EXISTS notifications_user ON slot.notifications(user_id, id)
 CREATE TABLE IF NOT EXISTS slot.achievement_claims (user_id BIGINT NOT NULL REFERENCES slot.users(id) ON DELETE CASCADE, achievement TEXT NOT NULL, created_at BIGINT NOT NULL, PRIMARY KEY (user_id, achievement));
 CREATE TABLE IF NOT EXISTS slot.wheel_spins (id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES slot.users(id) ON DELETE CASCADE, free BOOLEAN NOT NULL, prize_index INT NOT NULL, coins BIGINT NOT NULL DEFAULT 0, tickets INT NOT NULL DEFAULT 0, created_at BIGINT NOT NULL);
 CREATE INDEX IF NOT EXISTS wheel_spins_user ON slot.wheel_spins(user_id, created_at);
+ALTER TABLE slot.wheel_spins ADD COLUMN IF NOT EXISTS mode TEXT;
+CREATE TABLE IF NOT EXISTS slot.login_claims (user_id BIGINT NOT NULL REFERENCES slot.users(id) ON DELETE CASCADE, day_start BIGINT NOT NULL, day_no INT NOT NULL, coins BIGINT NOT NULL DEFAULT 0, tickets INT NOT NULL DEFAULT 0, created_at BIGINT NOT NULL, PRIMARY KEY (user_id, day_start));
 CREATE TABLE IF NOT EXISTS slot.puzzles (id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES slot.users(id) ON DELETE CASCADE, size INT NOT NULL, start_board TEXT NOT NULL, created_at BIGINT NOT NULL, solved_at BIGINT, moves INT, rewarded BOOLEAN NOT NULL DEFAULT FALSE);
 CREATE INDEX IF NOT EXISTS puzzles_user ON slot.puzzles(user_id, solved_at);
 CREATE TABLE IF NOT EXISTS slot.tournaments (id BIGSERIAL PRIMARY KEY, kind TEXT NOT NULL, game TEXT NOT NULL, title TEXT NOT NULL, starts_at BIGINT NOT NULL, ends_at BIGINT NOT NULL, entry_tickets INT NOT NULL DEFAULT 0, prizes TEXT NOT NULL, status TEXT NOT NULL, created_at BIGINT NOT NULL, settled_at BIGINT);
