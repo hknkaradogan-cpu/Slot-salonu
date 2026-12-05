@@ -227,3 +227,4 @@
 .adimgs{display:flex;gap:6px;justify-content:center}.adimgs img{width:22%;border-radius:10px}
 .adclose{position:absolute;right:-10px;top:-10px;width:28px;height:28px;border-radius:50%;border:0;background:#c4161c;color:#fff;font-weight:900}
 .whside h3{display:none}.whside .whprz{display:none}.whside{gap:6px}
+.whgo.ad.pulse{animation:adp 1s ease-in-out infinite}@keyframes adp{50%{box-shadow:0 0 0 4px rgba(74,163,255,.45),0 0 18px rgba(74,163,255,.8);transform:scale(1.02)}}

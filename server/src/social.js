@@ -29,17 +29,18 @@ export const ACHIEVEMENTS = [
 
 /* ---------------- Şans Çarkı ---------------- */
 // Ağırlıklar sunucuda; sonuç kriptografik RNG ile belirlenir. Beklenen değer ~4.300 jeton + 0,27 bilet.
+// Yalnızca jeton ödülleri (2.500'den başlar). Ağırlıklar: ücretsiz/reklam çevirmede beklenen ödül ≈ 4.900 jeton.
 export const WHEEL = [
-  { label: '1.000', coins: 1000, w: 22 }, { label: '2.500', coins: 2500, w: 18 }, { label: '1 Bilet', tickets: 1, w: 12 },
-  { label: '5.000', coins: 5000, w: 14 }, { label: '1.500', coins: 1500, w: 18 }, { label: '10.000', coins: 10000, w: 7 },
-  { label: '3 Bilet', tickets: 3, w: 4 }, { label: '25.000', coins: 25000, w: 3 }, { label: '2.000', coins: 2000, w: 16 },
+  { label: '2.500', coins: 2500, w: 16 }, { label: '3.000', coins: 3000, w: 14 }, { label: '5.000', coins: 5000, w: 10 },
+  { label: '2.500', coins: 2500, w: 16 }, { label: '7.500', coins: 7500, w: 7 }, { label: '3.000', coins: 3000, w: 14 },
+  { label: '10.000', coins: 10000, w: 5 }, { label: '5.000', coins: 5000, w: 10 }, { label: '25.000', coins: 25000, w: 2 },
   { label: '50.000', coins: 50000, w: 1 },
-];
-// Çark modları: günlük 1 ücretsiz; reklam izleyerek günde 3 ek çevirme (normal ödüller);
-// biletle çevirme her gün 1 → 3 → 5 bilet olarak artar, ödüller sırasıyla x2 / x4 / x8 (bilet ödülleri çarpılmaz).
-export const WHEEL_AD_LIMIT = 3;
-export const WHEEL_TICKET_STEPS = [{ cost: 1, mult: 2 }, { cost: 3, mult: 4 }, { cost: 5, mult: 8 }];
-// Bilet satın alma (jetonla). Bilet başına beklenen çark değeri en çok ~5.500 jeton → fiyatlar bunun üstünde, oyuncuyu kasmaz.
+]
+// Çark modları: 24 saatte 1 ücretsiz; reklam izleyerek art arda çevirme (günde en çok 20, normal ödüller);
+// biletle çevirme her gün 2 → 4 → 6 → 8 bilet olarak artar, ödüller de x2 / x4 / x6 / x8 (bilet başına beklenen ≈ 4.900 jeton < bilet fiyatı).
+export const WHEEL_AD_LIMIT = 20;
+export const WHEEL_TICKET_STEPS = [{ cost: 2, mult: 2 }, { cost: 4, mult: 4 }, { cost: 6, mult: 6 }, { cost: 8, mult: 8 }];
+// Bilet satın alma (jetonla). Bilet başına beklenen çark değeri ≈ 4.900 jeton → fiyatlar bunun üstünde, oyuncuyu kasmaz.
 export const TICKET_PACKS = [{ id: 't1', n: 1, price: 8000 }, { id: 't5', n: 5, price: 36000 }, { id: 't10', n: 10, price: 65000 }];
 // 7 günlük giriş takvimi (her pazartesi sıfırlanır, Türkiye saati)
 export const LOGIN7 = [{ coins: 10000 }, { coins: 20000 }, { coins: 30000 }, { coins: 40000 }, { coins: 50000 }, { coins: 60000 }, { coins: 70000, tickets: 4 }];

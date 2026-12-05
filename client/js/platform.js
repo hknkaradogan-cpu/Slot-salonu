@@ -418,11 +418,11 @@
         <div class="whprz">${prizes}</div><div id="whRes"></div></div></div>`;
     const draw = () => {
       const fr = w.freeAvailable;
-      $('#whInfo').innerHTML = fr ? '<b class="gold">Günlük ücretsiz çevirmen hazır!</b>' : `Ücretsiz çevirme: <b>${left(w.nextFreeAt - Date.now())}</b> sonra`;
+      $('#whInfo').innerHTML = fr ? '<b class="gold">24 saatlik ücretsiz çevirmen hazır!</b>' : `Sonraki ücretsiz çevirme: <b>${left(w.nextFreeAt - Date.now())}</b> sonra`;
       const g = $('#whGo'); g.style.display = fr ? '' : 'none'; g.textContent = '▶ ÜCRETSİZ ÇEVİR';
-      const ad = $('#whAd'); ad.disabled = w.adLeft <= 0; ad.innerHTML = w.adLeft > 0 ? `📺 REKLAM İZLE · ÇEVİR <small>(${w.adLeft}/${w.adLimit})</small>` : '📺 Reklam hakkın yarın yenilenir';
+      const ad = $('#whAd'); ad.disabled = w.adLeft <= 0; ad.innerHTML = w.adLeft <= 0 ? '📺 Reklam hakkın yarın yenilenir' : w.adWatched ? `📺 BİR REKLAM DAHA İZLE · ÇEVİR <small>(${w.adLeft} kaldı)</small>` : `📺 REKLAM İZLE · ÇEVİR <small>(${w.adLeft} kaldı)</small>`; ad.classList.toggle('pulse', !!w.adWatched && w.adLeft > 0);
       $('#whTkGo').innerHTML = `🎟 ${w.ticketCost} BİLETLE ÇEVİR <small>ödüller x${w.ticketMult}</small>`;
-      $('#whSteps').innerHTML = (w.steps || []).map((st, k) => `<span class="${k === w.ticketStep ? 'on' : k < w.ticketStep ? 'done' : ''}">${st.cost}🎟 → x${st.mult}</span>`).join('') + '<small>Biletle her çevirme pahalanır, ödüller 2 kat artar. Her gün sıfırlanır.</small>';
+      $('#whSteps').innerHTML = (w.steps || []).map((st, k) => `<span class="${k === w.ticketStep ? 'on' : k < w.ticketStep ? 'done' : ''}">${st.cost}🎟 → x${st.mult}</span>`).join('') + '<small>Biletli çevirme 2 biletle açılır; her seferinde 2 bilet artar, ödüller bilet sayısı kadar katlanır. Her gün sıfırlanır.</small>';
       $('#whTk').textContent = fmt(S().me.tickets || 0);
     };
     draw();
@@ -439,7 +439,8 @@
       $('.whw').classList.remove('spinning');
       const ws = body.querySelector(`.whs[data-i="${r.index}"]`); ws && ws.classList.add('win');
       Sound.play('bigwin'); UI.coinShower(r.mult > 1 ? 50 : 30);
-      $('#whRes').innerHTML = `<div class="whwin"><small>TEBRİKLER${r.mult > 1 ? ' · x' + r.mult : ''}</small><b>🎉 ${esc(r.prize.label)}${r.prize.coins ? ' jeton' : ' bilet'}</b></div>`;
+      $('#whRes').innerHTML = `<div class="whwin"><small>TEBRİKLER${r.mult > 1 ? ' · x' + r.mult : ''}</small><b>🎉 ${esc(r.prize.label)}${r.prize.coins ? ' jeton' : ' bilet'}</b>${mode === 'ad' && r.state.adLeft > 0 ? '<small>Bir reklam daha izle, tekrar çevir!</small>' : ''}</div>`;
+      if (mode === 'ad') w.adWatched = true;
       Screens.setBalance(r.balance, true); S().me.tickets = r.tickets; Object.assign(w, r.state); draw(); await Screens.refresh(); renderBadges();
     });
     $('#whGo').onclick = (e) => { e.stopPropagation(); run($('#whGo'), 'free'); };
