@@ -179,7 +179,7 @@
     setOrient('landscape'); Sound.theme('okey'); Sound.startMusic();
     const r = root(); r.className = 'show'; document.body.classList.add('okey-on');
     r.innerHTML = `<div id="okStage" class="okstage">
-      <div class="okbg"></div>
+      <div class="okbg"></div><div class="ok3d" aria-hidden="true"><i></i></div>
       <div class="okhead">
         <button class="okexit" id="okLeave">⟵ ÇIK</button>
         <div class="okpill"><i class="okcoin"></i><b id="okBal"></b></div>

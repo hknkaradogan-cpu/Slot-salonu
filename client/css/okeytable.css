@@ -174,3 +174,19 @@
 #ytBox iframe{display:block;width:210px;height:118px;border:0}#ytBox.min iframe{height:0}
 .okchlog{max-height:120px;overflow:auto;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;font-size:13px}
 .okchl{padding:2px 0}.okchl b{color:#ffd34d;margin-right:4px}
+/* ===== 3D masa (101 + Düz Okey) ===== */
+#okeyRoot .okstage .ok3d{position:absolute;left:84px;top:22px;width:792px;height:306px;z-index:1;pointer-events:none;transform:perspective(1100px) rotateX(16deg);transform-origin:396px 100%;border-radius:26px;
+  background:radial-gradient(ellipse at 50% 35%,#1f6f93 0%,#145878 55%,#0c3d58 100%);
+  box-shadow:0 0 0 7px #6b3a14,0 0 0 9px #a8632a,0 0 0 12px #4a2509,inset 0 0 0 2px rgba(255,255,255,.08),inset 0 18px 40px rgba(0,0,0,.35),0 26px 30px rgba(0,0,0,.55)}
+#okeyRoot .okstage .ok3d i{position:absolute;inset:0;border-radius:26px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 3px,transparent 3px 7px);mix-blend-mode:screen}
+#okeyRoot .okstage .ok3d::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-26px;height:14px;border-radius:0 0 30px 30px;background:linear-gradient(#5a2f0e,#2c1504)}
+#okeyRoot .okstage .okarea{transform:perspective(1100px) rotateX(16deg);transform-origin:326px 100%;box-shadow:0 10px 18px rgba(0,0,0,.35)!important}
+#okeyRoot .okstage .okpairbox{transform:perspective(1100px) rotateX(16deg);transform-origin:-184px 100%;box-shadow:0 10px 18px rgba(0,0,0,.35)}
+#okeyRoot .okstage .okarea,#okeyRoot .okstage .okpairbox,#okeyRoot .okstage .okchips,#okeyRoot .okstage .okpile,#okeyRoot .okstage .okturnbar{z-index:2}
+/* taşlar: kalınlık + gölge */
+#okeyRoot .okstage .otile{box-shadow:0 2px 0 #d9c7a0,0 3px 0 #b39d72,0 4px 0 #8e7a52,0 7px 8px rgba(0,0,0,.45)!important;background:linear-gradient(180deg,#fffdf6 0%,#f6efdc 70%,#e9dfc4 100%)!important}
+#okeyRoot .okstage .okrack .otile{box-shadow:0 2px 0 #e0cfa8,0 4px 0 #bba67a,0 5px 0 #8e7a52,0 9px 10px rgba(0,0,0,.45)!important}
+#okeyRoot .okstage .okrack .otile.sel{box-shadow:0 0 0 2px #ffd34d,0 4px 0 #bba67a,0 12px 14px rgba(0,0,0,.5)!important}
+#okeyRoot .okstage .okpile .otile{box-shadow:0 2px 0 #d9c7a0,0 4px 0 #b39d72,0 6px 0 #d9c7a0,0 8px 0 #b39d72,0 10px 0 #8e7a52,0 14px 12px rgba(0,0,0,.5)!important}
+/* ıstaka: masanın önünde, hafif eğik ahşap */
+#okeyRoot .okstage .okrack{transform:perspective(900px) rotateX(9deg);transform-origin:299px 100%;z-index:5}

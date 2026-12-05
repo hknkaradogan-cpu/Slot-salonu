@@ -193,9 +193,9 @@ export function act(T, s, a, now, rnd = Math.random) {
       const m = H.melds.find(x => x.id === a.meld); if (!m) fail('no_meld', 'Per bulunamadı.');
       const idx = m.tiles.findIndex(t => t.j); const ix = a.index != null ? a.index : idx;
       if (!inRack(H.racks[s], [a.tile])) fail('not_in_rack', 'Bu taş elinde değil.');
-      if (!R.canRetrieve(m, ix, a.tile, k)) fail('cannot_retrieve', m.kind === 'set' ? 'Okeyi almak için perde 4 renk de tamamlanmış olmalı.' : 'Okeyin yerine geçtiği taşın aynısını koymalısın.');
+      if (!R.canRetrieve(m, ix, a.tile, k)) fail('cannot_retrieve', m.kind === 'set' ? 'Okeyi almak için perde olmayan rengin aynı sayısını koymalısın.' : 'Okeyin yerine geçtiği taşın aynısını koymalısın.');
       const slot = m.tiles[ix]; takeFromRack(H.racks[s], [a.tile]); H.racks[s].push(slot.id);
-      m.tiles = m.tiles.map((t, i) => (i === ix ? { id: a.tile, c: slot.c, n: slot.n, j: false } : t));
+      { const f = k.face(a.tile); m.tiles = m.tiles.map((t, i) => (i === ix ? { id: a.tile, c: f.c, n: f.n, j: false } : t)); if (m.kind === 'set') m.tiles.sort((x, y) => x.c - y.c); }
       if (m.owner !== s) H.penalties[m.owner] += 101;
       H.laidThisTurn = true; log(T, { t: 'retrieve', s, meld: m.id }); return { got: slot.id };
     }

@@ -29,7 +29,8 @@ test('kurallar: gösterge/okey, seriler (12-13-1 geçersiz), aynı sayılar, çi
   assert.ok(R.isCommittable(T_(SARI, 7), [run], K)); assert.ok(!R.isCommittable(J, [run], K));
   const set3 = { kind: 'set', tiles: R.analyze([T_(SARI, 9), T_(MAVI, 9), J], K, 'set').tiles };
   const jx = set3.tiles.findIndex(t => t.j);
-  assert.equal(R.canRetrieve(set3, jx, T_(set3.tiles[jx].c, 9), K), false); // 4 renk tamamlanmadan okey alınamaz
+  assert.equal(R.canRetrieve(set3, jx, T_(set3.tiles[jx].c, 9), K), true); // 3'lü perde eksik renkle okey alınır
+  assert.equal(R.canRetrieve(set3, jx, T_(MAVI, 9), K), false); // perde olan renk olmaz
   const runJ = { kind: 'run', tiles: R.analyze([T_(SARI, 9), J, T_(SARI, 11)], K).tiles };
   assert.equal(R.canRetrieve(runJ, 1, T_(SARI, 10), K), true);
   assert.equal(R.canRetrieve(runJ, 1, T_(MAVI, 10), K), false);

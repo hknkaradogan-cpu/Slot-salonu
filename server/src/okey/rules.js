@@ -98,14 +98,15 @@ export function addToMeld(meld, id, K, side) {
 /** Atılan taş masadaki bir pere işlenebiliyor mu (okey hariç). */
 export function isCommittable(id, melds, K) {
   if (K.isJoker(id)) return false;
-  return melds.some(m => addToMeld(m, id, K) !== null);
+  return melds.some(m => addToMeld(m, id, K) !== null || m.tiles.some((t, i) => canRetrieve(m, i, id, K)));
 }
-/** Masadaki okeyi gerçek taşıyla değiştirme. Perde 4 renk tamamlanmış olmalı. */
+/** Masadaki okeyi gerçek taşıyla değiştirme. Seride okeyin yerine geçtiği taşın aynısı; perde (3'lü ya da 4'lü) eksik rengin taşı. */
 export function canRetrieve(meld, index, realId, K) {
   const slot = meld.tiles[index]; if (!slot || !slot.j || K.isJoker(realId)) return false;
   if (meld.kind === 'pair') return false;
-  if (meld.kind === 'set' && meld.tiles.length < 4) return false;
-  const f = K.face(realId); return f.c === slot.c && f.n === slot.n;
+  const f = K.face(realId);
+  if (meld.kind === 'set') return f.n === slot.n && !meld.tiles.some((t, i) => i !== index && t.c === f.c);
+  return f.c === slot.c && f.n === slot.n;
 }
 
 /* ---------------- en iyi diziliş (bot + "Seri Diz" yardımı) ---------------- */
